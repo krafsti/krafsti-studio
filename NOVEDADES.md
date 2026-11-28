@@ -1,5 +1,13 @@
 # Novedades de Krafsti Studio
 
+## 1.38 — 2026-11-28
+- **Quitar fondo con IA** (Retocar › Herramienta): reconoce la figura principal (persona, animal, objeto o dibujo) y quita lo demás, también con fondos de varios colores o con detalles finos como el pelo. Funciona **dentro del propio ordenador**, sin mandar la imagen a ningún sitio.
+  - **La primera vez** pregunta y descarga el modelo de IA (unos 100 MB, con barra de progreso). Queda guardado: **no se vuelve a descargar**, ni siquiera al actualizar la aplicación, y desde entonces funciona sin internet.
+  - Tarda unos segundos; mientras piensa, la ventana sigue respondiendo.
+  - Es un paso de deshacer, y después se repasa con lo de siempre: «Limpiar el color del borde», suavizar, pincel o lazo.
+  - El modelo es **IS-Net** (licencia Apache 2.0: lo que hagas con él se puede vender).
+- La guía «Quitar el fondo de una foto» empieza ahora por la IA.
+
 ## 1.37 — 2026-11-28
 - **Retocar, con más control en los contornos:**
   - **Limpiar el color del borde** (pestaña Borde): los píxeles del contorno toman el color de dentro; quita filos blancos o restos del fondo anterior, por ejemplo en las puntas del pelo.

@@ -2,7 +2,10 @@
 """Pruebas de Krafsti Studio (desde la 1.32; en la 1.34 se suman Guardar, carpetas, el trabajo de Vectorizar y el MCP). Comprueban en Chrome (Playwright) todo lo importante de la herramienta,
 sin internet: la prueba bloquea cualquier petición fuera del archivo y falla si la página pide algo.
 
-Uso:   python3 pruebas_krafsti.py Krafsti_Studio_v1.32.html  [--capturas carpeta]
+Uso:   python3 pruebas_krafsti.py Krafsti_Studio_v1.32.html  [--capturas carpeta]  [--sin-ia]
+
+(1.38) «Quitar fondo con IA» descarga el modelo de https://krafsti.github.io/krafsti-studio/ia/: la prueba lo sirve desde la carpeta
+ia/ que está junto al HTML (sin internet). Esa parte tarda un par de minutos; con --sin-ia se salta.
 Hace falta:  pip install playwright  y  playwright install chromium
 
 Para llegar por dentro a la herramienta, la prueba hace una copia del HTML con un «gancho» (window.__T) dentro de Componer.
@@ -23,6 +26,8 @@ TEST = pathlib.Path(tempfile.gettempdir()) / ('prueba_' + HTML.name)
 TEST.write_text(src.replace(MARK, HOOK + MARK, 1), encoding='utf-8')
 
 OK, FAIL, NET, ERRS = [], [], [], []
+IA_DIR = HTML.parent / 'ia'; IA_URL = 'https://krafsti.github.io/krafsti-studio/ia/'; IA_PEDIDOS = []
+SIN_IA = '--sin-ia' in sys.argv or not (IA_DIR / 'isnet-krafsti.onnx').exists()
 def check(name, cond, info=''):
     (OK if cond else FAIL).append(name)
     print(('  ✔ ' if cond else '  ✘ ') + name + (f'  [{info}]' if info != '' else ''))
@@ -30,6 +35,8 @@ def check(name, cond, info=''):
 async def route(r):
     u = r.request.url
     if u.startswith(('file:', 'data:', 'blob:')): return await r.continue_()
+    if u.startswith(IA_URL) and (IA_DIR / u[len(IA_URL):]).is_file():   # (1.38) los archivos de la IA, desde la carpeta ia/
+        IA_PEDIDOS.append(u[len(IA_URL):]); return await r.fulfill(status=200, path=str(IA_DIR / u[len(IA_URL):]), headers={'access-control-allow-origin': '*'})
     NET.append(u); await r.abort()
 
 PNG_JS = """([w,h,draw,input])=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); (new Function('g',draw))(g);
@@ -418,6 +425,34 @@ async def main():
             for _ in range(k): await pg.click('#guideNext'); await pg.wait_for_timeout(60)
             okg = okg and await pg.is_hidden('#guideCard')
         check('se recorren todas las guías de principio a fin', okg)
+
+        print('1.38: quitar el fondo con IA')
+        if SIN_IA: print('  (saltada: --sin-ia o no está la carpeta ia/)')
+        else:
+            await pg.click('#tabBg')
+            await ev(PNG_JS, [600, 400, "g.fillStyle='#fff'; g.fillRect(0,0,600,400); g.fillStyle='#d94f30'; g.beginPath(); g.arc(300,200,120,0,7); g.fill(); g.fillStyle='#1f4e5f'; g.beginPath(); g.arc(300,200,50,0,7); g.fill();", 'bgFile'])
+            await pg.wait_for_timeout(600)
+            await pg.click('#bgAI'); await pg.wait_for_timeout(400)
+            check('la primera vez pide permiso para descargar', await pg.is_visible('#bgAIAsk'))
+            await pg.click('#bgAINo'); check('«Ahora no» no descarga nada', await pg.is_hidden('#bgAIAsk') and not IA_PEDIDOS, IA_PEDIDOS)
+            await pg.click('#bgAI'); await pg.wait_for_timeout(300); await pg.click('#bgAIYes')
+            await pg.wait_for_function("document.getElementById('bgAIProg').hidden", timeout=600000)
+            st = await pg.text_content('#bgToast')
+            r = await T("()=>{ const B=__T.BG, at=(x,y)=>B.keep[y*B.W+x]; return {centro:at(300,200), aro:at(300,110), esquina:at(10,10), borde:at(590,390), donde:krIA.donde(), hilos:krIA.hilos()}; }")
+            check('descarga una vez y quita el fondo', 'Fondo quitado con IA' in st and sorted(set(IA_PEDIDOS)) == ['isnet-krafsti.onnx', 'ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm', 'ort.wasm.min.js'], f'{st} · {sorted(set(IA_PEDIDOS))}')
+            check('deja la figura y quita el fondo', r['centro'] > 200 and r['aro'] > 200 and r['esquina'] < 30 and r['borde'] < 30, r)
+            check('la IA va en un hilo aparte (la ventana no se congela)', r['donde'] == 'hilo', r['donde'])
+            await pg.click('#bgUndo'); await pg.wait_for_timeout(300)
+            check('se deshace como un paso', await T("()=>__T.BG.keep[10*__T.BG.W+10]") == 255)
+            n0 = len(IA_PEDIDOS); await pg.reload(); await pg.wait_for_timeout(800)
+            await pg.click('#tabBg')
+            await ev(PNG_JS, [300, 300, "g.fillStyle='#fff'; g.fillRect(0,0,300,300); g.fillStyle='#2a9d8f'; g.fillRect(90,60,120,180);", 'bgFile'])
+            await pg.wait_for_timeout(500); await pg.click('#bgAI'); await pg.wait_for_timeout(300)
+            pide = await pg.is_visible('#bgAIAsk')
+            await pg.wait_for_function("document.getElementById('bgAIProg').hidden", timeout=600000)
+            st = await pg.text_content('#bgToast')
+            check('después ya no pide ni descarga nada (queda guardado)', not pide and len(IA_PEDIDOS) == n0 and 'Fondo quitado con IA' in st, f'{pide} · {st}')
+            await shot('ia_quitar_fondo')
 
         check('sin errores en la página', not ERRS, ERRS[:3])
         check('no pide nada a internet', not NET, NET[:3])

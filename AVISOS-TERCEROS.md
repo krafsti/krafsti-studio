@@ -7,6 +7,11 @@ Krafsti Studio lleva dentro estos componentes, cada uno con su licencia. *Krafst
 - **ImageTracerJS 1.2.6** — András Jankovics (https://github.com/jankovicsandras/imagetracerjs). Dominio público: *The Unlicense* (texto abajo).
 - **Clipper 6.4.2** (Javascript 6.4.2.2) — Copyright Angus Johnson 2010-2017; port a JavaScript de Timo (http://www.angusj.com). *Boost Software License 1.0* (texto abajo).
 
+## IA para quitar el fondo (desde la 1.38; no van dentro del archivo: se descargan una vez, desde la carpeta `ia/`, al usar «Quitar fondo con IA»)
+
+- **IS-Net, modelo «general use»** — Xuebin Qin, Hang Dai, Xiaobin Hu, Deng-Ping Fan, Ling Shao y Luc Van Gool, «Highly Accurate Dichotomous Image Segmentation» (ECCV 2022), https://github.com/xuebinqin/DIS. *Apache License 2.0* (texto abajo). Exportación a ONNX del proyecto rembg (Daniel Gatis, https://github.com/danielgatis/rembg, licencia MIT). Modificado por Krafsti: pesos guardados en media precisión (float16, que se pasan a float32 al cargar) y solo la salida principal.
+- **ONNX Runtime Web 1.31.1** — Copyright (c) Microsoft Corporation (https://github.com/microsoft/onnxruntime). *MIT License* (texto abajo).
+
 ## Fuentes (Google Fonts, vía Fontsource, subconjunto latino, en woff2 dentro del archivo)
 
 - **Bebas Neue** — Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue). SIL Open Font License 1.1 (texto abajo).
@@ -159,6 +164,20 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+---
+
+## MIT License (ONNX Runtime Web; exportación ONNX de rembg)
+
+MIT License
+
+Copyright (c) Microsoft Corporation (ONNX Runtime) · Copyright (c) 2020 Daniel Gatis (rembg)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ---
 
