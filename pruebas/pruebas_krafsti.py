@@ -27,6 +27,8 @@ TEST.write_text(src.replace(MARK, HOOK + MARK, 1), encoding='utf-8')
 
 OK, FAIL, NET, ERRS = [], [], [], []
 IA_DIR = HTML.parent / 'ia'; IA_URL = 'https://krafsti.github.io/krafsti-studio/ia/'; IA_PEDIDOS = []
+PDF_DIR = HTML.parent / 'pdf'; PDF_URL = 'https://krafsti.github.io/krafsti-studio/pdf/'; PDF_PEDIDOS = []
+FIX = pathlib.Path(__file__).resolve().parent   # dibujos de prueba (adorno.svg, adorno.pdf)
 SIN_IA = '--sin-ia' in sys.argv or not (IA_DIR / 'isnet-krafsti.onnx').exists()
 def check(name, cond, info=''):
     (OK if cond else FAIL).append(name)
@@ -37,6 +39,8 @@ async def route(r):
     if u.startswith(('file:', 'data:', 'blob:')): return await r.continue_()
     if u.startswith(IA_URL) and (IA_DIR / u[len(IA_URL):]).is_file():   # (1.38) los archivos de la IA, desde la carpeta ia/
         IA_PEDIDOS.append(u[len(IA_URL):]); return await r.fulfill(status=200, path=str(IA_DIR / u[len(IA_URL):]), headers={'access-control-allow-origin': '*'})
+    if u.startswith(PDF_URL) and (PDF_DIR / u[len(PDF_URL):]).is_file():   # (1.39) el lector de PDF, desde la carpeta pdf/
+        PDF_PEDIDOS.append(u[len(PDF_URL):]); return await r.fulfill(status=200, path=str(PDF_DIR / u[len(PDF_URL):]), headers={'access-control-allow-origin': '*'})
     NET.append(u); await r.abort()
 
 PNG_JS = """([w,h,draw,input])=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); (new Function('g',draw))(g);
@@ -425,6 +429,49 @@ async def main():
             for _ in range(k): await pg.click('#guideNext'); await pg.wait_for_timeout(60)
             okg = okg and await pg.is_hidden('#guideCard')
         check('se recorren todas las guías de principio a fin', okg)
+
+        print('1.39: base alrededor, láser + eufyMake e importar dibujos')
+        await pg.click('#tabEd'); await clear()
+        await T("()=>{ const T=__T; T.ED.W=Math.round(150*300/25.4); T.ED.H=Math.round(100*300/25.4); T.ED.ppi=300; T.edSyncCanvasUI(); T.edFit(); }")
+        await add('#edAddText'); await pg.fill('#edText', 'Feliz\nNavidad'); await pg.wait_for_timeout(300)
+        await T("()=>{ const L=__T.edSelL(); L.t.font='Fredoka'; L.t.size=300; L.t.bold=true; __T.EDC.clear(); }")
+        await add('[data-shape=star]'); await T("()=>{ const L=__T.edSelL(); L.x=__T.ED.W*0.82; L.y=__T.ED.H*0.5; L.sh.w=L.sh.h=320; }")
+        await T("()=>{ __T.ED.sel=null; __T.ED.msel.clear(); __T.edSelChanged(); }")
+        await add('#edBaseBtn'); await pg.wait_for_timeout(1500)
+        r = await T("()=>{ const L=__T.ED.layers, B=L.find(x=>x.base); return {n:L.length, idx:L.indexOf(B), cut:!!(B&&B.cut), more:(B&&B.p.more||[]).length}; }")
+        check('«Base alrededor» crea la pieza detrás, sin huecos, como línea de corte', r == {'n': 3, 'idx': 0, 'cut': True, 'more': 0}, f"{r} · {await toast()}")
+        await T("()=>{ __T.ED.sel=null; __T.ED.msel.clear(); __T.edSelChanged(); __T.edPane('add'); }"); await pg.click('label[for=ebh-two]'); await pg.click('#edBaseBtn'); await pg.wait_for_timeout(1500)
+        r = await T("()=>{ const L=__T.ED.layers, B=L.filter(x=>x.base); return {bases:B.length, agujeros:(B[0].p.more||[]).length}; }")
+        check('se rehace con dos agujeros para colgar (una sola base)', r == {'bases': 1, 'agujeros': 2}, r)
+        await shot('base_alrededor')
+        await T("()=>{ const B=__T.ED.layers.find(x=>x.base); __T.ED.sel=B.id; __T.edSelChanged(); __T.edPane('layer'); }")
+        check('en Capa se ve la casilla ✂ línea de corte, marcada', await pg.is_visible('#edCutWrap') and await pg.is_checked('#edCutChk'))
+        r = await T("""async()=>{ const o=await __T.edPairBuild(); const vb=/viewBox="0 0 ([\\d.]+) ([\\d.]+)"/.exec(o.svg); const im=await createImageBitmap(o.png), W=im.width, H=im.height;
+            const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.drawImage(im,0,0); const P=g.getImageData(0,0,W,H).data;
+            const u=URL.createObjectURL(new Blob([o.svg.replace('fill="none" stroke="#ff0000"','fill="#000" stroke="none"')],{type:'image/svg+xml'})); const sv=new Image(); sv.src=u; await sv.decode();
+            const c2=document.createElement('canvas'); c2.width=W; c2.height=H; const g2=c2.getContext('2d'); g2.drawImage(sv,0,0,W,H); const S=g2.getImageData(0,0,W,H).data;
+            let inN=0,inC=0; for(let i=0;i<W*H;i+=7){ if(S[i*4+3]>250){ inN++; if(P[i*4+3]>250) inC++; } }
+            return {svg:[+vb[1],+vb[2]], png:[W,H], cubre:+(inC/inN*100).toFixed(1), dpi:/pHYs/.test(await o.png.slice(0,200).text())}; }""")
+        check('láser + eufyMake: SVG de corte y PNG del mismo tamaño, el color cubre toda la pieza', abs(r['svg'][0]-r['png'][0]) <= 1 and abs(r['svg'][1]-r['png'][1]) <= 1 and r['cubre'] > 99.5 and r['dpi'], r)
+        await T("()=>{ document.getElementById('edPairN').value=6; }")
+        r = await T("async()=>{ const o=await __T.edPairBuild(); return {cortes:(o.svg.match(/<path /g)||[]).length, d:o.dims}; }")
+        check('con 6 copias, las dos hojas en cuadrícula de 3 × 2', r['cortes'] == 6 and r['d']['cols'] == 3 and r['d']['rows'] == 2, r)
+        await T("()=>{ document.getElementById('edPairN').value=1; }")
+        await clear(); await T("()=>__T.edPane('add')")
+        await pg.set_input_files('#edVecFile', str(FIX / 'adorno.svg')); await pg.wait_for_timeout(1500)
+        r = await T("()=>{ const L=__T.ED.layers; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; L.forEach(A=>{ const b=__T.edInkBox(A); x0=Math.min(x0,b.x0); y0=Math.min(y0,b.y0); x1=Math.max(x1,b.x1); y1=Math.max(y1,b.y1); }); return {n:L.length, cadena:new Set(L.map(x=>x.chain)).size, colores:[...new Set(L.filter(x=>x.p.fill.t!=='none').map(x=>x.p.fill.c1))].sort(), mm:[Math.round((x1-x0)*25.4/__T.ED.ppi), Math.round((y1-y0)*25.4/__T.ED.ppi)]}; }")
+        check('importa un SVG como formas editables, encadenadas, con sus colores y su medida', r['n'] == 6 and r['cadena'] == 1 and r['colores'] == ['#2e7d32', '#795548', '#c62828', '#f9a825'] and r['mm'] == [44, 77], r)
+        await clear(); dlg = lambda d: asyncio.ensure_future(d.accept()); pg.on('dialog', dlg)
+        await pg.set_input_files('#edVecFile', str(FIX / 'adorno.pdf'))
+        await pg.wait_for_function("/traído|No se pudo/.test(document.getElementById('edToast').textContent)", timeout=60000)
+        r = await T("()=>{ const L=__T.ED.layers; return {n:L.length, colores:[...new Set(L.filter(x=>x.p.fill.t!=='none').map(x=>x.p.fill.c1))].sort()}; }")
+        check('importa un PDF (descarga el lector una vez) y aplica sus recortes', r['n'] == 6 and r['colores'] == ['#2e7d32', '#795548', '#c62828', '#f9a825'] and sorted(set(PDF_PEDIDOS)) == ['pdf.min.js', 'pdf.worker.min.js'], f"{r} · {PDF_PEDIDOS} · {await toast()}")
+        await clear(); n0 = len(PDF_PEDIDOS)
+        await pg.set_input_files('#edVecFile', files=[{'name': 'adorno.ai', 'mimeType': 'application/postscript', 'buffer': (FIX / 'adorno.pdf').read_bytes()}]); await pg.wait_for_timeout(2500)
+        check('un .ai (compatible con PDF) entra igual, sin volver a descargar', len(await T("()=>__T.ED.layers")) == 6 and len(PDF_PEDIDOS) == n0, await toast())
+        await pg.set_input_files('#edVecFile', files=[{'name': 'viejo.ai', 'mimeType': 'application/postscript', 'buffer': b'%!PS-Adobe-3.0 EPSF-3.0\n'}]); await pg.wait_for_timeout(800)
+        check('un .ai antiguo avisa de cómo guardarlo', 'antiguo' in await toast(), await toast())
+        pg.remove_listener('dialog', dlg); await clear()
 
         print('1.38: quitar el fondo con IA')
         if SIN_IA: print('  (saltada: --sin-ia o no está la carpeta ia/)')

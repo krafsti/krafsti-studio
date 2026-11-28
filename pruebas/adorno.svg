@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="60mm" height="80mm" viewBox="0 0 60 80">
+  <defs>
+    <style>.st0{fill:#2e7d32;} .st1{fill:#c62828;stroke:#3b2314;stroke-width:1;} .st2{fill:#f9a825;}</style>
+    <linearGradient id="grad"><stop offset="0" stop-color="#795548"/><stop offset="1" stop-color="#3e2723"/></linearGradient>
+    <circle id="bola" r="3" class="st1"/>
+  </defs>
+  <g transform="translate(30 0)">
+    <polygon class="st0" points="0,10 -22,55 22,55"/>
+    <rect x="-4" y="55" width="8" height="12" rx="1.5" fill="url(#grad)"/>
+    <path class="st2" d="M0 2 l2.4 5.2 5.6 .6 -4.2 3.8 1.2 5.6 -5 -2.9 -5 2.9 1.2 -5.6 -4.2 -3.8 5.6 -.6z"/>
+  </g>
+  <use xlink:href="#bola" x="22" y="40"/>
+  <use xlink:href="#bola" x="38" y="48"/>
+  <path d="M10 72 A20 6 0 0 0 50 72" fill="none" stroke="#1565c0" stroke-width="1.2"/>
+  <text x="30" y="78" font-size="4" text-anchor="middle">Feliz</text>
+</svg>

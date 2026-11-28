@@ -1,5 +1,16 @@
 # Novedades de Krafsti Studio
 
+## 1.39 — 2026-11-28
+- **Base alrededor** (Componer › Añadir › «Pieza para cortar»): crea detrás del texto y los dibujos una pieza de borde redondeado que los rodea, como un letrero de puerta o una pegatina. Se elige la distancia, lo liso que queda (rellena los huecos entre letras), el color y **uno o dos agujeros** para colgarla (en una pestañita arriba, sin comerse el dibujo). Es la **línea de corte** (✂). Si se pulsa otra vez, la rehace.
+- **✂ Línea de corte** (Componer › Capa): cualquier forma o trazo puede marcarse como línea de corte; por ejemplo, la silueta de unos aretes.
+- **Guardar para láser + eufyMake** (Componer › Guardar): un mismo diseño, dos archivos que coinciden al milímetro:
+  - `…_corte.svg`: solo la línea de corte, roja y fina, a medida real, para **LightBurn**.
+  - `…_impresion.png`: el dibujo en color con su resolución dentro, para **eufyMake Studio**.
+  - **Sangrado** (0,5 mm de inicio): el color se alarga un poco por fuera del corte, para que no quede madera sin pintar si la pieza queda un poco movida.
+  - **Copias**: varias piezas iguales en una hoja (por ejemplo, 6 pares de aretes), con la misma cuadrícula en los dos archivos.
+- **Importar dibujo vectorial (SVG, PDF y AI)**: los dibujos entran como **formas editables**, cada figura en su capa (encadenadas), con sus colores y a su **medida real**. También al arrastrarlos a Componer. Los .ai tienen que estar guardados «compatibles con PDF» (lo normal); los antiguos avisan de cómo guardarlos. Para PDF y AI se descarga una sola vez el lector de PDF (pdf.js, 1,4 MB). Los textos que no estén pasados a contornos, las imágenes de dentro y las máscaras de transparencia no se traen (avisa); los degradados entran con su primer color.
+- Guía nueva: «Letrero o pieza para cortar e imprimir».
+
 ## 1.38 — 2026-11-28
 - **Quitar fondo con IA** (Retocar › Herramienta): reconoce la figura principal (persona, animal, objeto o dibujo) y quita lo demás, también con fondos de varios colores o con detalles finos como el pelo. Funciona **dentro del propio ordenador**, sin mandar la imagen a ningún sitio.
   - **La primera vez** pregunta y descarga el modelo de IA (unos 100 MB, con barra de progreso). Queda guardado: **no se vuelve a descargar**, ni siquiera al actualizar la aplicación, y desde entonces funciona sin internet.

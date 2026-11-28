@@ -7,9 +7,10 @@ Krafsti Studio lleva dentro estos componentes, cada uno con su licencia. *Krafst
 - **ImageTracerJS 1.2.6** — András Jankovics (https://github.com/jankovicsandras/imagetracerjs). Dominio público: *The Unlicense* (texto abajo).
 - **Clipper 6.4.2** (Javascript 6.4.2.2) — Copyright Angus Johnson 2010-2017; port a JavaScript de Timo (http://www.angusj.com). *Boost Software License 1.0* (texto abajo).
 
-## IA para quitar el fondo (desde la 1.38; no van dentro del archivo: se descargan una vez, desde la carpeta `ia/`, al usar «Quitar fondo con IA»)
+## Se descargan aparte, una sola vez (no van dentro del archivo)
 
 - **IS-Net, modelo «general use»** — Xuebin Qin, Hang Dai, Xiaobin Hu, Deng-Ping Fan, Ling Shao y Luc Van Gool, «Highly Accurate Dichotomous Image Segmentation» (ECCV 2022), https://github.com/xuebinqin/DIS. *Apache License 2.0* (texto abajo). Exportación a ONNX del proyecto rembg (Daniel Gatis, https://github.com/danielgatis/rembg, licencia MIT). Modificado por Krafsti: pesos guardados en media precisión (float16, que se pasan a float32 al cargar) y solo la salida principal.
+- **pdf.js 3.11.174** (desde la 1.39; se descarga una vez, desde la carpeta `pdf/`, al importar un PDF o un .ai) — Mozilla Foundation (https://github.com/mozilla/pdf.js). *Apache License 2.0* (texto abajo).
 - **ONNX Runtime Web 1.31.1** — Copyright (c) Microsoft Corporation (https://github.com/microsoft/onnxruntime). *MIT License* (texto abajo).
 
 ## Fuentes (Google Fonts, vía Fontsource, subconjunto latino, en woff2 dentro del archivo)

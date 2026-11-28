@@ -40,6 +40,8 @@ Revisa siempre números y nombres antes de imprimir: el asistente puede equivoca
 - **Vectorizar**: pasa un dibujo, logo o foto a SVG para la láser, con medidas reales en milímetros. Tiene modos de grabado, corte, silueta, líneas, capas de madera, ilustración (hasta 24 tonos), plantillas de estarcido y mapa de relieve para la eufyMake.
 - **Retocar**: quita el fondo de una foto o borra manchas, con varita, pincel, lazo, rango de color y retoque del borde. **Quitar fondo con IA** (desde la 1.38): reconoce la figura (persona, animal, objeto o dibujo) y quita lo demás, dentro del propio ordenador; la primera vez descarga el modelo (unos 100 MB, una sola vez) y después funciona sin internet.
 - **Componer**: un pequeño editor de capas.
+  - **Base alrededor** (desde la 1.39): la pieza de borde redondeado que rodea el diseño, con agujeros para colgar; es la línea de corte. Con **Guardar para láser + eufyMake** salen el SVG de corte para LightBurn y el PNG en color para eufyMake Studio, del mismo tamaño (con sangrado y varias copias por hoja).
+  - **Importar dibujos vectoriales** SVG, PDF e Illustrator (.ai) como formas editables.
   - Textos con 21 fuentes, en arco, alrededor de un círculo o siguiendo una línea.
   - Formas, pluma con curvas y trazados guardados.
   - Selecciones y varita.
