@@ -1,5 +1,9 @@
 # Novedades de Krafsti Studio
 
+## 1.45 — 2026-11-29
+- **Capas encadenadas: «Ajustar solo esta (un momento)»**, en medio de los otros dos botones. Mientras está encendido (parpadea), la capa elegida se mueve, agranda y gira sola, sin las demás de su cadena, y sin desencadenarla. Al volver a pulsarlo deja de parpadear y vuelven a ir juntas como estaba puesto. No se guarda con el proyecto.
+- Arreglado: después de pulsar uno de los botones de la cadena, las flechas del teclado cambiaban de botón en vez de mover la capa.
+
 ## 1.44 — 2026-11-29
 - **Capas encadenadas: «Solo mover juntas»** (Componer › Capa, debajo de «Encadenada con…»). Cada cadena tiene su ajuste:
   - **Mover, agrandar y girar juntas** (como hasta ahora, el de inicio): al tirar de una esquina o girar, cambian todas.
