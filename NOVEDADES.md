@@ -1,5 +1,11 @@
 # Novedades de Krafsti Studio
 
+## 1.44 — 2026-11-29
+- **Capas encadenadas: «Solo mover juntas»** (Componer › Capa, debajo de «Encadenada con…»). Cada cadena tiene su ajuste:
+  - **Mover, agrandar y girar juntas** (como hasta ahora, el de inicio): al tirar de una esquina o girar, cambian todas.
+  - **Solo mover juntas**: siguen moviéndose juntas, pero al agrandar o girar cambia solo la capa que tocas. Así se ajusta un título sin desencadenarlo.
+  - Si eliges varias capas a mano (Ctrl+clic), se agrandan y giran juntas igualmente.
+
 ## 1.43.1 — 2026-11-29
 - **Arreglado: al pulsar «Perceptual» (o cualquier botón de opciones de abajo del panel) la ventana entera se iba hacia arriba y no se podía volver.** Cada botón de opciones lleva dentro una casilla invisible que estaba colocada fuera de su sitio; al pulsarlo, el programa desplazaba toda la ventana hacia ella. Ahora va dentro de su botón y, además, si algo moviera la ventana entera, se devuelve sola a su sitio.
 
