@@ -1,5 +1,13 @@
 # Novedades de Krafsti Studio
 
+## 1.41 — 2026-11-29
+- **Pieza escaneada** (Componer › Añadir › «Pieza para cortar»): abres el escaneo de una pieza ya cortada (PDF del escáner, JPG o PNG) y Krafsti:
+  - lee la **medida real** del propio archivo (los ppp del escáner; si una imagen no los trae, los pregunta);
+  - saca la **silueta** con la IA de quitar fondos, en dos pasadas (primero busca la pieza en la hoja y luego afina el borde), sin la sombra que deja el escáner con la tapa abierta; los **agujeros de verdad** se respetan;
+  - ajusta el lienzo a la pieza (con 5 mm de margen) y crea arriba el **Recorte maestro** (✂, también es la línea de corte) y debajo el **escaneo como referencia** (bloqueado y medio transparente; no se imprime ni se guarda).
+- **Máscaras** (Componer › Capa, en formas y trazos): **«Recorta todas las capas de debajo» (recorte maestro)** o **«Recorta solo la capa de debajo»**. La máscara no se pinta: se ve su contorno a rayas rosas. **Margen hacia dentro** (mm) para que lo impreso quede un poco dentro del borde. Funciona en pantalla, al guardar PNG/JPG, en «Guardar para láser + eufyMake» (con el sangrado) y en el SVG (como recorte).
+- Guía nueva: «Diseñar sobre una pieza escaneada».
+
 ## 1.40.1 — 2026-11-29
 - Arriba del panel de Componer se ve siempre **qué capa está elegida** («Capa elegida: … · imagen»), o cuántas.
 - **Aviso** cuando se pone un modo de fusión a una capa que no tiene nada debajo (no cambiaría nada): seguramente se quería otra capa. Pasó al cambiar el color de unos ojos: la fusión acabó en la cara, que está debajo de todo.

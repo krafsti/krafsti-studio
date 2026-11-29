@@ -537,6 +537,22 @@ async def main():
         check('se ve qué capa está elegida, y avisa si la fusión va en una capa sin nada debajo', badge.startswith('Capa elegida:') and 'imagen' in badge and w1 and not w2, [badge, w1, w2])
         await T("()=>{ __T.ED.sel=__T.ED.layers[0].id; __T.edSelChanged(); __T.edPane('layer'); }")
         check('avisa si el borde no se va a notar (imagen que llena el lienzo)', await pg.is_visible('#edEdgeWarn'))
+        # (1.41) máscaras: recorte maestro y «solo la de debajo» (sin IA)
+        await clear(); await T("()=>{ const T=__T; T.ED.W=1200; T.ED.H=800; T.ED.ppi=300; T.edSyncCanvasUI(); T.edFit(); T.edPane('add'); }")
+        await add('[data-shape=rect]'); await T("()=>{ const L=__T.edSelL(); L.x=600; L.y=400; L.sh.w=1100; L.sh.h=700; L.sh.fill.c1='#f2a541'; }")
+        await add('[data-shape=rect]'); await T("()=>{ const L=__T.edSelL(); L.x=600; L.y=400; L.sh.w=300; L.sh.h=780; L.sh.fill.c1='#1f4e5f'; }")
+        await add('[data-shape=ellipse]'); await T("()=>{ const L=__T.edSelL(); L.x=600; L.y=400; L.sh.w=L.sh.h=500; __T.edPane('layer'); }")
+        await pg.select_option('#edClip', 'all'); await pg.wait_for_timeout(200)
+        px = "(xy)=>{ const c=__T.edRender(false), d=c.getContext('2d').getImageData(xy[0],xy[1],1,1).data; return d[3]; }"
+        r = [await ev(px, [600, 400]), await ev(px, [100, 400]), await ev(px, [600, 100])]
+        check('recorte maestro: dentro se ve, fuera de su forma no se ve nada (en lo que se guarda)', r[0] == 255 and r[1] == 0 and r[2] == 0, r)
+        await pg.select_option('#edClip', 'below'); await pg.wait_for_timeout(200)
+        r = [await ev(px, [100, 400]), await ev(px, [600, 100])]
+        check('«solo la de debajo»: recorta la capa de justo debajo y deja las otras', r[0] == 255 and r[1] == 255, r)
+        r = await T("async()=>{ document.querySelector('input[name=edSvgMode][value=look]')?.click(); const o=await __T.edBuildSvg(); return (o.svg.match(/clip-path=\"url\(#kclip/g)||[]).length; }")
+        check('en el SVG la máscara va como recorte (clipPath)', r == 1, r)
+        await pg.select_option('#edClip', ''); await pg.wait_for_timeout(150)
+        check('sin máscara se pinta como siempre', await ev(px, [600, 100]) == 255)
         pg.remove_listener('dialog', dlg2); await clear()
 
         print('1.38: quitar el fondo con IA')
@@ -566,6 +582,16 @@ async def main():
             st = await pg.text_content('#bgToast')
             check('después ya no pide ni descarga nada (queda guardado)', not pide and len(IA_PEDIDOS) == n0 and 'Fondo quitado con IA' in st, f'{pide} · {st}')
             await shot('ia_quitar_fondo')
+            # (1.41) pieza escaneada: un PNG de 300 ppp con una pieza de 40 × 80 mm con un agujero de 8 mm
+            await pg.click('#tabEd'); await clear(); dlg3 = lambda d: asyncio.ensure_future(d.accept()); pg.on('dialog', dlg3)
+            await T("()=>__T.edPane('add')"); await pg.set_input_files('#edScanFile', str(FIX / 'escaneo_prueba.png'))
+            await pg.wait_for_function("/Pieza de|No se pudo/.test(document.getElementById('edScanInfo').textContent)", timeout=600000)
+            info = await pg.text_content('#edScanInfo')
+            r = await T("()=>{ const L=__T.ED.layers, M=L.find(x=>x.clip), R=L.find(x=>x.ref), b=__T.edInkBox(M); return {mm:[+((b.x1-b.x0)*25.4/__T.ED.ppi).toFixed(1), +((b.y1-b.y0)*25.4/__T.ED.ppi).toFixed(1)], agujeros:(M.p.more||[]).length, ref:!!(R&&R.lock), corte:!!M.cut}; }")
+            check('pieza escaneada: lee los 300 ppp, saca la silueta a medida real con su agujero', abs(r['mm'][0]-40) <= 0.8 and abs(r['mm'][1]-80) <= 0.8 and r['agujeros'] == 1 and r['ref'] and r['corte'] and '300 ppp' in info, f"{r} · {info}")
+            r = await T("()=>{ const c=__T.edRender(false); return __T.ED.layers.some(x=>x.ref) && c.getContext('2d').getImageData(0,0,c.width,c.height).data.every((v,i)=>i%4!==3||v===0); }")
+            check('el escaneo de referencia no sale en lo que se guarda', r)
+            pg.remove_listener('dialog', dlg3); await clear()
 
         check('sin errores en la página', not ERRS, ERRS[:3])
         check('no pide nada a internet', not NET, NET[:3])
