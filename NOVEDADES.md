@@ -1,5 +1,18 @@
 # Novedades de Krafsti Studio
 
+## 1.42 — 2026-11-29
+- **Retocar › Pintar** (pestaña nueva): herramientas para arreglar la foto a mano, no solo para quitar el fondo.
+  - **Pincel** con color, tamaño, dureza (de borde limpio a difuso) y opacidad; **Lápiz** píxel a píxel, sin suavizar, como el de Paint.
+  - **Dedo**: arrastra el color como en pintura fresca. **Desenfocar**: suaviza solo por donde pasas.
+  - **Tampón de clonar**: Alt+clic (o «Elegir de dónde copiar») en un sitio bueno y pinta encima de lo que quieras tapar; una cruz rosa dice de dónde copia. «Alineado» sigue copiando de donde iba al volver a pintar.
+  - **Bote de pintura**: rellena la zona pegada de color parecido (o ese color en toda la imagen), con tolerancia.
+  - **Tomar color**: Alt+clic con el pincel, el lápiz o el bote, o el botón «Tomar color de la imagen».
+  - Mayúsculas+clic traza una línea recta desde el último punto; las teclas [ y ] cambian el tamaño; con una **tableta gráfica**, la presión cambia el grosor.
+  - Lo que se pinta con color, se clona o se rellena **se ve aunque estuviera quitado**.
+- **Zona de trabajo** (en Herramienta y en Pintar): «Marcar zona con el lazo» y rodear; los pinceles (también el de quitar y devolver) y el bote **solo actúan dentro** (rayas rosas). Para no pasarse en sitios delicados.
+- **Deshacer** también recupera lo pintado (paso a paso). La vista **«Original»** enseña la foto sin pintar.
+- Guía nueva: «Arreglar una foto pintando».
+
 ## 1.41.1 — 2026-11-29
 - **Arreglado: «Difuminar», el desenfoque y la sombra interna no hacían nada en la app de Linux** (también el borde suave de las selecciones). La app de escritorio de Linux usa WebKit, que no hace caso del desenfoque de los lienzos y lo ignora sin avisar. Ahora Krafsti comprueba al arrancar si el navegador sabe desenfocar y, si no, lo hace él mismo (gaussiano aproximado con tres pasadas de caja; da casi lo mismo que el de Chrome). En Windows y en el navegador no cambia nada.
 
