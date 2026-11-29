@@ -1,5 +1,10 @@
 # Novedades de Krafsti Studio
 
+## 1.40.1 — 2026-11-29
+- Arriba del panel de Componer se ve siempre **qué capa está elegida** («Capa elegida: … · imagen»), o cuántas.
+- **Aviso** cuando se pone un modo de fusión a una capa que no tiene nada debajo (no cambiaría nada): seguramente se quería otra capa. Pasó al cambiar el color de unos ojos: la fusión acabó en la cara, que está debajo de todo.
+- **Aviso** en «Borde» cuando la imagen llena todo el lienzo sin transparencias («Comer» y «Difuminar» apenas se notarían).
+
 ## 1.40 — 2026-11-29
 - **Las capas encadenadas (o elegidas juntas) se escalan y se giran a la vez**: al tirar de una esquina o del tirador de girar de una de ellas, las demás cambian igual, manteniendo distancias y proporciones, como un grupo de Illustrator.
 - **Suavizar puntos** (trazos, panel Capa): redondea el trazo pasando por sus puntos, con un deslizador de «cuánto». Un cuadrado de 4 puntos se vuelve casi un círculo. «Esquinas rectas» hace lo contrario. Con la pluma y un punto elegido, solo ese punto.
