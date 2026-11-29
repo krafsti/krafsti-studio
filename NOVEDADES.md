@@ -1,5 +1,12 @@
 # Novedades de Krafsti Studio
 
+## 1.40 — 2026-11-29
+- **Las capas encadenadas (o elegidas juntas) se escalan y se giran a la vez**: al tirar de una esquina o del tirador de girar de una de ellas, las demás cambian igual, manteniendo distancias y proporciones, como un grupo de Illustrator.
+- **Suavizar puntos** (trazos, panel Capa): redondea el trazo pasando por sus puntos, con un deslizador de «cuánto». Un cuadrado de 4 puntos se vuelve casi un círculo. «Esquinas rectas» hace lo contrario. Con la pluma y un punto elegido, solo ese punto.
+- **Convertir en trazo** (imágenes, panel Capa): **Silueta**, el contorno de lo que no es transparente (ideal después de quitar el fondo), o **Por colores**, un trazo por cada color, encadenados. Quedan editables con la pluma, se pueden suavizar, unir o usar como línea de corte.
+- **Convertir en imagen** (textos, formas y trazos): los pasa a píxeles para retocarlos.
+- **Guardar como paquete (.zip)** (Componer › Guardar): todo el proyecto con sus imágenes en un solo archivo, para mandarlo por email; lleva también una vista pequeña (`vista.png`). Se abre con «Abrir archivo…» o arrastrándolo, sin descomprimir.
+
 ## 1.39 — 2026-11-28
 - **Base alrededor** (Componer › Añadir › «Pieza para cortar»): crea detrás del texto y los dibujos una pieza de borde redondeado que los rodea, como un letrero de puerta o una pegatina. Se elige la distancia, lo liso que queda (rellena los huecos entre letras), el color y **uno o dos agujeros** para colgarla (en una pestañita arriba, sin comerse el dibujo). Es la **línea de corte** (✂). Si se pulsa otra vez, la rehace.
 - **✂ Línea de corte** (Componer › Capa): cualquier forma o trazo puede marcarse como línea de corte; por ejemplo, la silueta de unos aretes.
