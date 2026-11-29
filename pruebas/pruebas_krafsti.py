@@ -654,6 +654,20 @@ async def main():
         check('sin máscara se pinta como siempre', await ev(px, [600, 100]) == 255)
         pg.remove_listener('dialog', dlg2); await clear()
 
+        print('1.46: el borde de una máscara (comer, difuminar) se aplica a lo que recorta')
+        await clear(); await T("()=>{ const T=__T; T.ED.W=600; T.ED.H=400; T.ED.ppi=300; T.edSyncCanvasUI(); T.edFit(); T.edPane('add'); }")
+        await add('[data-shape=ellipse]'); await T("()=>{ const L=__T.edSelL(); L.x=300; L.y=200; L.sh.w=L.sh.h=380; L.sh.fill.c1='#d94f30'; }")
+        await add('[data-shape=rect]'); await T("()=>{ const L=__T.edSelL(); L.x=200; L.y=200; L.sh.w=200; L.sh.h=400; L.sh.fill.c1='#3f6fb3'; __T.edPane('layer'); }")
+        await pg.select_option('#edClip', 'below'); await pg.wait_for_timeout(200)
+        A2 = "(xy)=>{ const c=__T.edRender(false), d=c.getContext('2d').getImageData(xy[0],xy[1],1,1).data; return d[3]; }"
+        hard = [await ev(A2, [298, 200]), await ev(A2, [302, 200])]
+        await T("()=>{ const L=__T.edSelL(); __T.edFlush(); __T.edBefore(); __T.edFxSet(L,{fe:30}); __T.edFlush(); __T.edDraw(); }")
+        soft = [await ev(A2, [250, 200]), await ev(A2, [285, 200]), await ev(A2, [298, 200]), await ev(A2, [302, 200])]
+        check('máscara con «Difuminar»: el círculo de debajo se recorta con el borde suave (hacia dentro, como en las capas)', hard == [255, 0] and soft[0] > 240 and 100 < soft[1] < 245 and 0 < soft[2] < soft[1] and soft[3] == 0, [hard, soft])
+        r = await T("async()=>{ document.querySelector('input[name=edSvgMode][value=look]')?.click(); const o=await __T.edBuildSvg(); return [(o.svg.match(/kclip/g)||[]).length>0, [...(o.notes||[])].join(' ')]; }")
+        check('en el SVG sigue como recorte, y avisa de que ahí el borde va duro', r[0] and 'borde duro' in r[1], r)
+        await clear()
+
         print('1.41.1: difuminar y desenfocar también donde el navegador no sabe (WebKit, la app de Linux)')
         BLUR_JS = """(soft)=>{ const T=__T; window.__krSoftBlur=soft; T.ED.layers.length=0; T.ED.W=600; T.ED.H=600; T.ED.ppi=300; T.edSyncCanvasUI();
           const q=(x,y)=>({x,y,ix:0,iy:0,ox:0,oy:0,smooth:false}), b={s:1,rot:0,fh:false,fv:false,op:100,vis:true,lock:false}, f=c=>({t:'solid',c1:c,c2:c,c3:'#000',three:false,ang:0});

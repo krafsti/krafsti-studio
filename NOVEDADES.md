@@ -1,5 +1,8 @@
 # Novedades de Krafsti Studio
 
+## 1.46 — 2026-11-29
+- **El borde de una máscara se aplica a lo que recorta.** Si a la forma o el trazo que hace de máscara («Recorta todas las capas de debajo» o «Recorta solo la capa de debajo») le pones «Comer hacia dentro», «Difuminar» o un desenfoque, lo recortado sale con ese mismo borde (suave, comido o desenfocado). Sin efectos, recorta con el borde exacto, como antes. Funciona en pantalla, al guardar PNG/JPG, en el PDF CMYK y en «Guardar para láser + eufyMake». En el SVG la máscara sigue como recorte con borde duro (avisa).
+
 ## 1.45 — 2026-11-29
 - **Capas encadenadas: «Ajustar solo esta (un momento)»**, en medio de los otros dos botones. Mientras está encendido (parpadea), la capa elegida se mueve, agranda y gira sola, sin las demás de su cadena, y sin desencadenarla. Al volver a pulsarlo deja de parpadear y vuelven a ir juntas como estaba puesto. No se guarda con el proyecto.
 - Arreglado: después de pulsar uno de los botones de la cadena, las flechas del teclado cambiaban de botón en vez de mover la capa.
