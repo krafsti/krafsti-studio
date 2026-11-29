@@ -1,5 +1,8 @@
 # Novedades de Krafsti Studio
 
+## 1.43.1 — 2026-11-29
+- **Arreglado: al pulsar «Perceptual» (o cualquier botón de opciones de abajo del panel) la ventana entera se iba hacia arriba y no se podía volver.** Cada botón de opciones lleva dentro una casilla invisible que estaba colocada fuera de su sitio; al pulsarlo, el programa desplazaba toda la ventana hacia ella. Ahora va dentro de su botón y, además, si algo moviera la ventana entera, se devuelve sola a su sitio.
+
 ## 1.43 — 2026-11-29
 - **Para imprenta (CMYK)** (Componer › Guardar):
   - **Guardar PDF CMYK**: el diseño a la **medida real** del lienzo, en tinta CMYK y con el **perfil de color dentro** (como «intención de salida», que es lo que miran las imprentas). Se pinta a la resolución del lienzo y, si tiene menos de 300 ppp, a 300 (letras y formas nítidas). Lo transparente queda como papel, sin tinta.

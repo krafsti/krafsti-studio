@@ -691,6 +691,13 @@ async def main():
         check('un archivo que no es un perfil CMYK se rechaza con un aviso', 'perfil' in (await pg.text_content('#edToast')) and await T("()=>document.getElementById('edCmykProf').value") == 'propio', await pg.text_content('#edToast'))
         await T("()=>{ delete window.showSaveFilePicker; localStorage.removeItem('krafsti-perfil-propio'); localStorage.removeItem('krafsti-cmyk'); const s=document.getElementById('edCmykProf'); s.value='gracol'; s.dispatchEvent(new Event('change')); }")
         pg.remove_listener('dialog', dlgc); await clear()
+        print('1.43.1: pulsar un botón de opciones no mueve la ventana entera')
+        await T("()=>{ __T.edPane('save'); document.getElementById('eci-perc').closest('aside').scrollTop=600; }")
+        await pg.click('label[for=eci-perc]'); await pg.wait_for_timeout(300)
+        r = await ev("""()=>{ const fuera=[...document.querySelectorAll('.seg input')].filter(i=>{ const s=i.closest('.seg'); return i.offsetParent && i.offsetParent!==s; }).length, vistas=[...document.querySelectorAll('.seg input')].filter(i=>i.offsetParent).length;
+            return [document.scrollingElement.scrollTop, fuera, vistas>0]; }""")
+        check('«Perceptual» (y cualquier botón de opciones) no desplaza la ventana', r == [0, 0, True], r)
+        await pg.click('label[for=eci-rel]')
 
         print('1.38: quitar el fondo con IA')
         if SIN_IA: print('  (saltada: --sin-ia o no está la carpeta ia/)')
