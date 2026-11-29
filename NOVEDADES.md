@@ -1,5 +1,14 @@
 # Novedades de Krafsti Studio
 
+## 1.43 — 2026-11-29
+- **Para imprenta (CMYK)** (Componer › Guardar):
+  - **Guardar PDF CMYK**: el diseño a la **medida real** del lienzo, en tinta CMYK y con el **perfil de color dentro** (como «intención de salida», que es lo que miran las imprentas). Se pinta a la resolución del lienzo y, si tiene menos de 300 ppp, a 300 (letras y formas nítidas). Lo transparente queda como papel, sin tinta.
+  - **Perfiles**: GRACoL 2013 (papel estucado, el de las imprentas de EE. UU.; el de inicio), GRACoL 2013 sin estucar y SWOP 2013 (revistas). Con **«Cargar el perfil de mi imprenta (.icc)…»** se usa el de tu imprenta; se queda guardado en el ordenador. Los perfiles europeos de la ECI no se pueden repartir: se bajan gratis de eci.org y se cargan así.
+  - **Relativo o Perceptual**: cómo pasar los colores que la tinta no alcanza (Relativo, el recomendado; Perceptual, para fotos muy vivas).
+  - **Ver cómo saldrá impreso**: enseña encima del lienzo cómo quedarán los colores en papel; manteniendo pulsado un botón se ve el original, y se puede marcar en rosa lo que cambia mucho (los azules y verdes muy vivos de pantalla suelen apagarse).
+  - El motor de color (**Little CMS**) y el perfil se descargan **una sola vez** (unos 4 MB, pregunta antes); después funciona sin internet.
+- Para la eufyMake no cambia nada: sigue con el PNG (RGB).
+
 ## 1.42 — 2026-11-29
 - **Retocar › Pintar** (pestaña nueva): herramientas para arreglar la foto a mano, no solo para quitar el fondo.
   - **Pincel** con color, tamaño, dureza (de borde limpio a difuso) y opacidad; **Lápiz** píxel a píxel, sin suavizar, como el de Paint.

@@ -11,6 +11,8 @@ Krafsti Studio lleva dentro estos componentes, cada uno con su licencia. *Krafst
 
 - **IS-Net, modelo «general use»** — Xuebin Qin, Hang Dai, Xiaobin Hu, Deng-Ping Fan, Ling Shao y Luc Van Gool, «Highly Accurate Dichotomous Image Segmentation» (ECCV 2022), https://github.com/xuebinqin/DIS. *Apache License 2.0* (texto abajo). Exportación a ONNX del proyecto rembg (Daniel Gatis, https://github.com/danielgatis/rembg, licencia MIT). Modificado por Krafsti: pesos guardados en media precisión (float16, que se pasan a float32 al cargar) y solo la salida principal.
 - **pdf.js 3.11.174** (desde la 1.39; se descarga una vez, desde la carpeta `pdf/`, al importar un PDF o un .ai) — Mozilla Foundation (https://github.com/mozilla/pdf.js). *Apache License 2.0* (texto abajo).
+- **Little CMS 2.16** (desde la 1.43; se descarga una vez, desde la carpeta `color/`, al guardar en CMYK o ver cómo saldrá impreso) — Marti Maria Saguer (https://github.com/mm2/Little-CMS), compilado para el navegador por **lcms-wasm 1.0.5** — Matt DesLauriers (https://github.com/mattdesl/lcms-wasm). *MIT* (textos en `color/LICENSE-littlecms.txt` y `color/LICENSE-lcms-wasm.md`).
+- **Perfiles de color GRACoL 2013, GRACoL 2013 sin estucar y SWOP 2013** (desde la 1.43; carpeta `color/`) — Copyright X-Rite, Inc., publicados por Idealliance: «may be used, embedded, exchanged, included in commercial software and shared without restriction. It may not be altered without written permission of IDEAlliance except for single site use.» Se reparten sin cambios.
 - **ONNX Runtime Web 1.31.1** — Copyright (c) Microsoft Corporation (https://github.com/microsoft/onnxruntime). *MIT License* (texto abajo).
 
 ## Fuentes (Google Fonts, vía Fontsource, subconjunto latino, en woff2 dentro del archivo)

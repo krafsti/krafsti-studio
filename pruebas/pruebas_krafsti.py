@@ -11,7 +11,7 @@ Hace falta:  pip install playwright  y  playwright install chromium
 Para llegar por dentro a la herramienta, la prueba hace una copia del HTML con un «gancho» (window.__T) dentro de Componer.
 Al final escribe cuántas comprobaciones pasaron y sale con error si alguna falló.
 """
-import asyncio, json, pathlib, re, sys, tempfile
+import asyncio, base64, io, json, pathlib, re, sys, tempfile
 from playwright.async_api import async_playwright
 
 HTML = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else 'Krafsti_Studio_v1.32.html').resolve()
@@ -28,6 +28,7 @@ TEST.write_text(src.replace(MARK, HOOK + MARK, 1), encoding='utf-8')
 OK, FAIL, NET, ERRS = [], [], [], []
 IA_DIR = HTML.parent / 'ia'; IA_URL = 'https://krafsti.github.io/krafsti-studio/ia/'; IA_PEDIDOS = []
 PDF_DIR = HTML.parent / 'pdf'; PDF_URL = 'https://krafsti.github.io/krafsti-studio/pdf/'; PDF_PEDIDOS = []
+COLOR_DIR = HTML.parent / 'color'; COLOR_URL = 'https://krafsti.github.io/krafsti-studio/color/'; COLOR_PEDIDOS = []
 FIX = pathlib.Path(__file__).resolve().parent   # dibujos de prueba (adorno.svg, adorno.pdf)
 SIN_IA = '--sin-ia' in sys.argv or not (IA_DIR / 'isnet-krafsti.onnx').exists()
 def check(name, cond, info=''):
@@ -41,6 +42,8 @@ async def route(r):
         IA_PEDIDOS.append(u[len(IA_URL):]); return await r.fulfill(status=200, path=str(IA_DIR / u[len(IA_URL):]), headers={'access-control-allow-origin': '*'})
     if u.startswith(PDF_URL) and (PDF_DIR / u[len(PDF_URL):]).is_file():   # (1.39) el lector de PDF, desde la carpeta pdf/
         PDF_PEDIDOS.append(u[len(PDF_URL):]); return await r.fulfill(status=200, path=str(PDF_DIR / u[len(PDF_URL):]), headers={'access-control-allow-origin': '*'})
+    if u.startswith(COLOR_URL) and (COLOR_DIR / u[len(COLOR_URL):]).is_file():   # (1.43) el motor de color y los perfiles, desde la carpeta color/
+        COLOR_PEDIDOS.append(u[len(COLOR_URL):]); return await r.fulfill(status=200, path=str(COLOR_DIR / u[len(COLOR_URL):]), headers={'access-control-allow-origin': '*'})
     NET.append(u); await r.abort()
 
 PNG_JS = """([w,h,draw,input])=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); (new Function('g',draw))(g);
@@ -640,6 +643,54 @@ async def main():
         check('el desenfoque propio de la app (para WebKit) difumina y desenfoca igual que el del navegador',
               borde(soft['fe']) and borde(soft['bl']) and soft['sel'] > 0 and all(abs(a-c) <= 12 for k in ('fe','bl') for a,c in zip(nat[k], soft[k])) and abs(nat['sel']-soft['sel']) <= 15, [nat, soft])
         await clear()
+
+        print('1.43: para imprenta (CMYK): ver cómo saldrá impreso y PDF CMYK con su perfil')
+        await clear(); dlgc = lambda d: asyncio.ensure_future(d.accept()); pg.on('dialog', dlgc)
+        await T("()=>{ const T=__T; T.ED.W=354; T.ED.H=236; T.ED.ppi=300; T.edSyncCanvasUI(); T.edFit(); T.edPane('add'); }")   # 30 × 20 mm
+        await add('[data-shape=rect]'); await T("()=>{ const L=__T.edSelL(); L.x=177; L.y=118; L.sh.w=400; L.sh.h=300; L.sh.fill.c1='#0000ff'; }")
+        await add('[data-shape=ellipse]'); await T("()=>{ const L=__T.edSelL(); L.x=100; L.y=118; L.sh.w=L.sh.h=120; L.sh.fill.c1='#d94f30'; __T.edFlush(); __T.edDraw(); __T.edPane('save'); }")
+        await pg.click('#edCmykProof'); await pg.wait_for_selector('#edProof:not([hidden])', timeout=60000)
+        tx = await pg.text_content('#edProofTx')
+        check('«Ver cómo saldrá impreso» descarga una vez el motor y GRACoL y lo enseña', 'GRACoL' in tx and '%' in tx and sorted(COLOR_PEDIDOS) == ['GRACoL2013_CRPC6.icc', 'lcms.iife.js', 'lcms.wasm'], [tx, COLOR_PEDIDOS])
+        b0 = await pg.locator('#edProofHold').bounding_box(); await pg.mouse.move(b0['x']+10, b0['y']+10); await pg.mouse.down()
+        l1 = await pg.text_content('#edProofLbl'); await pg.mouse.up(); l2 = await pg.text_content('#edProofLbl')
+        px = await ev("()=>Array.from(document.getElementById('edProofCv').getContext('2d').getImageData(300,30,1,1).data)")
+        check('manteniendo pulsado se ve el original; el azul de pantalla sale más apagado impreso', l1.startswith('En pantalla') and l2.startswith('Impreso') and px[2] < 230 and px[0] > 20, [l1, l2, px])
+        await pg.click('#edProofClose')
+        await T("()=>{ window.__pdf=null; window.showSaveFilePicker=async o=>({name:o.suggestedName, async createWritable(){ return {write:async d=>{ window.__pdf={name:o.suggestedName,blob:d}; }, close:async()=>{}}; }}); }")
+        await pg.click('#edCmykPdf'); await pg.wait_for_function("()=>window.__pdf", timeout=60000)
+        r = await ev("async()=>{ const b=window.__pdf.blob, u=new Uint8Array(await b.arrayBuffer()); let s=''; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode(...u.subarray(i,i+8192)); return [window.__pdf.name, btoa(s)]; }")
+        import pikepdf, warnings; warnings.simplefilter('ignore', DeprecationWarning)
+        (pathlib.Path(tempfile.gettempdir()) / 'prueba_cmyk.pdf').write_bytes(base64.b64decode(r[1]))   # copia para mirarla con otros programas
+        pdf = pikepdf.open(io.BytesIO(base64.b64decode(r[1]))); pgp = pdf.pages[0]; im = list(pgp.images.values())[0]
+        oi = pdf.Root.OutputIntents[0]; icc = oi.DestOutputProfile.read_bytes(); raw = im.read_bytes()
+        mb = [round(float(v), 2) for v in pgp.MediaBox]; w, h = int(im.Width), int(im.Height)
+        cm = lambda x, y: list(raw[(y*w+x)*4:(y*w+x)*4+4])
+        blue, red = cm(w-20, 20), cm(100, 118)
+        okicc = icc == (COLOR_DIR / 'GRACoL2013_CRPC6.icc').read_bytes()
+        check('el PDF CMYK: a medida real, imagen CMYK de 300 ppp y el perfil GRACoL dentro (intención de salida)',
+              r[0].endswith('_cmyk.pdf') and mb == [0, 0, 84.96, 56.64] and str(im.ColorSpace) == '/DeviceCMYK' and (w, h) == (354, 236) and okicc and str(oi.S) == '/GTS_PDFX' and str(oi.OutputConditionIdentifier) == 'CGATS21_CRPC6',
+              [r[0], mb, str(im.ColorSpace), w, h, okicc, str(oi.OutputConditionIdentifier)])
+        check('los colores salen en tinta CMYK (azul ≈ C100 M80 Y0 K0; rojo sin cian)', blue[0] > 240 and blue[1] > 170 and blue[2] < 20 and red[0] < 30 and red[1] > 180 and red[2] > 180, [blue, red])
+        await T("()=>{ __T.ED.ppi=150; window.__pdf=null; }")
+        await pg.click('#edCmykPdf'); await pg.wait_for_function("()=>window.__pdf", timeout=60000)
+        r = await ev("async()=>{ const u=new Uint8Array(await window.__pdf.blob.arrayBuffer()); let s=''; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode(...u.subarray(i,i+8192)); return btoa(s); }")
+        pdf2 = pikepdf.open(io.BytesIO(base64.b64decode(r))); im2 = list(pdf2.pages[0].images.values())[0]
+        check('con un lienzo de 150 ppp, el PDF se pinta a 300 ppp (letras y formas nítidas)', (int(im2.Width), int(im2.Height)) == (708, 472), [int(im2.Width), int(im2.Height)])
+        await T("()=>{ __T.ED.ppi=300; }")
+        await ev("""async(b64)=>{ const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)), dt=new DataTransfer(); dt.items.add(new File([u],'MiImprenta.icc')); const i=document.getElementById('edCmykFile'); i.files=dt.files; i.dispatchEvent(new Event('change')); }""",
+                 base64.b64encode((COLOR_DIR / 'SWOP2013C3_CRPC5.icc').read_bytes()).decode())
+        await pg.wait_for_function("()=>document.getElementById('edCmykProf').value==='propio'", timeout=30000)
+        n1 = len(COLOR_PEDIDOS); await T("()=>{ window.__pdf=null; }")
+        await pg.click('#edCmykPdf'); await pg.wait_for_function("()=>window.__pdf", timeout=60000)
+        r = await ev("async()=>{ const u=new Uint8Array(await window.__pdf.blob.arrayBuffer()); let s=''; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode(...u.subarray(i,i+8192)); return [btoa(s), document.getElementById('edCmykProf').selectedOptions[0].textContent]; }")
+        pdf3 = pikepdf.open(io.BytesIO(base64.b64decode(r[0]))); icc3 = pdf3.Root.OutputIntents[0].DestOutputProfile.read_bytes()
+        check('el perfil de la imprenta (.icc) se carga, se recuerda y va dentro del PDF, sin descargar nada', icc3 == (COLOR_DIR / 'SWOP2013C3_CRPC5.icc').read_bytes() and 'SWOP' in r[1] and len(COLOR_PEDIDOS) == n1, r[1])
+        await ev("()=>{ const dt=new DataTransfer(); dt.items.add(new File([new Uint8Array(200).fill(7)],'roto.icc')); const i=document.getElementById('edCmykFile'); i.files=dt.files; i.dispatchEvent(new Event('change')); }")
+        await pg.wait_for_timeout(600)
+        check('un archivo que no es un perfil CMYK se rechaza con un aviso', 'perfil' in (await pg.text_content('#edToast')) and await T("()=>document.getElementById('edCmykProf').value") == 'propio', await pg.text_content('#edToast'))
+        await T("()=>{ delete window.showSaveFilePicker; localStorage.removeItem('krafsti-perfil-propio'); localStorage.removeItem('krafsti-cmyk'); const s=document.getElementById('edCmykProf'); s.value='gracol'; s.dispatchEvent(new Event('change')); }")
+        pg.remove_listener('dialog', dlgc); await clear()
 
         print('1.38: quitar el fondo con IA')
         if SIN_IA: print('  (saltada: --sin-ia o no está la carpeta ia/)')

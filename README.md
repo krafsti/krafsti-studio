@@ -44,6 +44,7 @@ Revisa siempre números y nombres antes de imprimir: el asistente puede equivoca
   - **Base alrededor** (desde la 1.39): la pieza de borde redondeado que rodea el diseño, con agujeros para colgar; es la línea de corte. Con **Guardar para láser + eufyMake** salen el SVG de corte para LightBurn y el PNG en color para eufyMake Studio, del mismo tamaño (con sangrado y varias copias por hoja).
   - **Importar dibujos vectoriales** SVG, PDF e Illustrator (.ai) como formas editables.
   - (1.41) **Pieza escaneada**: del escaneo de una pieza ya cortada (escáner de cama), su silueta a medida real como **recorte maestro**; **máscaras** que recortan todas las capas de debajo o solo la de debajo.
+  - (1.43) **Para imprenta (CMYK)**: «Guardar PDF CMYK» a la medida real, a 300 ppp o más, con el perfil de color dentro (GRACoL 2013 de inicio, SWOP, GRACoL sin estucar o el perfil .icc de tu imprenta), y «Ver cómo saldrá impreso». El motor de color (Little CMS) y el perfil se descargan una vez (carpeta `color/`).
   - (1.40) Las capas **encadenadas** se mueven, escalan y giran juntas; **suavizar puntos** de un trazo; **convertir** una imagen en trazo (silueta o por colores) y un trazo, forma o texto en imagen; **paquete .zip** con todo el proyecto para mandarlo por email.
   - Textos con 21 fuentes, en arco, alrededor de un círculo o siguiendo una línea.
   - Formas, pluma con curvas y trazados guardados.
