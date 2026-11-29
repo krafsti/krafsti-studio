@@ -1,6 +1,6 @@
 [package]
 name = "krafsti-studio"
-version = "1.41.0"
+version = "1.41.1"
 description = "Krafsti Studio: herramienta de diseño para láser e impresora UV"
 authors = ["Krafsti"]
 license-file = "../LICENSE.md"

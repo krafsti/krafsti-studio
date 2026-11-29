@@ -555,6 +555,23 @@ async def main():
         check('sin máscara se pinta como siempre', await ev(px, [600, 100]) == 255)
         pg.remove_listener('dialog', dlg2); await clear()
 
+        print('1.41.1: difuminar y desenfocar también donde el navegador no sabe (WebKit, la app de Linux)')
+        BLUR_JS = """(soft)=>{ const T=__T; window.__krSoftBlur=soft; T.ED.layers.length=0; T.ED.W=600; T.ED.H=600; T.ED.ppi=300; T.edSyncCanvasUI();
+          const q=(x,y)=>({x,y,ix:0,iy:0,ox:0,oy:0,smooth:false}), b={s:1,rot:0,fh:false,fv:false,op:100,vis:true,lock:false}, f=c=>({t:'solid',c1:c,c2:c,c3:'#000',three:false,ang:0});
+          const sq=(r)=>[q(-r,-r),q(r,-r),q(r,r),q(-r,r)];
+          T.ED.layers.push({...b,id:++T.ED.seq,type:'path',x:300,y:300,p:{pts:sq(290),closed:true,fill:f('#f2a541'),sw:0,sc:'#000'}});
+          const P={...b,id:++T.ED.seq,type:'path',x:300,y:300,op:37,blend:'linear-burn',p:{pts:sq(100),closed:true,fill:f('#241f31'),sw:0,sc:'#000'}}; T.ED.layers.push(P);
+          T.ED.layers.push({...b,id:++T.ED.seq,type:'path',x:300,y:300,clip:'all',p:{pts:sq(280),closed:true,fill:f('#fff'),sw:0,sc:'#000'}});
+          const px=()=>{ const g=T.edRender(false).getContext('2d'); return [150,200,250].map(x=>g.getImageData(x,300,1,1).data[0]); };
+          T.edFxSet(P,{fe:23}); const fe=px(); P.id=++T.ED.seq; T.edFxSet(P,{fe:0,bl:{t:'gauss',v:30,ang:0}}); const bl=px();
+          const m=T.edMaskCanvas(100,40,[q(50,-10),q(110,-10),q(110,50),q(50,50)],(x,y)=>({x,y}),6), sel=m.getContext('2d').getImageData(47,20,1,1).data[3];
+          window.__krSoftBlur=false; return {fe,bl,sel}; }"""
+        nat = await ev(BLUR_JS, False); soft = await ev(BLUR_JS, True)
+        borde = lambda v: v[0] > v[1] > v[2]   # de claro (fuera) a oscuro (dentro), pasando por en medio
+        check('el desenfoque propio de la app (para WebKit) difumina y desenfoca igual que el del navegador',
+              borde(soft['fe']) and borde(soft['bl']) and soft['sel'] > 0 and all(abs(a-c) <= 12 for k in ('fe','bl') for a,c in zip(nat[k], soft[k])) and abs(nat['sel']-soft['sel']) <= 15, [nat, soft])
+        await clear()
+
         print('1.38: quitar el fondo con IA')
         if SIN_IA: print('  (saltada: --sin-ia o no está la carpeta ia/)')
         else:

@@ -1,5 +1,8 @@
 # Novedades de Krafsti Studio
 
+## 1.41.1 — 2026-11-29
+- **Arreglado: «Difuminar», el desenfoque y la sombra interna no hacían nada en la app de Linux** (también el borde suave de las selecciones). La app de escritorio de Linux usa WebKit, que no hace caso del desenfoque de los lienzos y lo ignora sin avisar. Ahora Krafsti comprueba al arrancar si el navegador sabe desenfocar y, si no, lo hace él mismo (gaussiano aproximado con tres pasadas de caja; da casi lo mismo que el de Chrome). En Windows y en el navegador no cambia nada.
+
 ## 1.41 — 2026-11-29
 - **Pieza escaneada** (Componer › Añadir › «Pieza para cortar»): abres el escaneo de una pieza ya cortada (PDF del escáner, JPG o PNG) y Krafsti:
   - lee la **medida real** del propio archivo (los ppp del escáner; si una imagen no los trae, los pregunta);
