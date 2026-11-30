@@ -49,13 +49,15 @@ jobs:
           tagName: v__VERSION__
           releaseName: 'Krafsti Studio __VERSION__'
           releaseBody: |
+            **Krafsti Studio** es una herramienta gratuita para diseñar piezas para cortadora láser e impresora UV: vectorizar dibujos a SVG, quitar fondos con IA, letreros, llaveros y más. Úsala en el navegador o instálala en Windows o Linux.
+
+            ▶ **Usarla en el navegador, sin instalar nada:** https://krafsti.github.io/krafsti-studio/
+
             **Para instalar:**
             - **Windows:** descarga el archivo que termina en `_x64-setup.exe` y ábrelo. Si Windows avisa de que «protegió su PC», pulsa «Más información» y luego «Ejecutar de todas formas» (pasa porque la aplicación no está firmada con un certificado de pago).
             - **Linux:** el `.AppImage` funciona en casi todas las distribuciones (dale permiso de ejecución y ábrelo); el `.deb` es para Ubuntu, Debian y parecidas.
 
             Una vez instalada, la aplicación avisa sola cuando hay una versión nueva. Las novedades están en [NOVEDADES.md](https://github.com/krafsti/krafsti-studio/blob/main/NOVEDADES.md).
-
-            *Sin instalar nada:* https://krafsti.github.io/krafsti-studio/
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true
