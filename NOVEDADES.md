@@ -1,5 +1,13 @@
 # Novedades de Krafsti Studio
 
+## 1.48 — 2026-11-30
+- **Nuevo · Abrir · Guardar en la cabecera**, siempre a mano y en cualquier pestaña. **Guardar** 💾 (Ctrl+S) guarda el proyecto (la primera vez pregunta dónde) y dice «Guardado ✓»; un **puntito rojo** avisa de cambios sin guardar. En Vectorizar guarda el trabajo de Vectorizar y en Retocar, la imagen retocada.
+- Las **flechitas** junto a Abrir y Guardar tienen el resto: el nombre del proyecto, guardar en una carpeta, como archivo o como paquete .zip, y abrir un archivo o una carpeta.
+- La pestaña **«Guardar» del panel pasa a llamarse «Exportar»** (en Componer y en Retocar): ahí queda solo lo que sacas para las máquinas (PNG/JPG, SVG, láser + eufyMake, PDF para imprenta).
+- Las pestañas del panel van en **dos filas**, menos apretadas.
+- **Deshacer y Rehacer** solo con su flecha, para ahorrar sitio.
+- La guía, al día con estos cambios.
+
 ## 1.47 — 2026-11-29
 - **Guía renovada.** Al abrirla, una **bienvenida** cuenta qué es Krafsti Studio y qué se puede hacer con ella (láser, impresoras UV como la eufyMake, fotos e imprenta), y debajo están las recetas.
 - **23 recetas** (antes 12). Nuevas: *Plantillas para pintar con spray*, *Relieve para la eufyMake*, *Afinar el borde de un recorte*, *Traer un dibujo de Illustrator, SVG o PDF*, *Dibujar con la pluma*, *Convertir una imagen en trazo (y al revés)*, *Mover varias capas juntas*, *Recortar una capa con otra (máscara)*, *Mezclar capas y poner un fondo*, *Preparar para imprenta (CMYK)* y *Conectar con un asistente de IA*.
