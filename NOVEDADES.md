@@ -1,5 +1,17 @@
 # Novedades de Krafsti Studio
 
+## 1.49 — 2026-11-30
+Versión de pulido, tras un recorrido completo por la herramienta pensando en quien la abre por primera vez.
+- **Guardar es tu proyecto; Exportar, lo que sale para las máquinas.** Todos los botones que sacan archivos dicen ahora «Exportar…» (SVG, PNG, PDF para imprenta, láser + eufyMake, «Exportar todos…» en Convertir).
+- **La primera vez, la guía se abre sola** con la bienvenida, y el lienzo vacío tiene un botón «¿Primera vez? Abre la Guía».
+- **Exportar en Componer**, en un orden más útil: primero láser + eufyMake y el SVG para la láser, luego la imagen (PNG o JPG) y al final el PDF para imprenta.
+- **Fuera los repetidos:** «Guardar el trabajo» y «Abrir un trabajo» de Vectorizar (ya están arriba), los Deshacer y Rehacer de dentro de Retocar (están las flechas de arriba) y el segundo botón «Pluma» (queda el de la barra; «Fondo» pasa a la fila de formas).
+- **Nuevo** también funciona en Vectorizar (empieza con otra imagen).
+- **Ctrl+S y Ctrl+O** hacen lo mismo que Guardar y Abrir también en Retocar.
+- Al traer la primera imagen, el aviso dice su tamaño también en centímetros.
+- Retocar: el aviso de pantalla vacía empieza por la IA; las pestañas quedan en 3 + 2 sin hueco.
+- Abrir y Guardar se ponen al día en cuanto cambias de pestaña; «Copiar código SVG», más discreto.
+
 ## 1.48 — 2026-11-30
 - **Nuevo · Abrir · Guardar en la cabecera**, siempre a mano y en cualquier pestaña. **Guardar** 💾 (Ctrl+S) guarda el proyecto (la primera vez pregunta dónde) y dice «Guardado ✓»; un **puntito rojo** avisa de cambios sin guardar. En Vectorizar guarda el trabajo de Vectorizar y en Retocar, la imagen retocada.
 - Las **flechitas** junto a Abrir y Guardar tienen el resto: el nombre del proyecto, guardar en una carpeta, como archivo o como paquete .zip, y abrir un archivo o una carpeta.
