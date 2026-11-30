@@ -492,7 +492,11 @@ async def main():
         print('Guía')
         await pg.click('#hGuide'); await pg.wait_for_timeout(150)
         n = await pg.locator('.guideitem').count()
-        check('la guía tiene sus recetas', n >= 9, n)
+        check('la guía tiene sus recetas', n >= 23, n)
+        r = await T("()=>{ const W=document.getElementById('guideWelcome'); return {h:document.getElementById('guideH').textContent, w:!!W && W.getBoundingClientRect().height>40, li:W?W.querySelectorAll('li').length:0}; }")
+        check('(1.47) al abrir la guía sale la bienvenida', r == {'h': 'Bienvenido a Krafsti Studio', 'w': True, 'li': 4}, r)
+        r = await T("()=>{ const bad=[]; (window.__krGuia||[]).forEach(g=>g.s.forEach((s,i)=>{ [s.el,...(s.go||[])].forEach(q=>{ if(!document.querySelector(q)) bad.push(g.t+' #'+(i+1)+': '+q); }); })); return {n:(window.__krGuia||[]).length, bad}; }")
+        check('(1.47) cada paso de cada receta señala un botón que existe', r['n'] == n and not r['bad'], r)
         okg = True
         for i in range(n):
             if i: await pg.click('#hGuide')

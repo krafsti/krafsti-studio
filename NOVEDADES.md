@@ -1,5 +1,11 @@
 # Novedades de Krafsti Studio
 
+## 1.47 — 2026-11-29
+- **Guía renovada.** Al abrirla, una **bienvenida** cuenta qué es Krafsti Studio y qué se puede hacer con ella (láser, impresoras UV como la eufyMake, fotos e imprenta), y debajo están las recetas.
+- **23 recetas** (antes 12). Nuevas: *Plantillas para pintar con spray*, *Relieve para la eufyMake*, *Afinar el borde de un recorte*, *Traer un dibujo de Illustrator, SVG o PDF*, *Dibujar con la pluma*, *Convertir una imagen en trazo (y al revés)*, *Mover varias capas juntas*, *Recortar una capa con otra (máscara)*, *Mezclar capas y poner un fondo*, *Preparar para imprenta (CMYK)* y *Conectar con un asistente de IA*.
+- Puestas al día: *Primeros pasos* (las pestañas en su orden actual), *Diseñar sobre una pieza escaneada* (borde suave del recorte) y *Guardar el trabajo* (paquete .zip).
+- Si el botón de un paso todavía no está a la vista, la guía dice qué hay que hacer antes para que aparezca (por ejemplo, «elige primero una imagen en la lista de capas»).
+
 ## 1.46 — 2026-11-29
 - **El borde de una máscara se aplica a lo que recorta.** Si a la forma o el trazo que hace de máscara («Recorta todas las capas de debajo» o «Recorta solo la capa de debajo») le pones «Comer hacia dentro», «Difuminar» o un desenfoque, lo recortado sale con ese mismo borde (suave, comido o desenfocado). Sin efectos, recorta con el borde exacto, como antes. Funciona en pantalla, al guardar PNG/JPG, en el PDF CMYK y en «Guardar para láser + eufyMake». En el SVG la máscara sigue como recorte con borde duro (avisa).
 
