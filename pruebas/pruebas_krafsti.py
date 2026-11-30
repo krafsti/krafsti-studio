@@ -669,6 +669,12 @@ async def main():
         await pg.click('#tabVec'); await pg.wait_for_timeout(50); r.append(await pg.is_enabled('#hNew'))
         await pg.click('#tabEd'); await pg.wait_for_timeout(100)
         check('(1.49) Abrir y Guardar se ponen al día al cambiar de pestaña; Nuevo vale en Vectorizar', r == [True, True, True], r)
+        # (1.50) ventana estrecha (Windows al 125 % en un portátil de 1366 px): tres columnas y cabecera en una línea
+        await pg.set_viewport_size({'width': 1093, 'height': 600}); await pg.wait_for_timeout(400)
+        r = await T("""()=>{ const a=document.querySelector('#pageEd aside.panel').getBoundingClientRect(), b=document.querySelector('#pageEd .edbed').getBoundingClientRect(), c=document.querySelector('#pageEd aside.edlayers').getBoundingClientRect(), h=document.querySelector('header').getBoundingClientRect();
+          return {fila: Math.abs(a.top-c.top)<30 && a.right<=b.left && b.right<=c.left, lienzo: Math.round(b.width), cab: Math.round(h.height), ancho: document.documentElement.scrollWidth<=innerWidth}; }""")
+        await pg.set_viewport_size({'width': 1600, 'height': 950}); await pg.wait_for_timeout(300)
+        check('(1.50) a 1093 × 600: panel, lienzo y capas en una fila, cabecera en una línea y nada se sale', r['fila'] and r['lienzo'] > 500 and r['cab'] < 60 and r['ancho'], r)
         # (1.40.1) qué capa está elegida y avisos cuando la fusión o el borde no se van a notar
         await clear(); await T("()=>__T.edPane('add')")
         await ev(PNG_JS, [2000, 2000, "g.fillStyle='#e8c9a8'; g.fillRect(0,0,2000,2000);", 'edFile']); await pg.wait_for_timeout(700)

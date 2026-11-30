@@ -1,5 +1,11 @@
 # Novedades de Krafsti Studio
 
+## 1.50 — 2026-11-30
+- **Ventanas pequeñas.** Con menos de 1180 px de ancho (por ejemplo, Windows con el zoom al 125 % en un portátil de 1366 px), la lista de capas ya no se va abajo dejando el lienzo en una franja: siguen las tres columnas, más estrechas, en Componer y en Vectorizar.
+- La cabecera queda en una sola línea: a ese ancho, Nuevo, Abrir y Asistentes muestran solo su icono (y por debajo de 1000 px, también Guardar y Guía). Al pasar el ratón por encima dicen qué hacen.
+- La barra de herramientas de Componer (Mover, Pluma, Varita…) también pasa a iconos para no ocupar dos líneas.
+- Probado en Chrome a 1366, 1180, 1093, 960 y 880 px, y en la aplicación de Linux a 1093 y 960 px.
+
 ## 1.49 — 2026-11-30
 Versión de pulido, tras un recorrido completo por la herramienta pensando en quien la abre por primera vez.
 - **Guardar es tu proyecto; Exportar, lo que sale para las máquinas.** Todos los botones que sacan archivos dicen ahora «Exportar…» (SVG, PNG, PDF para imprenta, láser + eufyMake, «Exportar todos…» en Convertir).
