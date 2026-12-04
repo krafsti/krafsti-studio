@@ -7,6 +7,13 @@ Krafsti Studio lleva dentro estos componentes, cada uno con su licencia. *Krafst
 - **ImageTracerJS 1.2.6** — András Jankovics (https://github.com/jankovicsandras/imagetracerjs). Dominio público: *The Unlicense* (texto abajo).
 - **Clipper 6.4.2** (Javascript 6.4.2.2) — Copyright Angus Johnson 2010-2017; port a JavaScript de Timo (http://www.angusj.com). *Boost Software License 1.0* (texto abajo).
 
+## En la aplicación de escritorio (desde la 1.51)
+
+- **arboard** (leer el portapapeles para pegar imágenes) — 1Password y colaboradores (https://github.com/1Password/arboard). *MIT o Apache License 2.0*, a elegir.
+- **png** (guardar como PNG la imagen pegada) — The image-rs Developers (https://github.com/image-rs/image-png). *MIT o Apache License 2.0*.
+- **ureq** (descargar la imagen de una dirección copiada) — Martin Algesten y colaboradores (https://github.com/algesten/ureq). *MIT o Apache License 2.0*.
+- **tauri-plugin-opener** (abrir la página de comentarios en el navegador) — Tauri Programme within The Commons Conservancy (https://github.com/tauri-apps/plugins-workspace). *MIT o Apache License 2.0*.
+
 ## Se descargan aparte, una sola vez (no van dentro del archivo)
 
 - **IS-Net, modelo «general use»** — Xuebin Qin, Hang Dai, Xiaobin Hu, Deng-Ping Fan, Ling Shao y Luc Van Gool, «Highly Accurate Dichotomous Image Segmentation» (ECCV 2022), https://github.com/xuebinqin/DIS. *Apache License 2.0* (texto abajo). Exportación a ONNX del proyecto rembg (Daniel Gatis, https://github.com/danielgatis/rembg, licencia MIT). Modificado por Krafsti: pesos guardados en media precisión (float16, que se pasan a float32 al cargar) y solo la salida principal.
