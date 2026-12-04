@@ -661,7 +661,7 @@ async def main():
         # (1.49) pulido
         check('(1.49) la primera vez se abre sola la guía con la bienvenida, y la segunda ya no', guia0 == [True, 'Bienvenido a Krafsti Studio', False], guia0)
         r = await T("()=>({ed:[...document.querySelectorAll('#pageEd [data-pane=save] .label')].map(x=>x.textContent), btn:['edPair','edSvg','edDl','edCmykPdf','dl','bgDl','cAll'].map(i=>document.getElementById(i).textContent.trim())})")
-        check('(1.49) Exportar: primero láser + eufyMake y SVG, al final imprenta', r['ed'] == ['Láser + eufyMake', 'SVG para la láser', 'Imagen (PNG o JPG)', 'Para imprenta (CMYK)'], r['ed'])
+        check('(1.49) Exportar: primero láser + eufyMake y SVG, al final imprenta', r['ed'] == ['Láser + eufyMake', 'SVG para la láser', 'Impresora 3D', 'Imagen (PNG o JPG)', 'Para imprenta (CMYK)'], r['ed'])
         check('(1.49) los botones de sacar archivos dicen «Exportar…»', all(t.startswith('Exportar') for t in r['btn']), r['btn'])
         r = await T("()=>({pen:document.getElementById('edPenBtn').hidden, vw:document.querySelector('.vecwork').hidden, bu:document.getElementById('bgUndo').hidden, pu:document.getElementById('bgPUndo').parentElement.hidden, eg:!!document.getElementById('edEmptyGuide')})")
         check('(1.49) fuera los duplicados (pluma, guardar/abrir de Vectorizar, deshacer de Retocar)', all(r.values()), r)
@@ -724,6 +724,37 @@ async def main():
         await pg.click('#fbClose')
         check('(1.51) «Enviar comentario» abre GitHub con el texto, la versión y el sistema', u.startswith('https://github.com/krafsti/krafsti-studio/issues/new?title=Fallo%3A%20No%20pega') and 'Versi%C3%B3n' in u, u[:120])
         await T("()=>{ if(window.__clipOrig) navigator.clipboard.read=window.__clipOrig; }")
+        # (1.52) Vectorizar → Componer en capas, y pieza para impresora 3D (.stl)
+        await clear(); await pg.click('#tabVec'); await pg.wait_for_timeout(2500)
+        ncol = await T("()=>{ const T=__T.S.trace; return T.layers.filter((L,i)=>__T.S.include[i]&&L.paths.length).length; }")
+        await pg.click('#vecToEd'); await pg.wait_for_timeout(2500)
+        r = await T("()=>({page:!document.getElementById('pageEd').hidden, n:__T.ED.layers.length, tipos:[...new Set(__T.ED.layers.map(L=>L.type))], chain:new Set(__T.ED.layers.map(L=>L.chain)).size, nombre:__T.edName(__T.ED.layers[0])})")
+        check('(1.52) «Llevar a Componer» trae una capa de trazo por color, encadenadas', r['page'] and r['n'] == ncol and r['tipos'] == ['path'] and r['chain'] == 1 and r['nombre'].startswith('Color 1'), [ncol, r])
+        await clear(); await add('#edAddText'); await pg.wait_for_timeout(300)
+        await add('label[for=ebh-one]'); await pg.click('#edBaseBtn'); await pg.wait_for_timeout(1500)
+        await T("""()=>{ window.__files3={}; window.showSaveFilePicker=async o=>({name:o.suggestedName, async createWritable(){ const parts=[]; return {write:async d=>{ parts.push(d); }, close:async()=>{ window.__files3[o.suggestedName]=new Uint8Array(await new Blob(parts).arrayBuffer()); }}; }}); }""")
+        await ev("()=>__T.edPane('save')"); await pg.fill('#ed3dT', '3'); await pg.click('#ed3d'); await pg.wait_for_timeout(3000)
+        names = await T("()=>Object.keys(window.__files3)")
+        stl = bytes(await T("()=>{ const k=Object.keys(window.__files3).find(n=>n.endsWith('.stl')); return k?Array.from(window.__files3[k]):[]; }"))
+        await T("()=>{ delete window.showSaveFilePicker; }")
+        import struct
+        ok = len(stl) > 84
+        if ok:
+            nt = struct.unpack('<I', stl[80:84])[0]; ok = len(stl) == 84 + 50 * nt
+            V = {}; E = {}; zs = set(); xs = []; ys = []
+            for i in range(nt):
+                base = 84 + 50 * i + 12
+                pts = [struct.unpack('<3f', stl[base + 12 * k: base + 12 * k + 12]) for k in range(3)]
+                ids = []
+                for q in pts:
+                    key = tuple(round(c, 4) for c in q); ids.append(V.setdefault(key, len(V))); zs.add(round(q[2], 3)); xs.append(q[0]); ys.append(q[1])
+                for a, b2 in ((ids[0], ids[1]), (ids[1], ids[2]), (ids[2], ids[0])):
+                    E[(a, b2)] = E.get((a, b2), 0) + 1
+            estanca = all(E.get((b2, a), 0) == c for (a, b2), c in E.items())   # cada arista, una vez en cada sentido
+            euler = len(V) - len(E) // 2 + nt
+            r = {'tri': nt, 'estanca': estanca, 'z': sorted(zs), 'ancho': round(max(xs) - min(xs), 1), 'alto': round(max(ys) - min(ys), 1), 'agujeros': (2 - euler) // 2}
+        else: r = {'bytes': len(stl)}
+        check('(1.52) la pieza 3D sale como STL cerrado, de 3 mm, con su agujero, y con el PNG para la UV', ok and r['estanca'] and r['z'] == [0.0, 3.0] and r['agujeros'] == 1 and any(n.endswith('_impresion.png') for n in names), [names, r])
         # (1.40.1) qué capa está elegida y avisos cuando la fusión o el borde no se van a notar
         await clear(); await T("()=>__T.edPane('add')")
         await ev(PNG_JS, [2000, 2000, "g.fillStyle='#e8c9a8'; g.fillRect(0,0,2000,2000);", 'edFile']); await pg.wait_for_timeout(700)

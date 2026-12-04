@@ -1,5 +1,10 @@
 # Novedades de Krafsti Studio
 
+## 1.52 — 2026-12-04
+- **Vectorizar → Componer, una capa por color.** Nuevo botón «Llevar a Componer (una capa por color)» en Vectorizar: cada color del trazado llega como una capa editable («Color 1 · #HEX»…), para retocar un logo hecho con IA, cambiar un color, quitar un trozo o usar un color como línea de corte.
+- **Exportar para impresora 3D.** En Exportar de Componer, sección «Impresora 3D»: la pieza (su línea de corte ✂, con los agujeros) sale como **.stl** con el grosor que elijas, a su medida real en milímetros, lista para Bambu Studio, Cura o PrusaSlicer. Si quieres, también sale el **PNG del mismo tamaño** para imprimir el color encima con la UV.
+- Dos recetas nuevas en la Guía: «Separar un dibujo en capas» y «Pieza para impresora 3D».
+
 ## 1.51 — 2026-12-04
 Mejoras pedidas al usarla con las máquinas.
 - **Pegar imágenes**, también en la aplicación de Linux (antes no pegaba nada): botón **«Pegar imagen»** en Componer, Vectorizar y Retocar, y Ctrl+V. Vale una imagen copiada del navegador («Copiar imagen»), una captura de pantalla, archivos de imagen copiados en la carpeta o la dirección de una imagen de internet.
