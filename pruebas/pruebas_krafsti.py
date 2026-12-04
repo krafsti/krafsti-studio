@@ -542,8 +542,8 @@ async def main():
         await T("()=>{ document.getElementById('edPairN').value=1; }")
         await clear(); await T("()=>__T.edPane('add')")
         await pg.set_input_files('#edVecFile', str(FIX / 'adorno.svg')); await pg.wait_for_timeout(1500)
-        r = await T("()=>{ const L=__T.ED.layers; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; L.forEach(A=>{ const b=__T.edInkBox(A); x0=Math.min(x0,b.x0); y0=Math.min(y0,b.y0); x1=Math.max(x1,b.x1); y1=Math.max(y1,b.y1); }); return {n:L.length, cadena:new Set(L.map(x=>x.chain)).size, colores:[...new Set(L.filter(x=>x.p.fill.t!=='none').map(x=>x.p.fill.c1))].sort(), mm:[Math.round((x1-x0)*25.4/__T.ED.ppi), Math.round((y1-y0)*25.4/__T.ED.ppi)]}; }")
-        check('importa un SVG como formas editables, encadenadas, con sus colores y su medida', r['n'] == 6 and r['cadena'] == 1 and r['colores'] == ['#2e7d32', '#795548', '#c62828', '#f9a825'] and r['mm'] == [44, 77], r)
+        r = await T("()=>{ const L=__T.ED.layers; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; L.forEach(A=>{ const b=__T.edInkBox(A); x0=Math.min(x0,b.x0); y0=Math.min(y0,b.y0); x1=Math.max(x1,b.x1); y1=Math.max(y1,b.y1); }); return {n:L.length, cadena:new Set(L.map(x=>x.fold||'')).size, sueltas:L.filter(x=>!x.fold).length, colores:[...new Set(L.filter(x=>x.p.fill.t!=='none').map(x=>x.p.fill.c1))].sort(), mm:[Math.round((x1-x0)*25.4/__T.ED.ppi), Math.round((y1-y0)*25.4/__T.ED.ppi)]}; }")
+        check('importa un SVG como formas editables, en una carpeta, con sus colores y su medida', r['n'] == 6 and r['cadena'] == 1 and r['sueltas'] == 0 and r['colores'] == ['#2e7d32', '#795548', '#c62828', '#f9a825'] and r['mm'] == [44, 77], r)
         await clear(); dlg = lambda d: asyncio.ensure_future(d.accept()); pg.on('dialog', dlg)
         await pg.set_input_files('#edVecFile', str(FIX / 'adorno.pdf'))
         await pg.wait_for_function("/traído|No se pudo/.test(document.getElementById('edToast').textContent)", timeout=60000)
@@ -728,8 +728,8 @@ async def main():
         await clear(); await pg.click('#tabVec'); await pg.wait_for_timeout(2500)
         ncol = await T("()=>{ const T=__T.S.trace; return T.layers.filter((L,i)=>__T.S.include[i]&&L.paths.length).length; }")
         await pg.click('#vecToEd'); await pg.wait_for_timeout(2500)
-        r = await T("()=>({page:!document.getElementById('pageEd').hidden, n:__T.ED.layers.length, tipos:[...new Set(__T.ED.layers.map(L=>L.type))], chain:new Set(__T.ED.layers.map(L=>L.chain)).size, nombre:__T.edName(__T.ED.layers[0])})")
-        check('(1.52) «Llevar a Componer» trae una capa de trazo por color, encadenadas', r['page'] and r['n'] == ncol and r['tipos'] == ['path'] and r['chain'] == 1 and r['nombre'].startswith('Color 1'), [ncol, r])
+        r = await T("()=>({page:!document.getElementById('pageEd').hidden, n:__T.ED.layers.length, tipos:[...new Set(__T.ED.layers.map(L=>L.type))], chain:new Set(__T.ED.layers.map(L=>L.fold||'')).size, carpeta:(__T.ED.layers[0].foldName||''), nombre:__T.edName(__T.ED.layers[0])})")
+        check('(1.52) «Llevar a Componer» trae una capa de trazo por color, en una carpeta', r['page'] and r['n'] == ncol and r['tipos'] == ['path'] and r['chain'] == 1 and 'colores' in r['carpeta'] and r['nombre'].startswith('Color 1'), [ncol, r])
         await clear(); await add('#edAddText'); await pg.wait_for_timeout(300)
         await add('label[for=ebh-one]'); await pg.click('#edBaseBtn'); await pg.wait_for_timeout(1500)
         await T("""()=>{ window.__files3={}; window.showSaveFilePicker=async o=>({name:o.suggestedName, async createWritable(){ const parts=[]; return {write:async d=>{ parts.push(d); }, close:async()=>{ window.__files3[o.suggestedName]=new Uint8Array(await new Blob(parts).arrayBuffer()); }}; }}); }""")
@@ -776,6 +776,49 @@ async def main():
         await T("()=>{ window.__krAutoAsk=true; delete window.showOpenFilePicker; }")
         check('(1.53) «Nuevo» y «Abrir» con cambios sin guardar esperan la respuesta (Cancelar no borra; Abrir no saca la ventana de archivos hasta decir que sí)',
               r1 == {'abierta': True, 'capas': 1} and r2 == {'abierta': False, 'capas': 1} and r3 == {'abierta': True, 'selector': 0} and r4 == {'abierta': False, 'selector': 1} and r5 == 0 and txt == '600', [r1, r2, r3, r4, r5, txt])
+        # (1.53) carpetas de capas
+        await clear(); await add('#edAddText'); await pg.wait_for_timeout(200)
+        await T("()=>__T.edPane('add')"); await pg.set_input_files('#edVecFile', str(FIX / 'adorno.svg')); await pg.wait_for_timeout(1500)
+        await T("()=>{ __T.ED.sel=null; __T.ED.msel.clear(); __T.edSelChanged(); }")
+        r1 = await T("""()=>{ const rows=[...document.querySelectorAll('#edLayerList .edl2')]; return {filas:rows.length, carpeta:rows.filter(r=>r.classList.contains('edfold')).map(r=>r.querySelector('.tx').textContent), dentro:rows.filter(r=>r.classList.contains('infold')).length,
+          cuenta:document.getElementById('edLCount').textContent, mini:(()=>{ const c=document.querySelector('.edfold canvas'), d=c.getContext('2d').getImageData(0,0,64,64).data; let n=0; for(let i=3;i<d.length;i+=4) if(d[i]>0) n++; return n; })()}; }""")
+        check('(1.53) lo importado llega en una carpeta recogida: una fila con su nombre y su miniatura (más la capa que ya había)', r1['filas'] == 2 and r1['carpeta'] == ['adorno'] and r1['dentro'] == 0 and r1['cuenta'] == '7 capas' and r1['mini'] > 200, r1)
+        await pg.click('.edfold .nm'); await pg.wait_for_timeout(200)
+        r2 = await T("()=>({sel:__T.edSelSet().length, carpeta:__T.edFoldOfSel()!==null, botones:[...document.querySelectorAll('#edLActs button')].map(b=>b.textContent)})")
+        await pg.click('.edfold .foldbtn'); await pg.wait_for_timeout(200)
+        r3 = await T("()=>({dentro:document.querySelectorAll('#edLayerList .infold').length, titulo:document.querySelector('.edfold .foldbtn').title})")
+        await pg.locator('#edLayerList .infold').nth(2).click(); await pg.wait_for_timeout(200)
+        r4 = await T("()=>({sel:__T.edSelSet().length, botones:[...document.querySelectorAll('#edLActs button')].map(b=>b.textContent)})")
+        await pg.click('.edfold .foldbtn'); await pg.wait_for_timeout(200)
+        r5 = await T("()=>document.querySelectorAll('#edLayerList .infold').length")
+        check('(1.53) clic en la carpeta elige todo lo de dentro; su icono la despliega (flecha arriba para recoger) y dentro se elige una sola capa',
+              r2['sel'] == 6 and r2['carpeta'] and 'Desplegar la carpeta' in r2['botones'] and 'Deshacer carpeta' in r2['botones'] and r3['dentro'] == 6 and r3['titulo'] == 'Recoger la carpeta'
+              and r4['sel'] == 1 and 'Sacar de la carpeta' in r4['botones'] and r5 == 0, [r2, r3, r4, r5])
+        # en el lienzo, con la carpeta recogida, un clic sobre el dibujo elige la carpeta entera y la arrastra junta
+        r = await T("()=>{ const L=__T.ED.layers.find(A=>A.fold && A.p.fill.t!=='none'); const b=__T.edInkBox(L); return {id:L.id, x:(b.x0+b.x1)/2, y:(b.y0+b.y1)/2, xs:__T.ED.layers.filter(A=>A.fold).map(A=>A.x)}; }")
+        await T("()=>{ __T.ED.sel=null; __T.ED.msel.clear(); __T.edSelChanged(); }")
+        x, y = await scr(r['x'], r['y']); await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.move(x + 40, y, steps=4); await pg.mouse.up(); await pg.wait_for_timeout(300)
+        r6 = await T("()=>({carpeta:__T.edFoldOfSel()!==null, xs:__T.ED.layers.filter(A=>A.fold).map(A=>A.x)})")
+        dx = [round(b - a) for a, b in zip(r['xs'], r6['xs'])]
+        check('(1.53) en el lienzo, un clic en el dibujo elige la carpeta recogida entera y se mueve junta', r6['carpeta'] and len(set(dx)) == 1 and dx[0] > 0, [r6['carpeta'], dx])
+        # Al frente dentro de la carpeta; guardar, abrir y deshacer conservan la carpeta; Ctrl+G y Ctrl+Mayúsculas+G
+        r = await T("""()=>{ const T=__T, M=T.edFoldMembers(T.ED.layers.find(A=>A.fold).fold), L=M[0]; T.ED.sel=L.id; T.ED.msel.clear(); T.edSelChanged(); T.edMoveEnd(L.id,true);
+          const lay=T.ED.layers, ids=lay.map(A=>A.fold?'f':'s'); return {ultimaDeCarpeta:T.edFoldMembers(L.fold).slice(-1)[0].id===L.id, orden:ids.join('')}; }""")
+        js = await T("()=>__T.edProjectJSON()")
+        r7 = await ev("async(t)=>{ __T.ED.layers.length=0; await __T.edLoadProject(t,null); const L=__T.ED.layers; return {n:L.length, carpeta:[...new Set(L.filter(A=>A.fold).map(A=>A.foldName))]}; }", js)
+        await T("()=>{ const T=__T; T.ED.sel=null; T.ED.msel.clear(); T.edSelChanged(); const s=T.ED.layers.find(A=>!A.fold); T.ED.sel=s.id; T.edSelChanged(); }")
+        await pg.keyboard.press('Control+g'); await pg.wait_for_timeout(200)
+        r8 = await T("()=>({carpetas:[...new Set(__T.ED.layers.filter(A=>A.fold).map(A=>A.foldName))].sort(), filas:document.querySelectorAll('#edLayerList .edfold').length})")
+        await pg.keyboard.press('Control+Shift+g'); await pg.wait_for_timeout(200)
+        r9 = await T("()=>document.querySelectorAll('#edLayerList .edfold').length")
+        await T("()=>__T.edUndo()"); await pg.wait_for_timeout(200)
+        r10 = await T("()=>document.querySelectorAll('#edLayerList .edfold').length")
+        check('(1.53) «Al frente» no saca la capa de su carpeta; la carpeta se guarda y se abre; Ctrl+G crea una carpeta, Ctrl+Mayúsculas+G la deshace y Deshacer la devuelve',
+              r['ultimaDeCarpeta'] and r['orden'] in ('sffffff', 'ffffffs') and r7['n'] == 7 and r7['carpeta'] == ['adorno'] and r8['carpetas'] == ['Carpeta 2', 'adorno'] and r8['filas'] == 2 and r9 == 1 and r10 == 2, [r, r7, r8, r9, r10])
+        # duplicar la carpeta entera da otra carpeta
+        await T("()=>{ const f=__T.ED.layers.find(A=>A.foldName==='adorno').fold; __T.edFoldSelect(f); __T.edDup(); }"); await pg.wait_for_timeout(200)
+        r11 = await T("()=>[...new Set(__T.ED.layers.filter(A=>A.fold).map(A=>A.foldName))].sort()")
+        check('(1.53) duplicar una carpeta entera hace otra carpeta', r11 == ['Carpeta 2', 'adorno', 'adorno (copia)'], r11)
         # (1.40.1) qué capa está elegida y avisos cuando la fusión o el borde no se van a notar
         await clear(); await T("()=>__T.edPane('add')")
         await ev(PNG_JS, [2000, 2000, "g.fillStyle='#e8c9a8'; g.fillRect(0,0,2000,2000);", 'edFile']); await pg.wait_for_timeout(700)

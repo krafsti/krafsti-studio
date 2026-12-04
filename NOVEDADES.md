@@ -1,5 +1,14 @@
 # Novedades de Krafsti Studio
 
+## 1.53 — 2026-12-04
+Arreglos pedidos tras usar la 1.52.
+- **Carpetas de capas.** Lo que traes con «Importar dibujo vectorial» (SVG, PDF, AI) o con «Llevar a Componer» desde Vectorizar llega en **una sola carpeta** en la lista de capas, con la miniatura del dibujo entero y su nombre, en vez de decenas de capas sueltas.
+  - Un clic en la carpeta (o en el dibujo, en el lienzo) lo elige entero: se mueve, se agranda y se gira junto.
+  - El **icono de la carpeta** (flecha hacia abajo) la despliega para ver y elegir una capa de dentro; con la flecha hacia arriba se recoge.
+  - El ojo y el candado de la carpeta ocultan o bloquean todo lo de dentro. Doble clic: cambiar el nombre.
+  - También puedes hacer tus propias carpetas: elige varias capas y pulsa **«Meter en una carpeta»** (Ctrl+G). «Deshacer carpeta» (Ctrl+Mayúsculas+G) las deja sueltas; «Sacar de la carpeta» saca una sola. Arrastrando una capa dentro o fuera de una carpeta desplegada, entra o sale.
+- **Arreglado: la app de Linux se quedaba bloqueada** al pulsar «Abrir» con cambios sin guardar. Las preguntas del tipo «¿Seguir de todos modos?» no esperaban la respuesta (y con «Nuevo» el lienzo se borraba aunque pulsaras «Cancelar»). Ahora todas las preguntas de la app son ventanas propias que sí esperan.
+
 ## 1.52 — 2026-12-04
 - **Vectorizar → Componer, una capa por color.** Nuevo botón «Llevar a Componer (una capa por color)» en Vectorizar: cada color del trazado llega como una capa editable («Color 1 · #HEX»…), para retocar un logo hecho con IA, cambiar un color, quitar un trozo o usar un color como línea de corte.
 - **Exportar para impresora 3D.** En Exportar de Componer, sección «Impresora 3D»: la pieza (su línea de corte ✂, con los agujeros) sale como **.stl** con el grosor que elijas, a su medida real en milímetros, lista para Bambu Studio, Cura o PrusaSlicer. Si quieres, también sale el **PNG del mismo tamaño** para imprimir el color encima con la UV.
