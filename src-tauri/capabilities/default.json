@@ -1,12 +1,22 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permisos de la ventana de Krafsti Studio: guardar archivos, buscar actualizaciones y reiniciarse tras actualizar",
-  "windows": ["main"],
+  "description": "Permisos de la ventana de Krafsti Studio: guardar archivos, buscar actualizaciones y reiniciarse tras actualizar; abrir la página de comentarios en GitHub",
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
     "dialog:default",
     "updater:default",
-    "process:allow-restart"
+    "process:allow-restart",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://github.com/krafsti/*"
+        }
+      ]
+    }
   ]
 }

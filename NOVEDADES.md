@@ -1,5 +1,14 @@
 # Novedades de Krafsti Studio
 
+## 1.51 — 2026-12-04
+Mejoras pedidas al usarla con las máquinas.
+- **Pegar imágenes**, también en la aplicación de Linux (antes no pegaba nada): botón **«Pegar imagen»** en Componer, Vectorizar y Retocar, y Ctrl+V. Vale una imagen copiada del navegador («Copiar imagen»), una captura de pantalla, archivos de imagen copiados en la carpeta o la dirección de una imagen de internet.
+- **Corte sugerido:** si falta la línea de corte al pulsar «Exportar para láser + eufyMake», la app pregunta cuál de tus trazos o formas es el contorno de la pieza y lo marca como ✂.
+- **Sangrado con los colores del dibujo:** los colores del borde del dibujo se estiran un poco por fuera del corte; si la impresión queda un pelín movida, no se ve la madera. Casilla en Exportar (marcada de inicio).
+- **Botones ↺** junto a cada barra: aparecen cuando cambias un ajuste y lo devuelven a su valor de inicio con un clic.
+- **Enviar comentario:** al final de la Guía (o pulsando la etiqueta de la versión). Abre GitHub con el texto, la versión y el sistema ya escritos; si no tienes cuenta, «Copiar el texto» para mandarlo por WhatsApp o correo.
+- Los asistentes de IA (MCP) ya pueden marcar una forma o un trazo como línea de corte.
+
 ## 1.50 — 2026-11-30
 - **Ventanas pequeñas.** Con menos de 1180 px de ancho (por ejemplo, Windows con el zoom al 125 % en un portátil de 1366 px), la lista de capas ya no se va abajo dejando el lienzo en una franja: siguen las tres columnas, más estrechas, en Componer y en Vectorizar.
 - La cabecera queda en una sola línea: a ese ancho, Nuevo, Abrir y Asistentes muestran solo su icono (y por debajo de 1000 px, también Guardar y Guía). Al pasar el ratón por encima dicen qué hacen.

@@ -675,6 +675,55 @@ async def main():
           return {fila: Math.abs(a.top-c.top)<30 && a.right<=b.left && b.right<=c.left, lienzo: Math.round(b.width), cab: Math.round(h.height), ancho: document.documentElement.scrollWidth<=innerWidth}; }""")
         await pg.set_viewport_size({'width': 1600, 'height': 950}); await pg.wait_for_timeout(300)
         check('(1.50) a 1093 × 600: panel, lienzo y capas en una fila, cabecera en una línea y nada se sale', r['fila'] and r['lienzo'] > 500 and r['cab'] < 60 and r['ancho'], r)
+        # (1.51) pegar imágenes, corte sugerido, sangrado con los colores del dibujo, corte desde el MCP, ↺ y «Enviar comentario»
+        await pg.click('#tabEd'); await clear()
+        n0 = await T("()=>__T.ED.layers.length")
+        await T("""async()=>{ const c=document.createElement('canvas'); c.width=60; c.height=40; const g=c.getContext('2d'); g.fillStyle='#2a7'; g.fillRect(0,0,60,40);
+          const b=await new Promise(r=>c.toBlob(r,'image/png')); const dt=new DataTransfer(); dt.items.add(new File([b],'image.png',{type:'image/png'}));
+          document.body.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true})); }""")
+        await pg.wait_for_timeout(800)
+        r = await T("()=>({n:__T.ED.layers.length, name:__T.ED.layers.length?__T.edName(__T.ED.layers[__T.ED.layers.length-1]):''})")
+        check('(1.51) Ctrl+V (pegar) en el navegador añade la imagen copiada como capa', r['n'] == n0 + 1, r)
+        await T("""()=>{ window.__clipOrig=navigator.clipboard.read; navigator.clipboard.read=async()=>{ const c=document.createElement('canvas'); c.width=30; c.height=30; c.getContext('2d').fillRect(0,0,30,30);
+          const b=await new Promise(r=>c.toBlob(r,'image/png')); return [{types:['image/png'], getType:async()=>b}]; }; }""")
+        await add('#edPaste'); await pg.wait_for_timeout(800)
+        r2 = await T("()=>__T.ED.layers.length")
+        await T("()=>{ navigator.clipboard.read=async()=>[{types:['text/plain'], getType:async()=>new Blob(['hola'],{type:'text/plain'})}]; }")
+        await add('#edPaste'); await pg.wait_for_timeout(500)
+        msg = await T("()=>document.getElementById('edToast').textContent")
+        check('(1.51) el botón «Pegar imagen» pega lo copiado y, si no hay imagen, lo explica', r2 == n0 + 2 and 'No hay ninguna imagen copiada' in msg, [r2, msg[:60]])
+        # corte sugerido
+        await clear(); await add('[data-shape=ellipse]'); await pg.wait_for_timeout(300)
+        await ev("()=>__T.edPane('save')"); await pg.click('#edPair'); await pg.wait_for_timeout(500)
+        r = await T("()=>({open:document.getElementById('edCutDlg').open, n:document.querySelectorAll('#edCutList .cutcand').length})")
+        await T("()=>{ window.__saved2=[]; window.showSaveFilePicker=async o=>({name:o.suggestedName, async createWritable(){ return {write:async d=>{ window.__saved2.push(o.suggestedName); }, close:async()=>{}}; }}); }")
+        await pg.click('#edCutList .cutcand'); await pg.wait_for_timeout(1500)
+        r2 = await T("()=>({cut:__T.ED.layers.some(L=>L.cut), saved:window.__saved2})")
+        await T("()=>{ delete window.showSaveFilePicker; }")
+        check('(1.51) sin línea de corte, «Exportar para láser + eufyMake» pregunta cuál es y la marca', r['open'] and r['n'] == 1 and r2['cut'], [r, r2])
+        # sangrado con los colores del dibujo
+        r = await T("""()=>{ const c=document.createElement('canvas'); c.width=40; c.height=40; const g=c.getContext('2d'); g.fillStyle='#ff0000'; g.fillRect(10,10,20,20);
+          __T.edBleedGrow(g,40,40,4); const d=g.getImageData(7,20,1,1).data, far=g.getImageData(2,20,1,1).data; return [d[0],d[3],far[3]]; }""")
+        check('(1.51) el sangrado estira los colores del dibujo hacia fuera (y solo lo pedido)', r == [255, 255, 0], r)
+        # MCP: marcar la línea de corte
+        r = await T("""async()=>{ const id=__T.ED.layers[0].id; await window.__krafstiMCP.llamar('cambiar_capa',{id, linea_de_corte:false}); const a=__T.ED.layers[0].cut;
+          await window.__krafstiMCP.llamar('cambiar_capa',{id, linea_de_corte:true}); let v=await window.__krafstiMCP.llamar('ver_diseno',{}); if(typeof v==='string') v=JSON.parse(v); if(v && v.content) v=JSON.parse(v.content[0].text);
+          return [!!a, v.capas_de_abajo_arriba[0].linea_de_corte===true]; }""")
+        check('(1.51) un asistente (MCP) puede marcar y desmarcar la línea de corte', r == [False, True], r)
+        # ↺
+        await ev("()=>__T.edPane('layer')")
+        await T("()=>{ const r=document.getElementById('edFe'); r.value=9; r.dispatchEvent(new Event('input',{bubbles:true})); r.dispatchEvent(new Event('change',{bubbles:true})); window.__krRst(); }")
+        vis = await T("()=>!document.getElementById('edFe').__rst.hidden")
+        await T("()=>document.getElementById('edFe').__rst.click()"); await pg.wait_for_timeout(300)
+        r = await T("()=>({v:document.getElementById('edFe').value, fe:(__T.edSelL().fx||{}).fe||0, h:document.getElementById('edFe').__rst.hidden, n:document.querySelectorAll('.field .rst').length})")
+        check('(1.51) ↺ aparece al cambiar una barra y la devuelve a su valor de inicio (también en la capa)', vis and r['v'] == '0' and r['fe'] == 0 and r['h'] and r['n'] > 60, [vis, r])
+        # «Enviar comentario»
+        await T("()=>{ window.__opened=null; window.open=(u)=>{ window.__opened=u; return {}; }; }")
+        await pg.click('#hGuide'); await pg.click('#fbOpen'); await pg.fill('#fbText', 'No pega la imagen'); await pg.click('#fbGitHub'); await pg.wait_for_timeout(300)
+        u = await T("()=>window.__opened||''")
+        await pg.click('#fbClose')
+        check('(1.51) «Enviar comentario» abre GitHub con el texto, la versión y el sistema', u.startswith('https://github.com/krafsti/krafsti-studio/issues/new?title=Fallo%3A%20No%20pega') and 'Versi%C3%B3n' in u, u[:120])
+        await T("()=>{ if(window.__clipOrig) navigator.clipboard.read=window.__clipOrig; }")
         # (1.40.1) qué capa está elegida y avisos cuando la fusión o el borde no se van a notar
         await clear(); await T("()=>__T.edPane('add')")
         await ev(PNG_JS, [2000, 2000, "g.fillStyle='#e8c9a8'; g.fillRect(0,0,2000,2000);", 'edFile']); await pg.wait_for_timeout(700)

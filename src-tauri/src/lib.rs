@@ -1,10 +1,12 @@
 // Lo que la página no puede hacer sola dentro de la aplicación:
 // - escribir y leer archivos y carpetas que el usuario eligió con las ventanas del sistema
 //   (así no salen los avisos de permisos del navegador al guardar en una carpeta);
+// - leer el portapapeles para pegar imágenes (portapapeles.rs, 1.51);
 // - el servidor MCP (mcp.rs), para que un asistente (Claude, ChatGPT…) maneje Krafsti Studio.
 // La página manda los bytes tal cual y la ruta (codificada como en una URL) en la cabecera «ruta».
 
 mod mcp;
+mod portapapeles;
 
 use serde::Serialize;
 use std::path::Path;
@@ -119,6 +121,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_opener::init())
         .manage(mcp::Estado::default())
         .invoke_handler(tauri::generate_handler![
             guardar_archivo,
@@ -126,6 +129,9 @@ pub fn run() {
             info_archivo,
             listar_carpeta,
             preparar_carpeta,
+            portapapeles::portapapeles_contenido,
+            portapapeles::portapapeles_imagen,
+            portapapeles::descargar_imagen,
             mcp::mcp_encender,
             mcp::mcp_estado,
             mcp::mcp_respuesta

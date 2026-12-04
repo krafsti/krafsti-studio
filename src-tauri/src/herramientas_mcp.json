@@ -333,7 +333,7 @@
   {
     "name": "cambiar_capa",
     "title": "Cambiar una capa",
-    "description": "Cambia una capa por su id: posición, medida (sin deformar), giro, opacidad, visible, bloqueada, color; en los textos, lo escrito, la fuente, el alto de letra o ponerlo alrededor del círculo; en las formas, relleno y contorno. También el modo de fusión. Solo cambia lo que se pasa.",
+    "description": "Cambia una capa por su id: posición, medida (sin deformar), giro, opacidad, visible, bloqueada, color; en los textos, lo escrito, la fuente, el alto de letra o ponerlo alrededor del círculo; en las formas, relleno y contorno. También el modo de fusión. Solo cambia lo que se pasa. También marcar una forma o un trazo como ✂ línea de corte.",
     "inputSchema": {
       "type": "object",
       "required": [
@@ -428,6 +428,10 @@
         "modo_fusion": {
           "type": "string",
           "description": "Cómo se mezcla con todo lo que tiene debajo, como en Photoshop: normal, multiplicar, trama, superponer, luz suave, luz fuerte, color, tono, saturación, luminosidad, diferencia, oscurecer, aclarar… (los 27 modos; en castellano o en inglés). Ejemplo: un sólido encima en «color» tiñe lo de abajo."
+        },
+        "linea_de_corte": {
+          "type": "boolean",
+          "description": "Formas y trazos: marcarla (true) o desmarcarla (false) como ✂ línea de corte; «Exportar para láser + eufyMake» corta por el contorno de las capas marcadas."
         }
       }
     }
