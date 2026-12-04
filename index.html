@@ -520,6 +520,7 @@ header{position:relative}
 }
 .dlg{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:18px 20px;max-width:460px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 .dlg::backdrop{background:rgba(0,0,0,.35)}
+.krasktx{margin:0 0 14px;line-height:1.45;white-space:pre-line}#krAskIn{width:100%;box-sizing:border-box;margin:0 0 14px;padding:7px 9px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg,#fff);color:var(--ink)}
 .dlg h3{margin:0 0 8px;font-family:var(--font-display);font-size:1.15rem}
 .dlg p{margin:0 0 12px;color:var(--muted);font-size:.88rem}
 .dlg .opts{display:flex;flex-direction:column;gap:8px}
@@ -1963,6 +1964,11 @@ header{position:relative}
     </div>
     <p class="hint"><b>GitHub</b> abre la página para enviarlo, ya rellena (hace falta una cuenta gratuita). Si no tienes cuenta, <b>copia el texto</b> y mándalo por WhatsApp o por correo a quien te pasó la herramienta. Si es algo que se ve, añade una captura de pantalla.</p>
   </dialog>
+  <dialog class="dlg" id="krAskDlg" aria-labelledby="krAskTx">
+    <p id="krAskTx" class="krasktx"></p>
+    <input type="text" id="krAskIn" hidden>
+    <div class="btnrow"><button type="button" class="primary" id="krAskOk">Sí</button><button type="button" id="krAskNo">Cancelar</button></div>
+  </dialog>
   <dialog class="dlg" id="edCutDlg" aria-labelledby="edCutH">
     <h3 id="edCutH">¿Cuál es la línea de corte?</h3>
     <p class="hint">Para «Exportar para láser + eufyMake» hace falta saber por dónde corta la láser. Elige el trazo o la forma que es el contorno de la pieza (queda marcado como ✂ línea de corte; también se marca en la pestaña Capa).</p>
@@ -3308,6 +3314,29 @@ if(typeof define === 'function' && define.amd){
 })();
 </script>
 <script>
+// (1.53) Preguntas dentro de la página. En la app de Linux (WebKitGTK), las preguntas confirm y prompt del sistema no esperan la respuesta:
+// la app seguía como si se dijera «Sí» y, con otra ventana del sistema encima, se quedaba bloqueada. No usar confirm/prompt: usar krAsk.
+// krAsk(texto, {ok, no, input, def}) → Promise: true/false, o el texto escrito (null si se cancela).
+window.krAsk=function(msg,o){ o=o||{};
+  if(window.__krAutoAsk) return Promise.resolve(o.input ? (o.def!=null?String(o.def):'') : true);
+  const d=document.getElementById('krAskDlg'), inp=document.getElementById('krAskIn'), ok=document.getElementById('krAskOk'), no=document.getElementById('krAskNo');
+  if(!d || !d.showModal) return Promise.resolve(o.input ? null : false);
+  if(d.open && d.__krDone) d.__krDone(o.input?null:false);
+  document.getElementById('krAskTx').textContent=msg;
+  ok.textContent=o.ok||(o.input?'Aceptar':'Sí, seguir'); no.textContent=o.no||'Cancelar';
+  inp.hidden=!o.input; inp.value=o.input?(o.def!=null?String(o.def):''):'';
+  return new Promise(res=>{
+    const done=v=>{ d.__krDone=null; ok.onclick=no.onclick=inp.onkeydown=null; d.oncancel=null; if(d.open) d.close(); res(v); };
+    d.__krDone=done;
+    ok.onclick=()=>done(o.input?inp.value:true);
+    no.onclick=()=>done(o.input?null:false);
+    d.oncancel=e=>{ e.preventDefault(); done(o.input?null:false); };
+    inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); done(inp.value); } };
+    d.showModal(); setTimeout(()=>{ if(o.input){ inp.focus(); inp.select(); } else ok.focus(); },0);
+  });
+};
+</script>
+<script>
 // ========== Krafsti Studio: Vectorizar, Convertir formato, Retocar y Componer ==========
 (function(){
   const $ = id => document.getElementById(id);
@@ -4499,7 +4528,7 @@ if(typeof define === 'function' && define.amd){
       if(!o || o.app!=='krafsti-studio'){ toast('Ese archivo no es un trabajo de Krafsti Studio.'); return; }
       if(o.kind==='vectorizar'){ await vecLoadWork(o); return; }
       // es un proyecto de Componer: se abre allí
-      if(edDirty && ED.layers.length && !confirm('Es un proyecto de Componer y allí hay cambios sin guardar. ¿Abrirlo de todos modos?')) return;
+      if(edDirty && ED.layers.length && !(await krAsk('Es un proyecto de Componer y allí hay cambios sin guardar. ¿Abrirlo de todos modos?',{ok:'Abrirlo sin guardar'}))) return;
       try{ await edLoadProject(text,handle); edToast('Proyecto abierto: '+name); }catch(e){ showPage('ed'); edToast(e.message); }
     };
     if(window.showOpenFilePicker && !framed){
@@ -6263,10 +6292,10 @@ if(typeof define === 'function' && define.amd){
     $('hNew').disabled= pg==='conv'||(pg==='bg'&&!BG.src);
     $('hNew').title= pg==='ed' ? 'Empezar una composición nueva (te avisa si hay algo sin guardar)' : pg==='bg' ? 'Quitar la imagen y empezar de cero en Retocar' : pg==='vec' ? 'Empezar con otra imagen' : 'Aquí basta con abrir otros archivos';
   }
-  $('hNew').addEventListener('click',()=>{ const pg=curPage();
+  $('hNew').addEventListener('click',async()=>{ const pg=curPage();
     if(pg==='ed') edNewProject();
     else if(pg==='vec') $('file').click();
-    else if(pg==='bg'){ if(!BG.src) return; if(!confirm('¿Empezar de cero en Retocar? La imagen que estás retocando se quita (lo que no hayas guardado se pierde).')) return;
+    else if(pg==='bg'){ if(!BG.src) return; if(!(await krAsk('¿Empezar de cero en Retocar? La imagen que estás retocando se quita (lo que no hayas guardado se pierde).',{ok:'Empezar de cero'}))) return;
       BG.src=null; BG.orig=null; BG.lim=null; BG.limPts=null; BG.cloneSrc=null; BG.pstroke=null; bgLimDraw(); $('bgCloneMark').hidden=true; BG.out=null; BG.keep=null; BG.undo=[]; BG.redo=[]; BG.edLink=null; bgCv.hidden=true; $('bgEmpty').hidden=false;
       ['bgAuto','bgInv','bgReset','bgDl','bgSend','bgToEd'].forEach(id=>{ const el=$(id); if(el) el.disabled=true; });
       bgSyncLink(); bgSyncUndo(); if(window.bgPane) bgPane('img'); hSyncUndo(); }
@@ -7604,7 +7633,7 @@ if(typeof define === 'function' && define.amd){
       const kd=document.createElement('span'); kd.className='kind'; kd.textContent=(L.p.closed?'Cerrado':'Abierto')+` · ${L.p.pts.length} puntos`;
       nm.append(tx,kd); row.append(edPathThumb(L),nm);
       row.addEventListener('click',()=>{ ED.sel=L.id; ED.pIdx=-1; edSetTool('pen'); edSelChanged(); });
-      row.addEventListener('dblclick',()=>{ const v=prompt('Nombre del trazado:',edName(L)); if(v && v.trim()){ edFlush(); edBefore(); L.name=v.trim().slice(0,40); edFlush(); renderEdLayers(); } });
+      row.addEventListener('dblclick',async()=>{ const v=await krAsk('Nombre del trazado:',{input:true,def:edName(L),ok:'Cambiar el nombre'}); if(v && v.trim()){ edFlush(); edBefore(); L.name=v.trim().slice(0,40); edFlush(); renderEdLayers(); } });
       box.appendChild(row);
     });
     // botones del trazado elegido
@@ -8200,9 +8229,9 @@ if(typeof define === 'function' && define.amd){
     for(const [id,url] of Object.entries(o.srcs||{})){ const im=await loadImg(url); const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); cv[id]=c; }
     edApplyProject(o,cv,handle,false);
   }
-  const edAskLose=()=> !(edDirty && ED.layers.length) || confirm('Hay cambios sin guardar en el proyecto que tienes abierto. ¿Seguir de todos modos?');
-  async function edOpenFile(f,handle){
-    if(!edAskLose()) return;
+  const edAskLose=()=> !(edDirty && ED.layers.length) || krAsk('Hay cambios sin guardar en el proyecto que tienes abierto.\nSi sigues, se pierden. ¿Seguir de todos modos?',{ok:'Seguir sin guardar'});
+  async function edOpenFile(f,handle,asked){
+    if(!asked && !(await edAskLose())) return;
     try{ if(isZipFile(f)){ await edOpenZip(f); return; } await edLoadProject(await f.text(),handle||null); edToast('Proyecto abierto: '+f.name); }
     catch(e){ edToast(e.message||'No se pudo abrir el proyecto.'); }
   }
@@ -8267,7 +8296,7 @@ if(typeof define === 'function' && define.amd){
     return {vec:false, missing, name:fileName};
   }
   async function edOpenDir(){
-    if(!edAskLose()) return;
+    if(!(await edAskLose())) return;
     try{
       const dir=await window.showDirectoryPicker({mode:'readwrite',id:'krafsti'});
       const r=await edOpenFromDir(dir);
@@ -8290,7 +8319,7 @@ if(typeof define === 'function' && define.amd){
   async function edCmykReady(){   // pregunta antes de descargar (una sola vez)
     if(!window.krColor) throw new Error('El color de imprenta no está disponible en esta copia de Krafsti Studio.');
     const id=edCmykProf(), mb=(await krColor.bytesQueFaltan(id))/1048576;
-    if(mb>0.01 && !confirm(`Para el CMYK hace falta descargar una vez el motor de color${id==='propio'?'':' y el perfil'} (unos ${mb<1?mb.toFixed(1).replace('.',','):Math.round(mb)} MB). Después funciona sin internet. ¿Descargarlo ahora?`)) return null;
+    if(mb>0.01 && !(await krAsk(`Para el CMYK hace falta descargar una vez el motor de color${id==='propio'?'':' y el perfil'} (unos ${mb<1?mb.toFixed(1).replace('.',','):Math.round(mb)} MB). Después funciona sin internet. ¿Descargarlo ahora?`,{ok:'Descargar',no:'Ahora no'}))) return null;
     edCmykProg(true,null,'Preparando el color de imprenta…');
     return krColor.preparar(id, edCmykInt(), p=>edCmykProg(true,p,'Descargando (solo esta vez): '+Math.round(p*100)+' %'));
   }
@@ -8399,7 +8428,7 @@ if(typeof define === 'function' && define.amd){
     try{
       if(!window.krColor) throw new Error('El color de imprenta no está disponible.');
       if(!(await krColor.hayMotor())){ const mb=(await krColor.bytesQueFaltan('propio'))/1048576;
-        if(!confirm(`Para leer el perfil hace falta descargar una vez el motor de color (unos ${mb.toFixed(1).replace('.',',')} MB). ¿Descargarlo ahora?`)) return;
+        if(!(await krAsk(`Para leer el perfil hace falta descargar una vez el motor de color (unos ${mb.toFixed(1).replace('.',',')} MB). ¿Descargarlo ahora?`,{ok:'Descargar',no:'Ahora no'}))) return;
         edCmykProg(true,null,'Descargando el motor de color…'); await krColor.descargarMotor(p=>edCmykProg(true,p,'Descargando (solo esta vez): '+Math.round(p*100)+' %')); }
       const n=await krColor.guardarPropio(await f.arrayBuffer(), f.name.replace(/\.(icc|icm)$/i,''));
       $('edCmykProf').value='propio'; edCmykSync(); edToast(`Perfil de tu imprenta guardado en este ordenador: «${n}».`);
@@ -8430,17 +8459,18 @@ if(typeof define === 'function' && define.amd){
   }
   async function edOpenProject(){
     if(window.showOpenFilePicker && !framed){
-      try{ if(!edAskLose()) return;
+      try{ if(!(await edAskLose())) return;
         const [h]=await window.showOpenFilePicker({types:[{description:'Proyecto de Krafsti Studio',accept:{'application/json':['.krafsti','.json'],'application/zip':['.zip']}}]});
         const f=await h.getFile(); if(isZipFile(f)){ await edOpenZip(f); return; }
         await edLoadProject(await f.text(),h); edToast('Proyecto abierto: '+f.name); }
       catch(e){ if(e && e.name==='AbortError') return; edToast(e.message||'No se pudo abrir el proyecto.'); }
       return;
     }
-    $('edProjFile').click();
+    if(!(await edAskLose())) return;
+    $('edProjFile').__krAsked=true; $('edProjFile').click();
   }
   function edNewProject(){
-    if(!edAskLose()) return;
+    const a=edAskLose(); if(a!==true){ a.then(ok=>{ if(ok){ edDirty=false; edNewProject(); } }); return; }
     edSetTool('move'); clearTimeout(edPendT); edPend=null;
     ED.layers=[]; ED.chainSolo=null; ED.selection=null; ED.sel=null; ED.gv=[]; ED.gh=[]; ED.undo=[]; ED.redo=[]; ED.W=2000; ED.H=2000; ED.bg='trans'; ED.shape='rect'; ED.pal=[]; edPalProjRender();
     ED.name='proyecto'; edFH=null; edDir=null; edDirWritten.clear(); edDirSync(); edDirty=false; edSvgTouched=false; $('edProjName').value=ED.name;
@@ -8455,7 +8485,7 @@ if(typeof define === 'function' && define.amd){
   $('edDlgDir').addEventListener('click',()=>{ $('edSaveDlg').close(); edPickDir(); });
   $('edDlgFile').addEventListener('click',()=>{ $('edSaveDlg').close(); edSaveProject(true); });
   $('edDlgCancel').addEventListener('click',()=>$('edSaveDlg').close());
-  $('edProjFile').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) edOpenFile(f); });
+  $('edProjFile').addEventListener('change',e=>{ const f=e.target.files[0], asked=e.target.__krAsked; e.target.__krAsked=false; e.target.value=''; if(f) edOpenFile(f,null,asked); });
   $('edProjName').addEventListener('input',()=>{ ED.name=$('edProjName').value.trim()||'proyecto'; edTitle(); });
   document.addEventListener('keydown',e=>{
     if($('pageEd').hidden || !(e.ctrlKey||e.metaKey)) return;
@@ -9020,7 +9050,7 @@ if(typeof define === 'function' && define.amd){
           if(/^%!PS/.test(headTx)) throw new Error(ext==='ai'?'Este .ai es de un Illustrator antiguo (sin copia en PDF). En Illustrator: «Guardar como» → Illustrator con «Crear archivo compatible con PDF», o «Exportar» → SVG.':'Los EPS no se pueden leer: expórtalo como SVG o PDF.');
           throw new Error(ext==='ai'?'Este .ai no lleva dentro su copia en PDF. En Illustrator, guárdalo con «Crear archivo compatible con PDF» o expórtalo como SVG.':'Ese archivo no es un PDF.');
         }
-        if(!(await window.krPDF.listo()) && !confirm('Para leer PDF y AI hace falta descargar una vez el lector de PDF (unos 1,4 MB). Después funciona sin internet. ¿Descargarlo ahora?')) return;
+        if(!(await window.krPDF.listo()) && !(await krAsk('Para leer PDF y AI hace falta descargar una vez el lector de PDF (unos 1,4 MB). Después funciona sin internet. ¿Descargarlo ahora?',{ok:'Descargar',no:'Ahora no'}))) return;
         const r=await ivPdfToSvg(buf,p=>edToast(`Descargando el lector de PDF (solo esta vez): ${Math.round(p*100)} %`));
         svgText=r.svg; unit='pt'; if(r.pages>1) extra.push(`El archivo tiene ${r.pages} páginas: se trajo la primera.`);
       }
@@ -9393,7 +9423,7 @@ if(typeof define === 'function' && define.amd){
   async function scLoad(f,prog){   // → {cv, dpi, from}
     const u=new Uint8Array(await f.arrayBuffer()), pdf=String.fromCharCode(...u.subarray(0,1024)).includes('%PDF');
     if(pdf){
-      if(!(await window.krPDF.listo()) && !confirm('Para leer el PDF del escáner hace falta descargar una vez el lector de PDF (unos 1,4 MB). Después funciona sin internet. ¿Descargarlo ahora?')) return null;
+      if(!(await window.krPDF.listo()) && !(await krAsk('Para leer el PDF del escáner hace falta descargar una vez el lector de PDF (unos 1,4 MB). Después funciona sin internet. ¿Descargarlo ahora?',{ok:'Descargar',no:'Ahora no'}))) return null;
       const lib=await window.krPDF.cargar(prog), doc=await lib.getDocument({data:u,isEvalSupported:false,disableFontFace:true}).promise, page=await doc.getPage(1);
       const vp1=page.getViewport({scale:1}), ops=await page.getOperatorList(); let iw=0;
       for(let i=0;i<ops.fnArray.length;i++){ const fn=ops.fnArray[i];
@@ -9409,7 +9439,7 @@ if(typeof define === 'function' && define.amd){
     let dpi= f.type==='image/png'||/\.png$/i.test(f.name) ? scPngDpi(u) : scJpgDpi(u);
     const bm=await createImageBitmap(new Blob([u],{type:f.type||'image/jpeg'})), cv=document.createElement('canvas'); cv.width=bm.width; cv.height=bm.height;
     cv.getContext('2d',{willReadFrequently:true}).drawImage(bm,0,0);
-    if(!dpi || dpi<100){ const a=prompt('Esta imagen no dice a qué resolución se escaneó. ¿A cuántos ppp (puntos por pulgada) la escaneaste? Lo normal: 300 o 600.','300'); if(a===null) return null; dpi=parseFloat(String(a).replace(',','.'))||0; if(dpi<50) throw new Error('Necesito la resolución del escaneo para sacar la medida real.'); }
+    if(!dpi || dpi<100){ const a=await krAsk('Esta imagen no dice a qué resolución se escaneó. ¿A cuántos ppp (puntos por pulgada) la escaneaste? Lo normal: 300 o 600.',{input:true,def:'300'}); if(a===null) return null; dpi=parseFloat(String(a).replace(',','.'))||0; if(dpi<50) throw new Error('Necesito la resolución del escaneo para sacar la medida real.'); }
     return {cv, dpi, from:`${cv.width} × ${cv.height} px`};
   }
   function scComponents(B,W,H,fg){   // etiqueta las zonas de B===fg (4 vecinos) → {lab, sizes, boxes}
@@ -9477,7 +9507,7 @@ if(typeof define === 'function' && define.amd){
     try{
       say(`Leyendo «${f.name}»…`); await new Promise(r=>setTimeout(r,20));
       const ld=await scLoad(f,p=>say(`Descargando el lector de PDF (solo esta vez): ${Math.round(p*100)} %`)); if(!ld) return;
-      if(!(await krIA.listo()) && !confirm('Para encontrar el borde de la pieza se usa la IA de quitar fondos, que hay que descargar una vez (unos 100 MB). Después funciona sin internet. ¿Descargarla ahora?')) return;
+      if(!(await krIA.listo()) && !(await krAsk('Para encontrar el borde de la pieza se usa la IA de quitar fondos, que hay que descargar una vez (unos 100 MB). Después funciona sin internet. ¿Descargarla ahora?',{ok:'Descargar',no:'Ahora no'}))) return;
       await krIA.cargar(p=>say(`Descargando el modelo de IA (solo esta vez): ${Math.round(p*100)} %`));
       const S=await scSilhouette(ld.cv,ld.dpi,say), ppmm=ld.dpi/25.4;
       say('Dibujando la silueta…'); await new Promise(r=>setTimeout(r,20));
@@ -9489,7 +9519,7 @@ if(typeof define === 'function' && define.amd){
       rings.sort((a,b)=>{ const ar=r=>{ const q=edPathBox(r,true); return (q.x1-q.x0)*(q.y1-q.y0); }; return ar(b)-ar(a); });
       const wmm=bw/ppmm, hmm=bh/ppmm, mg=5, sc=ED.ppi/ld.dpi;
       const empty=!ED.layers.some(L=>!L.fondo);
-      if(empty || confirm(`¿Ajusto el lienzo a la pieza (${wmm.toFixed(1).replace('.',',')} × ${hmm.toFixed(1).replace('.',',')} mm, con ${mg} mm de margen)? Si dices que no, la pieza se pone en el centro del lienzo actual.`)){
+      if(empty || await krAsk(`¿Ajusto el lienzo a la pieza (${wmm.toFixed(1).replace('.',',')} × ${hmm.toFixed(1).replace('.',',')} mm, con ${mg} mm de margen)? Si dices que no, la pieza se pone en el centro del lienzo actual.`,{ok:'Ajustar el lienzo',no:'Dejarlo como está'})){
         ED.shape='rect'; ED.W=Math.round((wmm+2*mg)*ED.ppi/25.4); ED.H=Math.round((hmm+2*mg)*ED.ppi/25.4); }
       edFlush(); edBefore();
       const cx=ED.W/2, cy=ED.H/2;

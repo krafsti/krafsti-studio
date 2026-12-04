@@ -59,7 +59,7 @@ async def main():
         await pg0.click('#guideClose'); await pg0.reload(); await pg0.wait_for_timeout(1500); guia0.append(await pg0.is_visible('#guide'))
         await ctx0.close()
         ctx = await b.new_context(viewport={'width': 1600, 'height': 950})
-        await ctx.add_init_script('window.__krNoAutoGuia=true')
+        await ctx.add_init_script('window.__krNoAutoGuia=true; window.__krAutoAsk=true')
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: ERRS.append(str(e)))
         await pg.route('**/*', route)
@@ -755,6 +755,27 @@ async def main():
             r = {'tri': nt, 'estanca': estanca, 'z': sorted(zs), 'ancho': round(max(xs) - min(xs), 1), 'alto': round(max(ys) - min(ys), 1), 'agujeros': (2 - euler) // 2}
         else: r = {'bytes': len(stl)}
         check('(1.52) la pieza 3D sale como STL cerrado, de 3 mm, con su agujero, y con el PNG para la UV', ok and r['estanca'] and r['z'] == [0.0, 3.0] and r['agujeros'] == 1 and any(n.endswith('_impresion.png') for n in names), [names, r])
+        # (1.53) las preguntas son ventanas de la página y esperan la respuesta (en la app de Linux confirm() no esperaba y Abrir se bloqueaba)
+        src = HTML.read_text(encoding='utf-8')
+        import re as _re
+        quedan = [m.group(0) for m in _re.finditer(r'(?<![\w.])(confirm|prompt)\(', src)]
+        check('(1.53) no queda ningún confirm() ni prompt() del sistema', len(quedan) == 0, quedan[:5])
+        await clear(); await add('#edAddText'); await pg.wait_for_timeout(200)
+        await T("()=>{ window.__krAutoAsk=false; __T['(v=>edDirty=v)'](true); window.__opened=0; window.showOpenFilePicker=async()=>{ window.__opened++; throw new DOMException('x','AbortError'); }; }")
+        await pg.click('#hNew'); await pg.wait_for_timeout(300)
+        r1 = await T("()=>({abierta:document.getElementById('krAskDlg').open, capas:__T.ED.layers.length})")
+        await pg.click('#krAskNo'); await pg.wait_for_timeout(200)
+        r2 = await T("()=>({abierta:document.getElementById('krAskDlg').open, capas:__T.ED.layers.length})")
+        await pg.click('#hOpen'); await pg.wait_for_timeout(300)
+        r3 = await T("()=>({abierta:document.getElementById('krAskDlg').open, selector:window.__opened})")
+        await pg.click('#krAskOk'); await pg.wait_for_timeout(300)
+        r4 = await T("()=>({abierta:document.getElementById('krAskDlg').open, selector:window.__opened})")
+        await pg.click('#hNew'); await pg.wait_for_timeout(300); await pg.click('#krAskOk'); await pg.wait_for_timeout(300)
+        r5 = await T("()=>__T.ED.layers.length")
+        txt = await T("()=>{ const p=krAsk('¿Cuántos ppp?',{input:true,def:'300'}); document.getElementById('krAskIn').value='600'; document.getElementById('krAskOk').click(); return p; }")
+        await T("()=>{ window.__krAutoAsk=true; delete window.showOpenFilePicker; }")
+        check('(1.53) «Nuevo» y «Abrir» con cambios sin guardar esperan la respuesta (Cancelar no borra; Abrir no saca la ventana de archivos hasta decir que sí)',
+              r1 == {'abierta': True, 'capas': 1} and r2 == {'abierta': False, 'capas': 1} and r3 == {'abierta': True, 'selector': 0} and r4 == {'abierta': False, 'selector': 1} and r5 == 0 and txt == '600', [r1, r2, r3, r4, r5, txt])
         # (1.40.1) qué capa está elegida y avisos cuando la fusión o el borde no se van a notar
         await clear(); await T("()=>__T.edPane('add')")
         await ev(PNG_JS, [2000, 2000, "g.fillStyle='#e8c9a8'; g.fillRect(0,0,2000,2000);", 'edFile']); await pg.wait_for_timeout(700)
