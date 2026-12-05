@@ -1,5 +1,14 @@
 # Novedades de Krafsti Studio
 
+## 1.54 — 2026-12-05
+- **Plantillas.** Nuevo botón **«Plantillas»** arriba de Añadir, en Componer: eliges qué quieres hacer, rellenas un formulario corto (texto, medida, colores) y pulsas «Crear». Las piezas salen ya colocadas, en una carpeta y con la ✂ línea de corte marcada. Para cambiar algo después, elige la carpeta y pulsa **«Editar la plantilla»**.
+  - **Cake topper** en dos piezas: las **letras** (el nombre en cursiva y una segunda línea, como «is one») y la **base de color con la estaca** (una o dos, con punta para clavar), con 4 mm de borde alrededor. Se puede cambiar una letra por un **dibujo** (flor, corazón, estrella o globo), y hay colores listos (rosa y blanco, dorado y blanco…). Avisa si las letras salen en varias piezas o si hay trazos demasiado finos para cortar.
+  - **Llavero** con nombre y un dibujo, siguiendo el contorno del texto, en círculo o en rectángulo, con el agujero arriba o a la izquierda y **3 mm de material alrededor**.
+  - **Imán de nevera**: como el llavero, sin agujero.
+  - **Adorno de Navidad**: bola, estrella o árbol, con nombre y año, y agujero para la cinta.
+- **Exportar › Láser + eufyMake › «Cada pieza ✂ en su archivo»**: para piezas que van una encima de otra (como el topper), sale un SVG de corte por pieza. Se marca solo cuando hay piezas superpuestas.
+- Dos recetas nuevas en la Guía: «Cake topper para una tarta» y «Llavero, imán o adorno con plantilla».
+
 ## 1.53 — 2026-12-04
 Arreglos pedidos tras usar la 1.52.
 - **Carpetas de capas.** Lo que traes con «Importar dibujo vectorial» (SVG, PDF, AI) o con «Llevar a Componer» desde Vectorizar llega en **una sola carpeta** en la lista de capas, con la miniatura del dibujo entero y su nombre, en vez de decenas de capas sueltas.
