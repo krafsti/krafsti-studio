@@ -831,7 +831,7 @@ async def main():
           return {cerrada:!document.getElementById('tplDlg').open, n:L.length, cortes:L.filter(A=>A.cut).length, carpeta:T.edFoldOfSel()!==null, nombre:L[0].foldName, letrasArriba:L.indexOf(Le)>L.indexOf(B),
             dentro: bl.x0>bb.x0 && bl.x1<bb.x1 && bl.y0>bb.y0 && bl.y1<bb.y1, ancho:Math.round(mm(bb.x1-bb.x0)), estaca:Math.round(mm(bb.y1-bl.y1)), colores:[B.p.fill.c1,Le.p.fill.c1],
             piezasBase:1+((B.p.more||[]).length), split:document.getElementById('edPairSplit').checked, lienzo:Math.round(mm(T.ED.W)) }; }""")
-        check('(1.54) «Plantillas» abre la galería (topper, llavero, imán, adorno) y su formulario', r['abierta'] and r['tarjetas'] == ['Cake topper', 'Llavero', 'Imán de nevera', 'Adorno de Navidad'] and r2['campos'] >= 14 and r2['nombre'] == 'Emilia' and '[o]' in r2['pista'], [r, r2])
+        check('(1.54) «Plantillas» abre la galería (topper, llavero, imán, adorno) y su formulario', r['abierta'] and r['tarjetas'] == ['Cake topper', 'Llavero', 'Imán de nevera', 'Pin de acrílico', 'Posavasos', 'Pendientes', 'Adorno de Navidad'] and r2['campos'] >= 14 and r2['nombre'] == 'Emilia' and '[o]' in r2['pista'], [r, r2])
         check('(1.54) el cake topper sale en dos piezas ✂ (base con estaca debajo, letras encima), en una carpeta, a su medida', r3['cerrada'] and r3['n'] == 2 and r3['cortes'] == 2 and r3['carpeta'] and r3['nombre'] == 'Topper «Emilia»' and r3['letrasArriba']
               and r3['dentro'] and 140 <= r3['ancho'] <= 160 and 85 <= r3['estaca'] <= 105 and r3['colores'] == ['#f2a5c0', '#ffffff'] and r3['piezasBase'] == 1 and r3['split'] and r3['lienzo'] >= r3['ancho'], r3)
         # exportar: cada pieza en su archivo
@@ -839,7 +839,7 @@ async def main():
         await pg.click('#edPair'); await pg.wait_for_timeout(2500)
         r4 = await T("()=>({nombres:window.__sv.map(x=>x[0]), cortes:window.__sv.map(x=>(x[1].match(/<path /g)||[]).length), info:document.getElementById('edPairInfo').textContent})")
         await T("()=>{ delete window.showSaveFilePicker; }")
-        check('(1.54) «Láser + eufyMake» con «Cada pieza en su archivo»: un SVG de corte por pieza (letras y base con estaca)', len(r4['nombres']) == 2 and all(n.endswith('_corte.svg') for n in r4['nombres']) and 'letras' in r4['nombres'][0] and 'base-con-estaca' in r4['nombres'][1] and r4['cortes'] == [1, 1] and '2 piezas' in r4['info'], r4)
+        check('(1.54) «Láser + eufyMake» con «Cada pieza en su archivo»: un SVG de corte por pieza (letras y base con estaca)', len(r4['nombres']) == 2 and all(n.endswith('_corte.svg') for n in r4['nombres']) and 'letras' in r4['nombres'][0] and 'base-con-estaca' in r4['nombres'][1] and r4['cortes'] == [1, 1] and '2 archivos' in r4['info'], r4)
         # editar la plantilla: cambia el nombre y rehace la pieza en el mismo sitio
         await T("()=>__T.edFoldSelect(__T.ED.layers[0].fold)")
         r5a = await T("()=>({botones:[...document.querySelectorAll('#edLActs button')].map(b=>b.textContent), x:__T.ED.layers.map(A=>A.x)})")
@@ -857,19 +857,52 @@ async def main():
               return {tipos:L.map(A=>A.type), cortes:cut.length, agujeros:(cut[0].p.more||[]).length, ancho:Math.round(mm(w)), textos:L.filter(A=>A.type==='text').map(A=>A.t.text), carpeta:T.edFoldOfSel()!==null}; }""")
         # 3 mm de material alrededor de cada agujero (llavero de contorno, círculo con el agujero a la izquierda, bola, estrella y árbol)
         pared = {}
-        for k, vals in [('llavero', {}), ('llavero', {'shape': 'circulo', 'hole': 'left'}), ('llavero', {'shape': 'rect', 'hole': 'left'}), ('adorno', {}), ('adorno', {'shape': 'estrella'}), ('adorno', {'shape': 'arbol'})]:
+        for k, vals in [('llavero', {}), ('llavero', {'shape': 'circulo', 'hole': 'left'}), ('llavero', {'shape': 'rect', 'hole': 'left'}), ('adorno', {}), ('adorno', {'shape': 'estrella'}), ('adorno', {'shape': 'arbol'}), ('pendientes', {}), ('pendientes', {'shape': 'arco'})]:
             await clear()
             pared[k + '-' + (vals.get('shape') or 'base')] = await ev("""async(v)=>{ const W=window.__krTpl, T=W.TPLS[v.k], o={}; T.f.forEach(f=>o[f.k]=f.def); Object.assign(o,v.vals); await W.tplMake(v.k,o,null);
-              const L=__T.ED.layers.find(A=>A.cut), mm=x=>x*25.4/__T.ED.ppi, out=L.p.pts, hole=(L.p.more||[])[0]; if(!hole) return null;
+              const L=__T.ED.layers.find(A=>A.cut), mm=x=>x*25.4/__T.ED.ppi, rings=[L.p.pts,...(L.p.more||[])]; if(rings.length<2) return null; const ar=r=>{ let a=0; r.forEach((p,i)=>{ const q=r[(i+1)%r.length]; a+=p.x*q.y-q.x*p.y; }); return Math.abs(a); }; const hole=rings.slice().sort((a,b)=>ar(a)-ar(b))[0], others=rings.filter(r=>r!==hole);
               const cx=hole.reduce((s,q)=>s+q.x,0)/hole.length, cy=hole.reduce((s,q)=>s+q.y,0)/hole.length, r=Math.max(...hole.map(q=>Math.hypot(q.x-cx,q.y-cy)));
               const seg=(a,b)=>{ const dx=b.x-a.x, dy=b.y-a.y, t=Math.max(0,Math.min(1,((cx-a.x)*dx+(cy-a.y)*dy)/(dx*dx+dy*dy||1))); return Math.hypot(a.x+t*dx-cx,a.y+t*dy-cy); };
-              let m=Infinity; out.forEach((a,i)=>{ m=Math.min(m,seg(a,out[(i+1)%out.length])); }); return Math.round(mm(m-r)*10)/10; }""", {'k': k, 'vals': vals})
+              let m=Infinity; others.forEach(out=>out.forEach((a,i)=>{ m=Math.min(m,seg(a,out[(i+1)%out.length])); })); return Math.round(mm(m-r)*10)/10; }""", {'k': k, 'vals': vals})
         check('(1.54) alrededor de cada agujero quedan al menos 3 mm de material', all(v is not None and v >= 2.9 for v in pared.values()), pared)
         check('(1.54) llavero (con agujero), imán (sin agujero) y adorno de Navidad (agujero, nombre y año): pieza ✂ + textos que siguen siendo texto',
               res['llavero']['cortes'] == 1 and res['llavero']['agujeros'] == 1 and res['llavero']['textos'] == ['Lucía'] and 'path' in res['llavero']['tipos'] and res['llavero']['carpeta']
               and res['iman']['agujeros'] == 0 and res['iman']['textos'] == ['Hogar'] and 58 <= res['iman']['ancho'] <= 62
               and res['adorno']['agujeros'] == 1 and len(res['adorno']['textos']) == 2 and 'Familia Pérez' in res['adorno']['textos'], res)
         # la regla de los 3 mm alrededor del agujero del llavero y el agujero de 4 mm
+        # (1.55) pin, posavasos, pendientes, lote y segunda línea unida del topper
+        mk = """async(v)=>{ const W=window.__krTpl, T=W.TPLS[v.k], o={}; T.f.forEach(f=>o[f.k]=f.def); Object.assign(o,v.vals||{}); return (await W.tplMake(v.k,o,null)).msg; }"""
+        await clear(); await T("()=>__T.edPane('add')"); await pg.click('#edTplBtn'); await pg.wait_for_timeout(150)
+        cards = await T("()=>[...document.querySelectorAll('.tplcard')].map(c=>c.dataset.k)"); await T("()=>document.getElementById('tplDlg').close()")
+        info = {}
+        for k, vals in [('pin', {}), ('posavasos', {}), ('pendientes', {}), ('pendientes', {'mode': 'calado'})]:
+            await clear(); await ev(mk, {'k': k, 'vals': vals})
+            info[k + ('-calado' if vals else '')] = await T("""async()=>{ const T=__T, L=T.ED.layers, cut=L.filter(A=>A.cut), mm=v=>Math.round(v*25.4/T.ED.ppi), R=await T.bqRegion(cut[0],new Set()), c=T.edCorners(cut[0]);
+              return {capas:L.map(A=>A.bname||A.type), piezas:T.bsOuter(R).length, anillos:1+((cut[0].p.more||[]).length), ancho:mm(Math.max(...c.map(q=>q.x))-Math.min(...c.map(q=>q.x))), alto:mm(Math.max(...c.map(q=>q.y))-Math.min(...c.map(q=>q.y)))}; }""")
+        check('(1.55) la galería tiene 7 plantillas: topper, llavero, imán, pin, posavasos, pendientes y adorno', cards == ['topper', 'llavero', 'iman', 'pin', 'posavasos', 'pendientes', 'adorno'], cards)
+        check('(1.55) pin de 38 mm sin agujero; posavasos de 100 mm con borde, dibujo y dos líneas; pendientes: dos piezas con su agujero (y el dibujo calado, si se elige)',
+              info['pin']['anillos'] == 1 and 37 <= info['pin']['ancho'] <= 39 and 99 <= info['posavasos']['ancho'] <= 101 and info['posavasos']['capas'] == ['Posavasos (corte) ✂', 'Borde', 'Dibujo', 'Frase', 'Segunda línea']
+              and info['pendientes']['piezas'] == 2 and info['pendientes']['anillos'] == 4 and info['pendientes']['capas'] == ['Pendientes (corte) ✂', 'Dibujo'] and info['pendientes-calado']['anillos'] > 4 and info['pendientes-calado']['capas'] == ['Pendientes (corte) ✂'], info)
+        # topper: la segunda línea en una pieza (con la barrita) o suelta
+        piezas = {}
+        for j2 in (True, False, 'solo'):
+            await clear(); await ev(mk, {'k': 'topper', 'vals': {'j2': j2 is not False, 'icon': 'none', 'l1': 'Emilia', 'l2': '' if j2 == 'solo' else 'is one'}})
+            piezas[j2] = await T("async()=>{ const L=__T.ED.layers.find(A=>/Letras/.test(A.bname)); return __T.bsOuter(await __T.bqRegion(L,new Set())).length; }")
+        check('(1.55) topper: con «Segunda línea en una sola pieza», «is one» suma una sola pieza (suelta, varias)', piezas[True] == piezas['solo'] + 1 and piezas[False] > piezas[True], piezas)
+        # nombres en lote
+        await clear()
+        msg = await ev(mk, {'k': 'llavero', 'vals': {'lote': 'Lucía\nMateo\n\nSofía'}})
+        r = await T("""()=>{ const T=__T, F=[...new Set(T.ED.layers.map(A=>A.fold))], bx=F.map(f=>{ const M=T.edFoldMembers(f); let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; M.forEach(A=>T.edCorners(A).forEach(q=>{ x0=Math.min(x0,q.x); x1=Math.max(x1,q.x); y0=Math.min(y0,q.y); y1=Math.max(y1,q.y); })); return [x0,y0,x1,y1]; });
+          let sola=true; for(let i=0;i<bx.length;i++) for(let j=i+1;j<bx.length;j++){ const a=bx[i], b=bx[j]; if(a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]) sola=false; }
+          const dentro=bx.every(b=>b[0]>=0&&b[1]>=0&&b[2]<=T.ED.W&&b[3]<=T.ED.H);
+          return {carpetas:F.length, nombres:T.ED.layers.filter(A=>A.type==='text').map(A=>A.t.text), sinChocar:sola, dentro, lote:T.ED.layers.every(A=>A.tpl && A.tpl.v.lote==='')}; }""")
+        check('(1.55) «Varios nombres»: una pieza por nombre (las líneas vacías no cuentan), cada una en su carpeta, sin pisarse y dentro del lienzo', r == {'carpetas': 3, 'nombres': ['Lucía', 'Mateo', 'Sofía'], 'sinChocar': True, 'dentro': True, 'lote': True} and '3 piezas' in msg, [r, msg])
+        await clear(); await ev(mk, {'k': 'topper', 'vals': {'lote': 'Emilia\nZara'}})
+        await T("()=>{ window.__sv=[]; window.showSaveFilePicker=async o=>({name:o.suggestedName, async createWritable(){ let d0; return {write:async d=>{ d0=d; }, close:async()=>{ window.__sv.push([o.suggestedName, typeof d0==='string'?d0:(d0 && d0.text ? await d0.text() : '')]); }}; }}); __T.edPane('save'); }")
+        await pg.click('#edPair'); await pg.wait_for_timeout(3000)
+        r = await T("()=>({nombres:window.__sv.map(x=>x[0]), copias:window.__sv.map(x=>(x[1].match(/<path /g)||[]).length), split:document.getElementById('edPairSplit').checked})")
+        await T("()=>{ delete window.showSaveFilePicker; }")
+        check('(1.55) dos toppers en lote se exportan en dos archivos: todas las letras juntas y todas las bases juntas', r['split'] and len(r['nombres']) == 2 and 'letras' in r['nombres'][0] and 'base-con-estaca' in r['nombres'][1], r)
         # (1.40.1) qué capa está elegida y avisos cuando la fusión o el borde no se van a notar
         await clear(); await T("()=>__T.edPane('add')")
         await ev(PNG_JS, [2000, 2000, "g.fillStyle='#e8c9a8'; g.fillRect(0,0,2000,2000);", 'edFile']); await pg.wait_for_timeout(700)

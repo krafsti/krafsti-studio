@@ -1,5 +1,15 @@
 # Novedades de Krafsti Studio
 
+## 1.55 — 2026-12-05
+- **Tres plantillas nuevas:**
+  - **Pin de acrílico** de 25 a 76 mm (1" a 3"): redondo, rectangular o siguiendo el texto, con un dibujo encima. En acrílico transparente, recuerda imprimir una capa de blanco debajo.
+  - **Posavasos** redondo, cuadrado o hexagonal, de 100 mm, con una frase, una segunda línea, un dibujo y un borde fino. Para un juego, exporta 4 copias.
+  - **Pendientes**: una pareja en espejo (gota, círculo, corazón, hoja o arco iris), con el agujero para la anilla y un dibujo **impreso** con la UV o **calado** (la láser lo corta).
+- **Varios nombres de una vez.** En el topper, el llavero, el imán, el pin, el posavasos y el adorno hay un campo **«Varios nombres»**: escribe uno por línea y sale una pieza por nombre, en cuadrícula, cada una en su carpeta. En los toppers, al exportar con «Cada pieza ✂ en su archivo», todas las letras salen en un archivo y todas las bases en otro.
+- **Topper: segunda línea en una sola pieza.** Una barrita por debajo une sus letras («is one», «Happy Birthday»), para no pegarlas una a una. Se puede quitar.
+- En el llavero y el imán, el dibujo puede ir **encima** del texto.
+- La galería de plantillas, en tres columnas. Receta nueva en la Guía: «Varios nombres de una vez».
+
 ## 1.54 — 2026-12-05
 - **Plantillas.** Nuevo botón **«Plantillas»** arriba de Añadir, en Componer: eliges qué quieres hacer, rellenas un formulario corto (texto, medida, colores) y pulsas «Crear». Las piezas salen ya colocadas, en una carpeta y con la ✂ línea de corte marcada. Para cambiar algo después, elige la carpeta y pulsa **«Editar la plantilla»**.
   - **Cake topper** en dos piezas: las **letras** (el nombre en cursiva y una segunda línea, como «is one») y la **base de color con la estaca** (una o dos, con punta para clavar), con 4 mm de borde alrededor. Se puede cambiar una letra por un **dibujo** (flor, corazón, estrella o globo), y hay colores listos (rosa y blanco, dorado y blanco…). Avisa si las letras salen en varias piezas o si hay trazos demasiado finos para cortar.
