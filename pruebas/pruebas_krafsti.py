@@ -661,7 +661,7 @@ async def main():
         # (1.49) pulido
         check('(1.49) la primera vez se abre sola la guía con la bienvenida, y la segunda ya no', guia0 == [True, 'Bienvenido a Krafsti Studio', False], guia0)
         r = await T("()=>({ed:[...document.querySelectorAll('#pageEd [data-pane=save] .label')].map(x=>x.textContent), btn:['edPair','edSvg','edDl','edCmykPdf','dl','bgDl','cAll'].map(i=>document.getElementById(i).textContent.trim())})")
-        check('(1.49) Exportar: primero láser + eufyMake y SVG, al final imprenta', r['ed'] == ['Láser + eufyMake', 'SVG para la láser', 'Impresora 3D', 'Imagen (PNG o JPG)', 'Para imprenta (CMYK)'], r['ed'])
+        check('(1.49) Exportar: primero la plancha, láser + eufyMake y SVG, al final imprenta', r['ed'] == ['Plancha: colocar las piezas', 'Láser + eufyMake', 'SVG para la láser', 'Impresora 3D', 'Imagen (PNG o JPG)', 'Para imprenta (CMYK)'], r['ed'])
         check('(1.49) los botones de sacar archivos dicen «Exportar…»', all(t.startswith('Exportar') for t in r['btn']), r['btn'])
         r = await T("()=>({pen:document.getElementById('edPenBtn').hidden, vw:document.querySelector('.vecwork').hidden, bu:document.getElementById('bgUndo').hidden, pu:document.getElementById('bgPUndo').parentElement.hidden, eg:!!document.getElementById('edEmptyGuide')})")
         check('(1.49) fuera los duplicados (pluma, guardar/abrir de Vectorizar, deshacer de Retocar)', all(r.values()), r)
@@ -924,6 +924,30 @@ async def main():
         await pg.click('#edPv3d'); await pg.wait_for_timeout(2000)
         r = await T("()=>({piezas:window.__krPv.PV.pieces.length, msg:document.getElementById('pvMsg').textContent})"); await pg.click('#pvClose')
         check('(1.56) sin línea de corte, la vista previa muestra la silueta del diseño y lo avisa', r['piezas'] == 1 and 'No hay línea de corte' in r['msg'], r)
+        # (1.57) dibujos nuevos, temas, colocar en la plancha y plantilla de colocación
+        r = await T("""()=>{ const W=window.__krTpl, out={}; W.TPL_ICONS.slice(1).forEach(([k])=>{ const R=W.tplIcon(k,500,500,200)||[]; out[k]=__T.bsOuter(R).length; }); return out; }""")
+        sueltas = {k: v for k, v in r.items() if v != 1}
+        check('(1.57) hay 24 dibujos y todos salen de una pieza (menos la huella, con sus 5 almohadillas)', len(r) == 24 and sueltas == {'huella': 5}, r)
+        await clear(); await T("()=>__T.edPane('add')"); await pg.click('#edTplBtn'); await pg.click('.tplcard[data-k=topper]'); await pg.wait_for_timeout(150)
+        await pg.select_option('#tplF_tema', 'boda'); await pg.wait_for_timeout(150)
+        r = await T("()=>{ const v=['l2','pair','f1','f2','icon','iconLine','at'].map(k=>{ const e=document.getElementById('tplF_'+k); return e?e.value:null; }); const og=[...document.querySelectorAll('#tplF_icon optgroup')].map(g=>g.label); return {v, og}; }")
+        await pg.select_option('#tplF_tema', 'navidad'); await pg.wait_for_timeout(150)
+        r2 = await T("()=>({l2:document.getElementById('tplF_l2').value, icon:document.getElementById('tplF_icon').value})")
+        await T("()=>document.getElementById('tplDlg').close()")
+        check('(1.57) el tema rellena el formulario: boda → «Mr & Mrs», colores y letras de boda, anillos en el «&»; Navidad sin «o» → sin dibujo',
+              r['v'] == ['Mr & Mrs', 'propios', 'Dancing Script', 'Cinzel', 'anillos', '2', '4'] and r['og'] == ['Del tema «Boda»', 'Todos'] and r2 == {'l2': 'Feliz Navidad', 'icon': 'none'}, [r, r2])
+        await clear(); await ev(mk, {'k': 'topper', 'vals': {'lote': 'Emilia\nZara'}}); await ev(mk, {'k': 'llavero', 'vals': {'lote': 'Ana\nPedro\nLucas'}})
+        await T("()=>{ __T.edPane('save'); document.getElementById('nsW').value=400; document.getElementById('nsH').value=300; }")
+        await pg.click('#nsGo'); await pg.wait_for_timeout(2500)
+        r = await T("""async()=>{ const G=await window.__krNest.nsGroups(), T=__T, mm=v=>Math.round(v*25.4/T.ED.ppi), B=G.map(g=>g.b);
+          let solapes=0; for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++){ const a=B[i], b=B[j]; if(a.x0<b.x1-1&&b.x0<a.x1-1&&a.y0<b.y1-1&&b.y0<a.y1-1) solapes++; }
+          const dentro=B.every(b=>b.x0>=0&&b.y0>=0&&b.x1<=T.ED.W+1&&b.y1<=T.ED.H+1), girados=T.ED.layers.filter(A=>A.foldName&&/Topper/.test(A.foldName)).every(A=>A.rot===90);
+          return {piezas:G.length, solapes, dentro, girados, plancha:[mm(T.ED.W),mm(T.ED.H)], hoja:document.getElementById('edPairSheet').checked}; }""")
+        check('(1.57) «Colocar en la plancha»: 5 piezas (2 toppers tumbados y 3 llaveros) sin pisarse, dentro de la plancha de 400 × 300 mm', r == {'piezas': 5, 'solapes': 0, 'dentro': True, 'girados': True, 'plancha': [400, 300], 'hoja': True}, r)
+        r = await T("""async()=>{ const j=await window.__krNest.nsJig(), o=await __T.edPairBuild(), im=await createImageBitmap(o.png), vb=/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(j.svg);
+          return {huecos:j.n, rect:(j.svg.match(/<rect /g)||[]).length, ancho:+vb[1]===__T.ED.W && +vb[2]===__T.ED.H, png:[im.width===__T.ED.W, im.height===__T.ED.H]}; }""")
+        check('(1.57) la plantilla de colocación tiene el borde de la plancha y un hueco por pieza, y con «Toda la plancha» la imagen mide lo mismo que la plantilla', r == {'huecos': 5, 'rect': 1, 'ancho': True, 'png': [True, True]}, r)
+        await T("()=>{ document.getElementById('edPairSheet').checked=false; }")
         # (1.40.1) qué capa está elegida y avisos cuando la fusión o el borde no se van a notar
         await clear(); await T("()=>__T.edPane('add')")
         await ev(PNG_JS, [2000, 2000, "g.fillStyle='#e8c9a8'; g.fillRect(0,0,2000,2000);", 'edFile']); await pg.wait_for_timeout(700)

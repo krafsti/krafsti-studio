@@ -1,5 +1,12 @@
 # Novedades de Krafsti Studio
 
+## 1.57 — 2026-12-05
+- **Temas en las plantillas.** Cada plantilla tiene arriba un campo **«Tema»**: Navidad, Boda, Cumpleaños, San Valentín, Halloween, Bebé y bautizo, Graduación, Mascotas o Primavera y naturaleza. Al elegirlo se rellenan los colores, las letras, el dibujo y los textos sugeridos («Mr & Mrs», «Happy Halloween»…); después todo se puede cambiar. En el topper, el dibujo del tema hace de «o» o de «&» en la segunda línea (la calabaza en «Halloween», los anillos en «Mr & Mrs»).
+- **20 dibujos nuevos**, hechos para cortar (cada uno de una pieza): árbol de Navidad, copo de nieve, regalo, campana, bastón de caramelo, anillos, tarta, corona, calabaza, murciélago, fantasma, luna, sol, nube, mariposa, hoja, huella, hueso, birrete y osito. En la lista salen primero los del tema.
+- **Colocar en la plancha** (Exportar › Plancha): eliges la medida de la plancha y coloca todas las piezas en filas, sin pisarse y girando 90° las que caben mejor tumbadas (como los toppers). El lienzo pasa a ser la plancha, y avisa si alguna no cabe.
+- **Plantilla de colocación (jig)** para la eufyMake: un SVG con el borde de la plancha y un hueco por pieza (con holgura), para cortarlo en MDF o cartón. Con **«Toda la plancha»** marcado, «Exportar para láser + eufyMake» saca la imagen y el corte del tamaño de la plancha, así cada pieza se imprime en su hueco.
+- Receta nueva en la Guía: «Muchas piezas en una plancha (eufyMake)».
+
 ## 1.56 — 2026-12-05
 - **Vista previa 3D.** Botón nuevo abajo, en Componer: **«Vista previa 3D»**. Enseña cada pieza ✂ con su grosor, lo que se imprime encima con la UV y los cantos (del color de la pieza, de madera o blancos). Las piezas que van una encima de otra salen apiladas, como las letras del topper sobre su base. Arrastra para girar, rueda para acercar, doble clic para volver a la vista inicial. Si no hay línea de corte, se ve la silueta del diseño.
 - **«Fondo» con circulitos.** Abajo, «Ver sobre: Cuadros, Blanco, Negro, Color» pasa a **«Fondo»** con un circulito para cada uno (el de color lleva el color elegido), y el botón para elegir el color sigue al lado. También en Retocar.
