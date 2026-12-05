@@ -1,5 +1,11 @@
 # Novedades de Krafsti Studio
 
+## 1.59 — 2026-12-05
+- **Dibujo de líneas con IA** (Retocar › Imagen): pasa una foto o un dibujo a **líneas**, como hecho a lápiz. Dos estilos: **finas** (limpias, con detalle) y **boceto** (trazo suelto). La barra **«Intensidad»** pone más o menos trazo al momento, con o sin fondo blanco, y «Volver a la imagen» lo deshace. Para la láser: «Llevar a Vectorizar», modo Líneas o Grabado. La primera vez descarga el modelo (unos 9 MB por estilo, una sola vez); después tarda unos segundos y funciona sin internet. Usa Informative Drawings (MIT).
+- **Estilo pegatina con líneas de IA:** en «Líneas de dentro», «Dibujadas con IA» cambia las rayas entre colores por las líneas de la figura (ojos, pelo, pliegues), como un dibujo a mano.
+- **Pieza 3D en colores (.3mf)** para impresoras con varios filamentos (Bambu con AMS, Prusa MMU…), en Exportar › Impresora 3D: la base sale del color de la línea de corte ✂ y encima, una parte por cada color de tus formas, trazos y letras, **en relieve** (sobresalen, 0,6 mm de inicio) o **al ras** (la pieza queda plana). En Bambu Studio cada parte llega ya con su filamento. Las imágenes no entran (para ellas, el PNG de la UV).
+- Receta nueva en la Guía: «Foto a dibujo de líneas»; la de la pieza 3D y la de la pegatina, ampliadas.
+
 ## 1.58 — 2026-12-05
 - **Ampliar con IA.** En Retocar › Imagen y en Vectorizar, debajo del nombre de la imagen: botón **«✨ Ampliar con IA»** con ×2, ×4 o «×4 más nítida». Saca bordes nítidos de logos, dibujos y textos pequeños o borrosos (hasta unos 1000 px de lado), ideal antes de vectorizar. Lo que se haya quitado del fondo sigue quitado. La primera vez pregunta si descarga el modelo, una sola vez (unos 2 MB si ya usaste «Quitar fondo con IA»; si no, unos 17 MB con el motor; el «más nítido», 18 MB más); después funciona sin internet. Usa Real-ESRGAN y va en un hilo aparte, así la ventana no se congela.
 - **Estilo pegatina** (Retocar › Imagen): colores planos, contorno oscuro (más grueso por fuera) y **borde blanco** alrededor de la figura, como una pegatina. Barras para los colores, el grosor del contorno y el borde blanco; «Quitar el estilo pegatina» lo deshace. Sin IA y al momento. Va mejor después de «Quitar fondo con IA».

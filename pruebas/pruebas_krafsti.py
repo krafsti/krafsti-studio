@@ -755,6 +755,37 @@ async def main():
             r = {'tri': nt, 'estanca': estanca, 'z': sorted(zs), 'ancho': round(max(xs) - min(xs), 1), 'alto': round(max(ys) - min(ys), 1), 'agujeros': (2 - euler) // 2}
         else: r = {'bytes': len(stl)}
         check('(1.52) la pieza 3D sale como STL cerrado, de 3 mm, con su agujero, y con el PNG para la UV', ok and r['estanca'] and r['z'] == [0.0, 3.0] and r['agujeros'] == 1 and any(n.endswith('_impresion.png') for n in names), [names, r])
+        # (1.59) la misma pieza en colores (.3mf): base + el texto encima (en relieve o al ras), cada parte cerrada y con su extrusor
+        import zipfile, xml.etree.ElementTree as ET
+        def lee3mf(data):
+            z = zipfile.ZipFile(io.BytesIO(data)); ns = {'m': 'http://schemas.microsoft.com/3dmanufacturing/core/2015/02'}
+            root = ET.fromstring(z.read('3D/3dmodel.model')); out = []
+            cols = [b.get('displaycolor') for b in root.findall('.//m:basematerials/m:base', ns)]
+            for o in root.findall('.//m:object', ns):
+                mesh = o.find('m:mesh', ns)
+                if mesh is None: continue
+                V = [(float(v.get('x')), float(v.get('y')), float(v.get('z'))) for v in mesh.findall('m:vertices/m:vertex', ns)]
+                E = {}
+                for t in mesh.findall('m:triangles/m:triangle', ns):
+                    ids = [int(t.get(k)) for k in ('v1', 'v2', 'v3')]
+                    for a2, b2 in ((ids[0], ids[1]), (ids[1], ids[2]), (ids[2], ids[0])): E[(a2, b2)] = E.get((a2, b2), 0) + 1
+                out.append({'col': cols[int(o.get('pindex'))], 'z': sorted({round(v[2], 2) for v in V}), 'estanca': all(E.get((b2, a2), 0) == c for (a2, b2), c in E.items())})
+            cfg = z.read('Metadata/model_settings.config').decode()
+            return out, cfg, sorted(z.namelist())
+        res3 = {}
+        for modo in ('relieve', 'ras'):
+            await T("""()=>{ window.__files3={}; window.showSaveFilePicker=async o=>({name:o.suggestedName, async createWritable(){ const parts=[]; return {write:async d=>{ parts.push(d); }, close:async()=>{ window.__files3[o.suggestedName]=new Uint8Array(await new Blob(parts).arrayBuffer()); }}; }}); }""")
+            await pg.select_option('#ed3mfMode', modo); await pg.fill('#ed3mfH', '0.6'); await pg.click('#ed3mf')
+            await pg.wait_for_function("Object.keys(window.__files3).some(n=>n.endsWith('.3mf'))", timeout=60000)
+            data = bytes(await T("()=>{ const k=Object.keys(window.__files3).find(n=>n.endsWith('.3mf')); return Array.from(window.__files3[k]); }"))
+            res3[modo] = lee3mf(data)
+            await T("()=>{ delete window.showSaveFilePicker; }")
+        (ob, cfg, nombres), (ob2, _, _) = res3['relieve'], res3['ras']
+        check('(1.59) 3MF en colores: base de 3 mm y el texto 0,6 mm encima, cada parte cerrada, con su color y su extrusor',
+              len(ob) == 2 and all(o['estanca'] for o in ob) and ob[0]['z'] == [0.0, 3.0] and ob[1]['z'] == [3.0, 3.6] and ob[0]['col'] != ob[1]['col']
+              and 'key="extruder" value="2"' in cfg and '3D/3dmodel.model' in nombres and '[Content_Types].xml' in nombres, [ob, nombres])
+        check('(1.59) 3MF al ras: la pieza queda plana (3 mm) y el color ocupa los últimos 0,6 mm',
+              len(ob2) == 3 and all(o['estanca'] for o in ob2) and ob2[0]['z'] == [0.0, 2.4] and ob2[1]['z'] == [2.4, 3.0] and ob2[0]['col'] == ob2[1]['col'] and ob2[2]['z'] == [2.4, 3.0], ob2)
         # (1.53) las preguntas son ventanas de la página y esperan la respuesta (en la app de Linux confirm() no esperaba y Abrir se bloqueaba)
         src = HTML.read_text(encoding='utf-8')
         import re as _re
@@ -1128,6 +1159,34 @@ async def main():
             r = await T("()=>{ const B=__T.BG; return {tam:[B.W,B.H], esquina:B.src[3], donde:window.krAmp.donde('rapida')}; }")
             check('(1.58) amplía ×4 (64 × 48 → 256 × 192) en un hilo aparte, descarga solo el modelo nuevo y el fondo transparente sigue transparente',
                   r == {'tam': [256, 192], 'esquina': 0, 'donde': 'hilo'} and set(IA_PEDIDOS[n0:]) == {'realesr-animevideov3-x4.onnx'}, f'{r} · {st} · {IA_PEDIDOS[n0:]}')
+            # (1.59) dibujo de líneas con IA (Informative Drawings): pregunta, descarga solo su modelo, va en un hilo, intensidad al momento, se deshace
+            await ev(PNG_JS, [200, 150, "g.fillStyle='#fff'; g.fillRect(0,0,200,150); g.fillStyle='#2a6f97'; g.beginPath(); g.arc(100,75,45,0,7); g.fill(); g.fillStyle='#f4a261'; g.fillRect(85,60,30,30);", 'bgFile'])
+            await pg.wait_for_timeout(400); await T("()=>window.bgPane('img')")
+            n0 = len(IA_PEDIDOS); await T("()=>{ window.__krAutoAsk=false; }")
+            await pg.click('#bgLin', force=True); await pg.wait_for_timeout(400)
+            pregunta = await T("()=>{ const d=document.getElementById('krAskDlg'); return d&&d.open ? document.getElementById('krAskTx').textContent : ''; }")
+            await pg.click('#krAskNo'); await pg.wait_for_timeout(200)
+            check('(1.59) «Pasar a líneas» pregunta antes de descargar (y «no» no descarga nada)', 'MB' in pregunta and len(IA_PEDIDOS) == n0, pregunta)
+            await T("()=>{ window.__krAutoAsk=true; document.getElementById('bgToast').textContent=''; }")
+            await pg.click('#bgLin', force=True)
+            await pg.wait_for_function("/Pasada a líneas|No se pudo/.test(document.getElementById('bgToast').textContent)", timeout=600000)
+            st = await pg.text_content('#bgToast')
+            cuenta = "()=>{ const B=__T.BG; let n=0; for(let i=3;i<B.src.length;i+=4) if(B.src[i]>128) n++; return n; }"
+            r = await T("()=>{ const B=__T.BG; let n=0; for(let i=3;i<B.src.length;i+=4) if(B.src[i]>128) n++; return {tam:[B.W,B.H], esquina:B.src[3], tinta:n, donde:window.krLin.donde('fino'), deshacer:!document.getElementById('bgLinUndo').hidden}; }")
+            check('(1.59) pasa a líneas en un hilo: el papel queda transparente, la figura con su contorno, y solo descarga su modelo',
+                  r['tam'] == [200, 150] and r['esquina'] == 0 and 300 < r['tinta'] < 15000 and r['donde'] == 'hilo' and r['deshacer'] and IA_PEDIDOS[n0:] == ['lineas-estilo1.onnx'], f'{r} · {st} · {IA_PEDIDOS[n0:]}')
+            await pg.fill('#bgLinK', '95'); await pg.dispatch_event('#bgLinK', 'input'); await pg.wait_for_timeout(400)
+            mas = await T(cuenta)
+            await pg.click('#bgLinUndo'); await pg.wait_for_timeout(300)
+            r2 = await T("()=>{ const B=__T.BG; return {lin:!!B.lin, px:Array.from(B.src.slice(0,4)), centro:Array.from(B.src.slice((75*200+100)*4,(75*200+100)*4+3))}; }")
+            check('(1.59) «Intensidad» pone más trazo sin volver a pasar la IA, y «Volver a la imagen» la deja como estaba',
+                  mas > r['tinta'] and len(IA_PEDIDOS) == n0 + 1 and not r2['lin'] and r2['px'] == [255, 255, 255, 255] and r2['centro'] == [244, 162, 97], [r['tinta'], mas, r2])
+            await pg.fill('#bgLinK', '50'); await pg.dispatch_event('#bgLinK', 'input')
+            await pg.select_option('#bgStkSrc', 'fino'); await T("()=>{ document.getElementById('bgToast').textContent=''; }"); await pg.click('#bgStk', force=True)
+            await pg.wait_for_function("/Estilo pegatina:|No se pudo/.test(document.getElementById('bgToast').textContent)", timeout=600000)
+            st = await pg.text_content('#bgToast')
+            check('(1.59) estilo pegatina con las líneas de dentro dibujadas por la IA', 'Estilo pegatina:' in st and len(IA_PEDIDOS) == n0 + 1, st)
+            await pg.select_option('#bgStkSrc', ''); await pg.click('#bgStkUndo', force=True)
             await pg.click('#tabEd'); await pg.wait_for_timeout(200)
             # (1.41) pieza escaneada: un PNG de 300 ppp con una pieza de 40 × 80 mm con un agujero de 8 mm
             await pg.click('#tabEd'); await clear(); dlg3 = lambda d: asyncio.ensure_future(d.accept()); pg.on('dialog', dlg3)

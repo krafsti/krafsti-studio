@@ -22,6 +22,7 @@ Krafsti Studio lleva dentro estos componentes, cada uno con su licencia. *Krafst
 - **Little CMS 2.16** (desde la 1.43; se descarga una vez, desde la carpeta `color/`, al guardar en CMYK o ver cómo saldrá impreso) — Marti Maria Saguer (https://github.com/mm2/Little-CMS), compilado para el navegador por **lcms-wasm 1.0.5** — Matt DesLauriers (https://github.com/mattdesl/lcms-wasm). *MIT* (textos en `color/LICENSE-littlecms.txt` y `color/LICENSE-lcms-wasm.md`).
 - **Perfiles de color GRACoL 2013, GRACoL 2013 sin estucar y SWOP 2013** (desde la 1.43; carpeta `color/`) — Copyright X-Rite, Inc., publicados por Idealliance: «may be used, embedded, exchanged, included in commercial software and shared without restriction. It may not be altered without written permission of IDEAlliance except for single site use.» Se reparten sin cambios.
 - **Real-ESRGAN** (desde la 1.58; «Ampliar con IA», carpeta `ia/`): modelos *realesr-animevideov3* (×4, «rápida») y *RealESRGAN_x4plus_anime_6B* (×4, «más nítida») — Copyright (c) 2021, Xintao Wang (https://github.com/xinntao/Real-ESRGAN). *BSD 3-Clause License* (texto abajo). Pasados a ONNX por Krafsti sin cambiar los pesos.
+- **Informative Drawings** (desde la 1.59; «Dibujo de líneas con IA», carpeta `ia/`): modelos de los estilos 1 y 2 — Copyright (c) 2022 Caroline Chan (https://github.com/carolineec/informative-drawings). *MIT License* (texto abajo, con su aviso). Pesos pasados a media precisión por Krafsti.
 - **ONNX Runtime Web 1.31.1** — Copyright (c) Microsoft Corporation (https://github.com/microsoft/onnxruntime). *MIT License* (texto abajo).
 
 ## Fuentes (Google Fonts, vía Fontsource, subconjunto latino, en woff2 dentro del archivo)
@@ -240,3 +241,25 @@ Redistribution and use in source and binary forms, with or without modification,
 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+## MIT License (Informative Drawings)
+
+Copyright (c) 2022 Caroline Chan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
