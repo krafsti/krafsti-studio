@@ -9199,7 +9199,9 @@ window.krAsk=function(msg,o){ o=o||{};
   // Medidas en mm; la Y se da la vuelta (en 3D la Y va hacia arriba). STL binario.
   function edStlMesh(R,t,z0,ref){   // (1.59) z0 y ref (esquina común {x0,y1}) para apilar varios cuerpos en el 3MF
     const C=CL(), c=new C.Clipper(), T=new C.PolyTree(); c.StrictlySimple=true;   // (1.59) sin vértices que se tocan ni puntos casi iguales (earcut se lía con ellos)
-    R=C.Clipper.CleanPolygons(R,Math.max(1.5,bsPx(0.02)*BQ));
+    { const d2=Math.pow(Math.max(1.5,bsPx(0.01)*BQ),2);   // (1.59) solo quita puntos pegados al anterior (sin tocar las curvas)
+      R=R.map(p=>{ const o=[]; for(const q of p){ const l=o[o.length-1]; if(!l || (q.X-l.X)*(q.X-l.X)+(q.Y-l.Y)*(q.Y-l.Y)>d2) o.push(q); }
+        while(o.length>3){ const f=o[0], l=o[o.length-1]; if((f.X-l.X)*(f.X-l.X)+(f.Y-l.Y)*(f.Y-l.Y)>d2) break; o.pop(); } return o; }).filter(p=>p.length>=3); }
     c.AddPaths(R,C.PolyType.ptSubject,true); c.Execute(C.ClipType.ctUnion,T,C.PolyFillType.pftNonZero,C.PolyFillType.pftNonZero);
     let x0=Infinity,y1=-Infinity; R.forEach(p=>p.forEach(q=>{ if(q.X<x0)x0=q.X; if(q.Y>y1)y1=q.Y; }));
     if(ref){ x0=ref.x0; y1=ref.y1; } const zb=z0||0, zt=zb+t;
