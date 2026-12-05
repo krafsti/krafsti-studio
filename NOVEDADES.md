@@ -1,5 +1,10 @@
 # Novedades de Krafsti Studio
 
+## 1.60 — 2026-12-05
+- **Tocar objeto** (Retocar › Herramienta, «✨ Tocar objeto»): tocas una persona, un animal o una cosa de la foto y la IA la marca en rosa entera. Si falta un trozo (la cola, un brazo), tócalo también; si sobra algo, Mayúsculas + clic encima. Luego **«Dejar solo lo marcado»** o **«Quitar lo marcado»**. La primera vez descarga el modelo (unos 20 MB, una sola vez); cada imagen la mira una vez (unos segundos) y después cada toque es al momento. Usa SlimSAM (Apache 2.0), una versión ligera de Segment Anything.
+- **Letras y dibujos con muestra en las plantillas:** en vez de una lista de nombres, el recuadro de la letra enseña tu texto escrito con esa letra, y al pulsarlo salen todas, cada una con su muestra. Los dibujos salen en una rejilla con su forma de verdad (los del tema, primero).
+- Receta nueva en la Guía: «Elegir un objeto tocándolo».
+
 ## 1.59 — 2026-12-05
 - **Dibujo de líneas con IA** (Retocar › Imagen): pasa una foto o un dibujo a **líneas**, como hecho a lápiz. Dos estilos: **finas** (limpias, con detalle) y **boceto** (trazo suelto). La barra **«Intensidad»** pone más o menos trazo al momento, con o sin fondo blanco, y «Volver a la imagen» lo deshace. Para la láser: «Llevar a Vectorizar», modo Líneas o Grabado. La primera vez descarga el modelo (unos 9 MB por estilo, una sola vez); después tarda unos segundos y funciona sin internet. Usa Informative Drawings (MIT).
 - **Estilo pegatina con líneas de IA:** en «Líneas de dentro», «Dibujadas con IA» cambia las rayas entre colores por las líneas de la figura (ojos, pelo, pliegues), como un dibujo a mano.

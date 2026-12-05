@@ -967,6 +967,18 @@ async def main():
         r = await T("()=>{ const v=['l2','pair','f1','f2','icon','iconLine','at'].map(k=>{ const e=document.getElementById('tplF_'+k); return e?e.value:null; }); const og=[...document.querySelectorAll('#tplF_icon optgroup')].map(g=>g.label); return {v, og}; }")
         await pg.select_option('#tplF_tema', 'navidad'); await pg.wait_for_timeout(150)
         r2 = await T("()=>({l2:document.getElementById('tplF_l2').value, icon:document.getElementById('tplF_icon').value})")
+        # (1.60) letras y dibujos con muestra: la letra elegida se ve escrita con su letra; la rejilla de dibujos lleva una miniatura por dibujo
+        await pg.click('#tplP_f1'); await pg.wait_for_timeout(200)
+        rf = await T("()=>({n:document.querySelectorAll('#tplG_f1 .tplopt').length, fuentes:[...document.querySelectorAll('#tplG_f1 .tplopt .pks')].map(e=>e.style.fontFamily.replace(/[\"']/g,'')), texto:document.querySelector('#tplG_f1 .pks').textContent, oculto:getComputedStyle(document.getElementById('tplF_f1')).display})")
+        await pg.click('#tplG_f1 .tplopt[data-v="Satisfy"]'); await pg.wait_for_timeout(150)
+        await pg.click('#tplP_icon'); await pg.wait_for_timeout(200)
+        ri = await T("()=>({n:document.querySelectorAll('#tplG_icon .tplopt').length, conDibujo:[...document.querySelectorAll('#tplG_icon .tplopt path')].filter(p=>p.getAttribute('d').length>40).length, grupos:[...document.querySelectorAll('#tplG_icon h4')].map(h=>h.textContent)})")
+        await pg.click('#tplG_icon .tplopt[data-v="baston"]'); await pg.wait_for_timeout(150)
+        await pg.fill('#tplF_l1', 'Martina'); await pg.wait_for_timeout(100)
+        rv = await T("()=>({f1:document.getElementById('tplF_f1').value, icon:document.getElementById('tplF_icon').value, muestra:document.querySelector('#tplP_f1 .pks').textContent, rejilla:!!document.getElementById('tplG_icon')})")
+        check('(1.60) letras con muestra (cada una escrita con su letra) y dibujos con miniatura; al elegir, el formulario toma el valor y la muestra sigue al nombre',
+              rf['n'] == 6 and rf['fuentes'][:2] == ['Pacifico', 'Lobster'] and rf['oculto'] == 'none' and ri['n'] == 25 and ri['conDibujo'] == 24 and ri['grupos'] == ['Del tema «Navidad»', 'Todos']
+              and rv == {'f1': 'Satisfy', 'icon': 'baston', 'muestra': 'Martina', 'rejilla': False}, [rf, ri, rv])
         await T("()=>document.getElementById('tplDlg').close()")
         check('(1.57) el tema rellena el formulario: boda → «Mr & Mrs», colores y letras de boda, anillos en el «&»; Navidad sin «o» → sin dibujo',
               r['v'] == ['Mr & Mrs', 'propios', 'Dancing Script', 'Cinzel', 'anillos', '2', '4'] and r['og'] == ['Del tema «Boda»', 'Todos'] and r2 == {'l2': 'Feliz Navidad', 'icon': 'none'}, [r, r2])
@@ -1187,6 +1199,27 @@ async def main():
             st = await pg.text_content('#bgToast')
             check('(1.59) estilo pegatina con las líneas de dentro dibujadas por la IA', 'Estilo pegatina:' in st and len(IA_PEDIDOS) == n0 + 1, st)
             await pg.select_option('#bgStkSrc', ''); await pg.click('#bgStkUndo', force=True)
+            # (1.60) tocar un objeto (SlimSAM): pregunta, mira la imagen una vez en el hilo, un toque marca el círculo y «Dejar solo lo marcado» quita lo demás
+            await ev(PNG_JS, [240, 180, "g.fillStyle='#f4f1ea'; g.fillRect(0,0,240,180); g.fillStyle='#2a6f97'; g.beginPath(); g.arc(120,90,55,0,7); g.fill(); g.fillStyle='#e76f51'; g.fillRect(10,10,40,30);", 'bgFile'])
+            await pg.wait_for_timeout(400); await T("()=>window.bgPane('tool')")
+            n0 = len(IA_PEDIDOS); await T("()=>{ window.__krAutoAsk=false; }")
+            await pg.click('label[for=bt-sam]'); await pg.wait_for_timeout(500)
+            pregunta = await T("()=>{ const d=document.getElementById('krAskDlg'); return d&&d.open ? document.getElementById('krAskTx').textContent : ''; }")
+            await pg.click('#krAskNo'); await pg.wait_for_timeout(200)
+            check('(1.60) «Tocar objeto» pregunta antes de descargar (y «no» no descarga nada)', 'MB' in pregunta and len(IA_PEDIDOS) == n0, pregunta)
+            await T("()=>{ window.__krAutoAsk=true; document.getElementById('bgToast').textContent=''; }")
+            await pg.click('label[for=bt-wand]'); await pg.click('label[for=bt-sam]')
+            await pg.wait_for_function("/Imagen lista|No se pudo/.test(document.getElementById('bgToast').textContent)", timeout=600000)
+            st = await pg.text_content('#bgToast')
+            pos = await T("()=>{ const c=document.getElementById('bgCanvas'), r=c.getBoundingClientRect(); return [r.left+r.width*120/240, r.top+r.height*90/180]; }")
+            await pg.mouse.click(pos[0], pos[1]); await pg.wait_for_function("!document.getElementById('bgSamBtns').hidden", timeout=60000)
+            r = await T("()=>{ const B=__T.BG, S=B.sam.sel, at=(x,y)=>S[y*B.W+x]; let n=0; for(const v of S) if(v>127) n++; return {centro:at(120,90), borde:at(120,40), fuera:at(5,170), rect:at(30,25), frac:+(n/S.length).toFixed(3), donde:window.krSam.donde()}; }")
+            await pg.click('#bgSamKeep'); await pg.wait_for_timeout(300)
+            r2 = await T("()=>{ const B=__T.BG, K=B.keep; return {centro:K[90*B.W+120], fuera:K[170*B.W+5], rect:K[25*B.W+30], deshacer:B.undo.length>0}; }")
+            check('(1.60) un toque marca el círculo entero (sin el fondo ni el rectángulo), en un hilo, y «Dejar solo lo marcado» quita lo demás; solo descarga los dos modelos nuevos',
+                  r['centro'] == 255 and r['borde'] == 255 and r['fuera'] == 0 and r['rect'] == 0 and 0.18 < r['frac'] < 0.26 and r['donde'] == 'hilo'
+                  and r2 == {'centro': 255, 'fuera': 0, 'rect': 0, 'deshacer': True} and sorted(IA_PEDIDOS[n0:]) == ['sam-decoder.onnx', 'sam-encoder.onnx'], [r, r2, st, IA_PEDIDOS[n0:]])
+            await pg.click('label[for=bt-wand]')
             await pg.click('#tabEd'); await pg.wait_for_timeout(200)
             # (1.41) pieza escaneada: un PNG de 300 ppp con una pieza de 40 × 80 mm con un agujero de 8 mm
             await pg.click('#tabEd'); await clear(); dlg3 = lambda d: asyncio.ensure_future(d.accept()); pg.on('dialog', dlg3)
