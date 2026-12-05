@@ -1,5 +1,10 @@
 # Novedades de Krafsti Studio
 
+## 1.56 — 2026-12-05
+- **Vista previa 3D.** Botón nuevo abajo, en Componer: **«Vista previa 3D»**. Enseña cada pieza ✂ con su grosor, lo que se imprime encima con la UV y los cantos (del color de la pieza, de madera o blancos). Las piezas que van una encima de otra salen apiladas, como las letras del topper sobre su base. Arrastra para girar, rueda para acercar, doble clic para volver a la vista inicial. Si no hay línea de corte, se ve la silueta del diseño.
+- **«Fondo» con circulitos.** Abajo, «Ver sobre: Cuadros, Blanco, Negro, Color» pasa a **«Fondo»** con un circulito para cada uno (el de color lleva el color elegido), y el botón para elegir el color sigue al lado. También en Retocar.
+- Receta nueva en la Guía: «Ver la pieza en 3D antes de cortarla».
+
 ## 1.55 — 2026-12-05
 - **Tres plantillas nuevas:**
   - **Pin de acrílico** de 25 a 76 mm (1" a 3"): redondo, rectangular o siguiendo el texto, con un dibujo encima. En acrílico transparente, recuerda imprimir una capa de blanco debajo.

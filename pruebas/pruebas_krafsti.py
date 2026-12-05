@@ -51,7 +51,7 @@ PNG_JS = """([w,h,draw,input])=>{ const c=document.createElement('canvas'); c.wi
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch()
+        b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])   # (1.56) WebGL para la vista previa 3D
         # (1.49) la guía se abre sola la primera vez: en las pruebas no (se comprueba aparte, al final)
         ctx0 = await b.new_context(viewport={'width': 1366, 'height': 768})
         pg0 = await ctx0.new_page(); await pg0.route('**/*', route); await pg0.goto(TEST.as_uri()); await pg0.wait_for_timeout(1500)
@@ -903,6 +903,27 @@ async def main():
         r = await T("()=>({nombres:window.__sv.map(x=>x[0]), copias:window.__sv.map(x=>(x[1].match(/<path /g)||[]).length), split:document.getElementById('edPairSplit').checked})")
         await T("()=>{ delete window.showSaveFilePicker; }")
         check('(1.55) dos toppers en lote se exportan en dos archivos: todas las letras juntas y todas las bases juntas', r['split'] and len(r['nombres']) == 2 and 'letras' in r['nombres'][0] and 'base-con-estaca' in r['nombres'][1], r)
+        # (1.56) fondo con circulitos y vista previa 3D
+        r = await T("()=>({rotulo:document.querySelector('#edViewSw > span').textContent, botones:[...document.querySelectorAll('#edViewSw .swb')].map(b=>[b.dataset.ev,b.getAttribute('aria-label'),getComputedStyle(b).borderRadius]), color:getComputedStyle(document.querySelector('#edViewSw .swb[data-ev=color]')).getPropertyValue('--swc').trim(), boton:document.getElementById('edPv3d').textContent.trim()})")
+        await T("()=>{ const i=document.getElementById('edViewCol'); i.value='#123456'; i.dispatchEvent(new Event('input')); }")
+        r2 = await T("()=>getComputedStyle(document.querySelector('#edViewSw .swb[data-ev=color]')).getPropertyValue('--swc').trim()")
+        check('(1.56) abajo pone «Fondo» con circulitos (cuadros, blanco, negro y el color elegido) y el botón «Vista previa 3D»', r['rotulo'] == 'Fondo' and [x[0] for x in r['botones']] == ['check', 'white', 'black', 'color'] and all(x[2] == '50%' for x in r['botones']) and r2 == '#123456' and r['boton'] == 'Vista previa 3D', [r, r2])
+        await clear(); await ev(mk, {'k': 'topper', 'vals': {}})
+        await pg.click('#edPv3d'); await pg.wait_for_timeout(2500)
+        r = await T("""()=>{ const P=window.__krPv.PV, cv=document.getElementById('pvCanvas'), gl=P.gl; window.__krPv.pvDraw();
+          const w=cv.width, h=cv.height, px=new Uint8Array(4); gl.readPixels(Math.round(w/2),Math.round(h/2),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+          const zs=P.pieces.map(p=>{ let a=Infinity,b=-Infinity; for(let i=2;i<p.m.pos.length;i+=3){ a=Math.min(a,p.m.pos[i]); b=Math.max(b,p.m.pos[i]); } return [Math.round(a*10)/10,Math.round(b*10)/10]; });
+          return {abierta:document.getElementById('pv3dDlg').open, piezas:P.pieces.length, alturas:zs, colores:P.pieces.map(p=>p.col), msg:document.getElementById('pvMsg').textContent, centro:[...px]}; }""")
+        await T("()=>{ document.getElementById('pvT').value=4; document.getElementById('pvT').dispatchEvent(new Event('change')); }"); await pg.wait_for_timeout(2000)
+        r2 = await T("()=>window.__krPv.PV.zt")
+        await pg.click('#pvClose')
+        fondo = r['centro'][:3] == [237, 235, 230] or (abs(r['centro'][0] - 214) < 6 and abs(r['centro'][1] - 209) < 6)
+        check('(1.56) la vista previa 3D del topper: 2 piezas apiladas (base 0–3 mm, letras 3–6 mm), con sus colores, y se ve algo en el centro; el grosor se puede cambiar',
+              r['abierta'] and r['piezas'] == 2 and r['alturas'] == [[0, 3], [3, 6]] and r['colores'] == ['#f2a5c0', '#ffffff'] and 'apiladas' in r['msg'] and not fondo and abs(r2 - 8) < 0.01, [r, r2])
+        await clear(); await add('#edAddText'); await pg.wait_for_timeout(300)
+        await pg.click('#edPv3d'); await pg.wait_for_timeout(2000)
+        r = await T("()=>({piezas:window.__krPv.PV.pieces.length, msg:document.getElementById('pvMsg').textContent})"); await pg.click('#pvClose')
+        check('(1.56) sin línea de corte, la vista previa muestra la silueta del diseño y lo avisa', r['piezas'] == 1 and 'No hay línea de corte' in r['msg'], r)
         # (1.40.1) qué capa está elegida y avisos cuando la fusión o el borde no se van a notar
         await clear(); await T("()=>__T.edPane('add')")
         await ev(PNG_JS, [2000, 2000, "g.fillStyle='#e8c9a8'; g.fillRect(0,0,2000,2000);", 'edFile']); await pg.wait_for_timeout(700)
