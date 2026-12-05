@@ -1,5 +1,10 @@
 # Novedades de Krafsti Studio
 
+## 1.58 — 2026-12-05
+- **Ampliar con IA.** En Retocar › Imagen y en Vectorizar, debajo del nombre de la imagen: botón **«✨ Ampliar con IA»** con ×2, ×4 o «×4 más nítida». Saca bordes nítidos de logos, dibujos y textos pequeños o borrosos (hasta unos 1000 px de lado), ideal antes de vectorizar. Lo que se haya quitado del fondo sigue quitado. La primera vez pregunta si descarga el modelo, una sola vez (unos 2 MB si ya usaste «Quitar fondo con IA»; si no, unos 17 MB con el motor; el «más nítido», 18 MB más); después funciona sin internet. Usa Real-ESRGAN y va en un hilo aparte, así la ventana no se congela.
+- **Estilo pegatina** (Retocar › Imagen): colores planos, contorno oscuro (más grueso por fuera) y **borde blanco** alrededor de la figura, como una pegatina. Barras para los colores, el grosor del contorno y el borde blanco; «Quitar el estilo pegatina» lo deshace. Sin IA y al momento. Va mejor después de «Quitar fondo con IA».
+- Recetas nuevas en la Guía: «Ampliar una imagen pequeña con IA» y «Estilo pegatina».
+
 ## 1.57 — 2026-12-05
 - **Temas en las plantillas.** Cada plantilla tiene arriba un campo **«Tema»**: Navidad, Boda, Cumpleaños, San Valentín, Halloween, Bebé y bautizo, Graduación, Mascotas o Primavera y naturaleza. Al elegirlo se rellenan los colores, las letras, el dibujo y los textos sugeridos («Mr & Mrs», «Happy Halloween»…); después todo se puede cambiar. En el topper, el dibujo del tema hace de «o» o de «&» en la segunda línea (la calabaza en «Halloween», los anillos en «Mr & Mrs»).
 - **20 dibujos nuevos**, hechos para cortar (cada uno de una pieza): árbol de Navidad, copo de nieve, regalo, campana, bastón de caramelo, anillos, tarta, corona, calabaza, murciélago, fantasma, luna, sol, nube, mariposa, hoja, huella, hueso, birrete y osito. En la lista salen primero los del tema.

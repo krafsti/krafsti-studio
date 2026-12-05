@@ -1,10 +1,12 @@
 # Archivos de IA de Krafsti Studio
 
-Krafsti Studio los descarga **una sola vez**, la primera vez que se usa «Quitar fondo con IA» (Retocar), y los guarda en el propio ordenador. Después funciona sin internet.
+Krafsti Studio los descarga **una sola vez**, la primera vez que se usa «Quitar fondo con IA» o «Ampliar con IA», y los guarda en el propio ordenador. Después funciona sin internet. Cada IA baja solo lo que le falta (el motor es el mismo para las dos).
 
 | Archivo | Qué es | Licencia |
 |---|---|---|
 | `isnet-krafsti.onnx` | Modelo **IS-Net general-use** (Xuebin Qin et al., «Highly Accurate Dichotomous Image Segmentation», ECCV 2022, https://github.com/xuebinqin/DIS), en ONNX (exportación del proyecto rembg). Krafsti lo guarda con los pesos en media precisión (float16, que se pasan a float32 al cargar) y solo con la salida principal; el resultado es el mismo. | Apache 2.0 |
+| `realesr-animevideov3-x4.onnx` | Modelo **Real-ESRGAN animevideov3** (`SRVGGNetCompact`, Xintao Wang et al., https://github.com/xinntao/Real-ESRGAN), el de «Ampliar con IA» ×2 y ×4 (rápido, 2,5 MB). Pasado a ONNX por Krafsti a mano (opset 17, float32) desde `realesr-animevideov3.pth` de la versión v0.2.5.0, sin cambiar los pesos. | BSD-3-Clause |
+| `realesrgan-anime-x4.onnx` | Modelo **Real-ESRGAN x4plus anime 6B** (Xintao Wang et al., https://github.com/xinntao/Real-ESRGAN), para «Ampliar con IA» («×4 más nítida»). Krafsti lo pasó a ONNX a mano (`RRDBNet`, 6 bloques, opset 17, float32) desde el `RealESRGAN_x4plus_anime_6B.pth` de la versión v0.2.2.4, sin cambiar los pesos. | BSD-3-Clause |
 | `ort.wasm.min.js`, `ort-wasm-simd-threaded.mjs`, `ort-wasm-simd-threaded.wasm` | **ONNX Runtime Web** 1.31.1 (Microsoft), el motor que ejecuta el modelo dentro de la página. | MIT |
 
 Más detalles en `AVISOS-TERCEROS.md`.

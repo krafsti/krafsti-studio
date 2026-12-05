@@ -899,7 +899,10 @@ async def main():
         check('(1.55) «Varios nombres»: una pieza por nombre (las líneas vacías no cuentan), cada una en su carpeta, sin pisarse y dentro del lienzo', r == {'carpetas': 3, 'nombres': ['Lucía', 'Mateo', 'Sofía'], 'sinChocar': True, 'dentro': True, 'lote': True} and '3 piezas' in msg, [r, msg])
         await clear(); await ev(mk, {'k': 'topper', 'vals': {'lote': 'Emilia\nZara'}})
         await T("()=>{ window.__sv=[]; window.showSaveFilePicker=async o=>({name:o.suggestedName, async createWritable(){ let d0; return {write:async d=>{ d0=d; }, close:async()=>{ window.__sv.push([o.suggestedName, typeof d0==='string'?d0:(d0 && d0.text ? await d0.text() : '')]); }}; }}); __T.edPane('save'); }")
-        await pg.click('#edPair'); await pg.wait_for_timeout(3000)
+        await pg.click('#edPair')
+        try: await pg.wait_for_function('window.__sv.length>=2', timeout=30000)
+        except Exception: pass
+        await pg.wait_for_timeout(300)
         r = await T("()=>({nombres:window.__sv.map(x=>x[0]), copias:window.__sv.map(x=>(x[1].match(/<path /g)||[]).length), split:document.getElementById('edPairSplit').checked})")
         await T("()=>{ delete window.showSaveFilePicker; }")
         check('(1.55) dos toppers en lote se exportan en dos archivos: todas las letras juntas y todas las bases juntas', r['split'] and len(r['nombres']) == 2 and 'letras' in r['nombres'][0] and 'base-con-estaca' in r['nombres'][1], r)
@@ -948,6 +951,23 @@ async def main():
           return {huecos:j.n, rect:(j.svg.match(/<rect /g)||[]).length, ancho:+vb[1]===__T.ED.W && +vb[2]===__T.ED.H, png:[im.width===__T.ED.W, im.height===__T.ED.H]}; }""")
         check('(1.57) la plantilla de colocación tiene el borde de la plancha y un hueco por pieza, y con «Toda la plancha» la imagen mide lo mismo que la plantilla', r == {'huecos': 5, 'rect': 1, 'ancho': True, 'png': [True, True]}, r)
         await T("()=>{ document.getElementById('edPairSheet').checked=false; }")
+        # (1.58) estilo pegatina: pocos colores, contorno oscuro, borde blanco y se puede quitar
+        await pg.click('#tabBg'); await pg.wait_for_timeout(200)
+        await ev(PNG_JS, [200, 160, "g.clearRect(0,0,200,160); g.fillStyle='#e9c46a'; g.beginPath(); g.arc(100,80,60,0,7); g.fill(); g.fillStyle='#e76f51'; g.fillRect(70,55,60,50); g.fillStyle='#2a9d8f'; g.fillRect(95,20,10,10);", 'bgFile'])
+        await pg.wait_for_timeout(500); await T("()=>window.bgPane('img')")
+        await T("()=>{ const s=document.getElementById('bgStkN'); s.value=3; s.dispatchEvent(new Event('input')); }")
+        await pg.click('#bgStk', force=True); await pg.wait_for_function("/Estilo pegatina/.test(document.getElementById('bgToast').textContent)", timeout=60000)
+        r = await T("""()=>{ const B=__T.BG, c=document.createElement('canvas'); c.width=B.W; c.height=B.H; const g=c.getContext('2d'); g.putImageData(new ImageData(new Uint8ClampedArray(B.src),B.W,B.H),0,0);
+          const d=g.getImageData(0,0,B.W,B.H).data, cols=new Set(); let blanco=0, oscuro=0;
+          for(let i=0;i<d.length;i+=4){ if(d[i+3]<255) continue; cols.add(d[i]+','+d[i+1]+','+d[i+2]); if(d[i]===255&&d[i+1]===255&&d[i+2]===255) blanco++; if(d[i]+d[i+1]+d[i+2]<120) oscuro++; }
+          const cx=B.W>>1; let ruta=[]; for(let y=0;y<B.H;y++){ const k=(y*B.W+cx)*4; const t=d[k+3]<255?'t':(d[k]===255&&d[k+1]===255&&d[k+2]===255)?'b':(d[k]+d[k+1]+d[k+2]<120)?'n':'c'; if(ruta[ruta.length-1]!==t) ruta.push(t); }
+          return {crece:B.W>200&&B.H>160, colores:cols.size, blanco:blanco>0, oscuro:oscuro>0, ruta:ruta.slice(0,4).join(''), quitar:!document.getElementById('bgStkUndo').hidden}; }""")
+        check('(1.58) estilo pegatina: 3 colores + contorno + blanco; de fuera adentro: transparente, borde blanco, contorno oscuro, color; la imagen crece para el borde',
+              r == {'crece': True, 'colores': 5, 'blanco': True, 'oscuro': True, 'ruta': 'tbnc', 'quitar': True}, r)
+        await pg.click('#bgStkUndo', force=True); await pg.wait_for_timeout(200)
+        r = await T("()=>({tam:[__T.BG.W,__T.BG.H], boton:document.getElementById('bgStkUndo').hidden})")
+        check('(1.58) «Quitar el estilo pegatina» deja la imagen como estaba', r == {'tam': [200, 160], 'boton': True}, r)
+        await pg.click('#tabEd'); await pg.wait_for_timeout(200)
         # (1.40.1) qué capa está elegida y avisos cuando la fusión o el borde no se van a notar
         await clear(); await T("()=>__T.edPane('add')")
         await ev(PNG_JS, [2000, 2000, "g.fillStyle='#e8c9a8'; g.fillRect(0,0,2000,2000);", 'edFile']); await pg.wait_for_timeout(700)
@@ -1092,6 +1112,23 @@ async def main():
             st = await pg.text_content('#bgToast')
             check('después ya no pide ni descarga nada (queda guardado)', not pide and len(IA_PEDIDOS) == n0 and 'Fondo quitado con IA' in st, f'{pide} · {st}')
             await shot('ia_quitar_fondo')
+            # (1.58) ampliar con IA (Real-ESRGAN compacto): pregunta antes de descargar, ×4 en un hilo, y lo transparente sigue transparente
+            await pg.click('#tabBg'); await pg.wait_for_timeout(200)
+            await ev(PNG_JS, [64, 48, "g.clearRect(0,0,64,48); g.fillStyle='#264653'; g.font='bold 30px sans-serif'; g.fillText('Kr',8,36);", 'bgFile'])
+            await pg.wait_for_timeout(400); await T("()=>window.bgPane('img')")
+            n0 = len(IA_PEDIDOS); await T("()=>{ window.__krAutoAsk=false; }")
+            await pg.click('#bgAmp', force=True); await pg.wait_for_timeout(400)
+            pregunta = await T("()=>{ const d=document.getElementById('krAskDlg'); return d&&d.open ? document.getElementById('krAskTx').textContent : ''; }")
+            await pg.click('#krAskNo'); await pg.wait_for_timeout(200)
+            check('(1.58) «Ampliar con IA» pregunta antes de descargar (y «no» no descarga nada)', 'MB' in pregunta and len(IA_PEDIDOS) == n0, pregunta)
+            await T("()=>{ window.__krAutoAsk=true; }")
+            await pg.click('#bgAmp', force=True)
+            await pg.wait_for_function("/ampliada|No se pudo/.test(document.getElementById('bgToast').textContent)", timeout=600000)
+            st = await pg.text_content('#bgToast')
+            r = await T("()=>{ const B=__T.BG; return {tam:[B.W,B.H], esquina:B.src[3], donde:window.krAmp.donde('rapida')}; }")
+            check('(1.58) amplía ×4 (64 × 48 → 256 × 192) en un hilo aparte, descarga solo el modelo nuevo y el fondo transparente sigue transparente',
+                  r == {'tam': [256, 192], 'esquina': 0, 'donde': 'hilo'} and set(IA_PEDIDOS[n0:]) == {'realesr-animevideov3-x4.onnx'}, f'{r} · {st} · {IA_PEDIDOS[n0:]}')
+            await pg.click('#tabEd'); await pg.wait_for_timeout(200)
             # (1.41) pieza escaneada: un PNG de 300 ppp con una pieza de 40 × 80 mm con un agujero de 8 mm
             await pg.click('#tabEd'); await clear(); dlg3 = lambda d: asyncio.ensure_future(d.accept()); pg.on('dialog', dlg3)
             await T("()=>__T.edPane('add')"); await pg.set_input_files('#edScanFile', str(FIX / 'escaneo_prueba.png'))
