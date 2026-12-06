@@ -797,13 +797,17 @@
  {
   "name": "quitar_fondo",
   "title": "Quitar el fondo de una imagen con IA",
-  "description": "Quita el fondo de una capa de imagen con IA (IS-Net), dentro del ordenador: deja la figura principal (persona, animal, objeto, dibujo). La primera vez la aplicación pide al usuario descargar el modelo (unos 100 MB). Para quedarse con un objeto concreto que no es el principal, usa recortar_objeto.",
+  "description": "Quita el fondo de una capa de imagen con IA (IS-Net), dentro del ordenador: deja la figura principal (persona, animal, objeto, dibujo). La primera vez la aplicación pide al usuario descargar el modelo (unos 100 MB). Para quedarse con un objeto concreto que no es el principal, usa recortar_objeto. Deja el color del borde limpio (4 px).",
   "inputSchema": {
    "type": "object",
    "properties": {
     "id": {
      "type": "integer",
      "description": "Id de la capa de imagen."
+    },
+    "limpiar_borde_px": {
+     "type": "number",
+     "description": "Limpia el color del borde (el filo del color del fondo que queda pegado al contorno), como «Limpiar el color del borde» de Retocar: 4 px por defecto; 0 para no tocarlo."
     }
    },
    "required": [
@@ -814,7 +818,7 @@
  {
   "name": "recortar_objeto",
   "title": "Recortar un objeto de una imagen con IA",
-  "description": "Se queda solo con el objeto que se señala con puntos (o lo quita, con modo «quitar»), con IA (SlimSAM). Los puntos van en mm del lienzo: mira antes con captura dónde está el objeto. Un punto en el centro del objeto suele bastar; si falta un trozo, añade otro punto encima; si sobra algo, un punto con «quitar»: true. La primera vez la aplicación pide descargar el modelo (unos 20 MB).",
+  "description": "Se queda solo con el objeto que se señala con puntos (o lo quita, con modo «quitar»), con IA (SlimSAM). Los puntos van en mm del lienzo: mira antes con captura dónde está el objeto. Un punto en el centro del objeto suele bastar; si falta un trozo, añade otro punto encima; si sobra algo, un punto con «quitar»: true. La primera vez la aplicación pide descargar el modelo (unos 20 MB). Deja el color del borde limpio (4 px).",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -852,6 +856,10 @@
       "quitar"
      ],
      "description": "dejar (por defecto): queda solo el objeto; quitar: se borra el objeto."
+    },
+    "limpiar_borde_px": {
+     "type": "number",
+     "description": "Limpia el color del borde (el filo del color del fondo que queda pegado al contorno), como «Limpiar el color del borde» de Retocar: 4 px por defecto; 0 para no tocarlo."
     }
    },
    "required": [

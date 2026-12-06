@@ -1,5 +1,10 @@
 # Novedades de Krafsti Studio
 
+## 1.63 — 2026-12-05
+- **Relieve automático con IA** (Vectorizar › Relieve › Ajustes, «✨ Calcular la profundidad con IA»): la IA mira la foto, calcula qué está más cerca y qué más lejos, y lo convierte en volumen para el mapa de relieve de la eufyMake. «Cuánto manda la IA» lo mezcla con las alturas de cada zona (a 100, solo la IA). La primera vez descarga el modelo (unos 50 MB, una sola vez). Usa Depth Anything V2 Small (Apache 2.0).
+- **Bordes más limpios al quitar el fondo:** las recetas de la Guía «Quitar el fondo de una foto» y «Elegir un objeto tocándolo» incluyen el truco de subir **Limpiar el color del borde** a unos 4 px (pestaña Borde) y comprobarlo con el fondo negro o de color. Y si la IA deja medio transparentes partes claras (botones, brillos), la receta aconseja «Tocar objeto».
+- Cuando un asistente de IA quita el fondo o recorta un objeto, ya deja el **color del borde limpio** (4 px) por su cuenta.
+
 ## 1.62 — 2026-12-05
 - **El asistente de IA ya sabe explicar cómo se hace cada cosa.** Si a Claude o ChatGPT (conectados con «Asistentes») le preguntas «¿cómo quito el fondo de una foto?» o «¿cómo saco el archivo para la láser?», busca la receta en la **Guía** de Krafsti Studio, te la explica con sus pasos y puede **abrírtela en pantalla**, señalando cada botón. Vale también para lo que se hace a mano (Vectorizar, Retocar, dibujo de líneas, pegatina, CMYK…).
 - **Sabe dónde estás:** en qué pestaña estás y qué imagen tienes abierta en Retocar o en Vectorizar, para entender «esta imagen» o «lo que tengo puesto». Mirar ya no te cambia de pestaña.

@@ -89,6 +89,17 @@ async def main():
         await pg.wait_for_timeout(2500)
         st = await pg.text_content('#status'); n = int(await pg.text_content('#sPaths') or 0)
         check('traza una imagen', st.startswith('Listo') and n > 0, f'{st} · {n} formas')
+        # (1.63) relieve: la profundidad de la IA (aquí, inventada: de izquierda a derecha) se mezcla con las zonas según «Cuánto manda la IA»
+        modo0 = await ev("()=>document.querySelector('input[name=mode]:checked').id")
+        await ev("()=>{ const r=document.getElementById('m-rel'); r.checked=true; r.dispatchEvent(new Event('change')); }"); await pg.wait_for_timeout(1500)
+        r = await ev("""async()=>{ const S=__T.S, en=document.getElementById('relAI').disabled, d=new Float32Array(40*30); for(let i=0;i<d.length;i++) d[i]=(i%40)/39;
+          S.depth={img:S.img,w:40,h:30,d}; __T.relDepthUI(); const r=document.getElementById('relAI');
+          const mide=async v=>{ r.value=v; const c=await __T.relHeightCanvas(400,300), g=c.getContext('2d').getImageData(0,0,400,300).data, a=(x,y)=>g[(y*400+x)*4]; return [a(110,150),a(290,150),a(5,295)]; };
+          const z=await mide(0), m=await mide(100); r.value=0; S.depth=null; __T.relDepthUI();
+          return {en, z, m, vis:!document.getElementById('fRelAI').hidden}; }""")
+        check('(1.63) relieve: «Cuánto manda la IA» desactivado hasta calcular; a 100 lo cercano sube y el fondo quitado sigue igual que sin IA',
+              r['en'] and r['vis'] and r['z'][0] == r['z'][1] and r['m'][1] > r['m'][0] + 100 and r['m'][2] == r['z'][2], r)
+        await ev("(id)=>{ const r=document.getElementById(id); r.checked=true; r.dispatchEvent(new Event('change')); }", modo0); await pg.wait_for_timeout(1500)
 
         print('Retocar')
         await pg.click('#tabBg')
@@ -831,7 +842,7 @@ async def main():
         check('(1.62) MCP «guia»: lista las recetas, encuentra la que sirve por palabras de la gente y la abre en pantalla en un paso; ver_diseno dice la pestaña sin cambiarla',
               not g0['e'] and g0['t'].count('\n') >= nrec and 'Receta 3' not in g0['t'][:20]
               and '«Llavero, imán' in g1['t'].split('\n')[0] and '«Foto a dibujo de líneas»' in g2['t'].split('\n')[0] and '«Cake topper' in g3['t'].split('\n')[0]
-              and vd == ['Retocar', True] and not gm['e'] and gs == [True, 'Elegir un objeto tocándolo', 'Paso 2 de 5', True], [g1['t'][:120], g2['t'][:80], g3['t'][:80], vd, gs])
+              and vd == ['Retocar', True] and not gm['e'] and gs == [True, 'Elegir un objeto tocándolo', 'Paso 2 de 6', True], [g1['t'][:120], g2['t'][:80], g3['t'][:80], vd, gs])
         await pg.click('#tabEd')
         # (1.53) las preguntas son ventanas de la página y esperan la respuesta (en la app de Linux confirm() no esperaba y Abrir se bloqueaba)
         src = HTML.read_text(encoding='utf-8')
@@ -1281,6 +1292,20 @@ async def main():
             rq = await ev("(id)=>{ const L=__T.edById(id), c=__T.EDSRC.get(L.src), d=c.getContext('2d').getImageData(0,0,400,300).data, a=(x,y)=>d[(y*400+x)*4+3]; return [a(200,150), a(5,290)]; }", iid)
             check('(1.61) MCP: con un punto en mm, «recortar_objeto» deja solo el círculo; «quitar_fondo» quita el fondo de la capa',
                   'centro en 50 × 37.5' in ai['t'] and not ro['e'] and '17 %' in ro['t'] and ra == [255, 0, 0] and not qf['e'] and rq[0] > 200 and rq[1] < 30, [ai, ro, ra, qf, rq])
+            check('(1.63) MCP: «quitar_fondo» y «recortar_objeto» dejan el color del borde limpio (4 px)', 'borde limpio (4 px)' in ro['t'] and 'borde limpio (4 px)' in qf['t'], [ro['t'], qf['t']])
+            # (1.63) relieve automático: calcula la profundidad en un hilo, descarga solo su modelo, y lo cercano sube
+            await pg.click('#tabVec')
+            await ev(PNG_JS, [320, 240, "const gr=g.createLinearGradient(0,0,0,240); gr.addColorStop(0,'#9cc3e0'); gr.addColorStop(0.5,'#dfe8ee'); gr.addColorStop(0.5,'#8a7a5a'); gr.addColorStop(1,'#5a4a30'); g.fillStyle=gr; g.fillRect(0,0,320,240); g.fillStyle='#c0392b'; g.beginPath(); g.arc(160,150,60,0,7); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.arc(140,130,15,0,7); g.fill();", 'file'])
+            await pg.wait_for_timeout(2500); await ev("()=>{ const r=document.getElementById('m-rel'); r.checked=true; r.dispatchEvent(new Event('change')); }"); await pg.wait_for_timeout(1500)
+            n0 = len(IA_PEDIDOS); await ev("()=>{ document.getElementById('toast') && (document.getElementById('toast').textContent=''); }")
+            await ev("()=>document.getElementById('relAIBtn').click()")
+            await pg.wait_for_function("window.__T.S.depth || /No se pudo/.test((document.getElementById('toast')||{}).textContent||'')", timeout=600000)
+            await pg.wait_for_timeout(600)
+            r = await ev("""async()=>{ const S=__T.S, D=S.depth; if(!D) return null; const at=(x,y)=>D.d[Math.floor(y*D.h/240)*D.w+Math.floor(x*D.w/320)];
+              const c=await __T.relHeightCanvas(320,240), g=c.getContext('2d').getImageData(0,0,320,240).data;
+              return {tam:[D.w,D.h], bola:+at(160,170).toFixed(2), cielo:+at(160,15).toFixed(2), ai:+document.getElementById('relAI').value, en:!document.getElementById('relAI').disabled, donde:window.krDepth.donde()}; }""")
+            check('(1.63) relieve automático: en un hilo, solo descarga su modelo; la bola sale más cerca que el cielo y «Cuánto manda la IA» queda al 70 %',
+                  r and r['donde'] == 'hilo' and IA_PEDIDOS[n0:] == ['profundidad.onnx'] and r['bola'] > r['cielo'] + 0.2 and r['ai'] == 70 and r['en'], [r, IA_PEDIDOS[n0:]])
             await pg.click('#tabEd'); await pg.wait_for_timeout(200)
             # (1.41) pieza escaneada: un PNG de 300 ppp con una pieza de 40 × 80 mm con un agujero de 8 mm
             await pg.click('#tabEd'); await clear(); dlg3 = lambda d: asyncio.ensure_future(d.accept()); pg.on('dialog', dlg3)
