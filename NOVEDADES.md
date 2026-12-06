@@ -1,5 +1,10 @@
 # Novedades de Krafsti Studio
 
+## 1.62 — 2026-12-05
+- **El asistente de IA ya sabe explicar cómo se hace cada cosa.** Si a Claude o ChatGPT (conectados con «Asistentes») le preguntas «¿cómo quito el fondo de una foto?» o «¿cómo saco el archivo para la láser?», busca la receta en la **Guía** de Krafsti Studio, te la explica con sus pasos y puede **abrírtela en pantalla**, señalando cada botón. Vale también para lo que se hace a mano (Vectorizar, Retocar, dibujo de líneas, pegatina, CMYK…).
+- **Sabe dónde estás:** en qué pestaña estás y qué imagen tienes abierta en Retocar o en Vectorizar, para entender «esta imagen» o «lo que tengo puesto». Mirar ya no te cambia de pestaña.
+- Al conectarse recibe unas instrucciones más completas: qué hace cada pestaña, que hable claro y paso a paso, que pida los nombres y números escritos, que enseñe la captura antes de exportar y que proponga guardar.
+
 ## 1.61 — 2026-12-05
 - **Los asistentes de IA (Claude, ChatGPT) ya pueden usar casi todo Krafsti Studio** por la conexión «Asistentes» (MCP): 7 herramientas nuevas y más formatos al exportar.
   - **Plantillas:** ver las que hay y sus campos, crear una pieza (topper, llavero, imán, pin, posavasos, pendientes, adorno) con tema y valores, o varias de una vez con una lista de nombres, y cambiarla después.

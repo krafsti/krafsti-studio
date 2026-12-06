@@ -817,6 +817,22 @@ async def main():
         check('(1.61) MCP: base para cortar alrededor de un texto (debajo, ✂, con su color y dos agujeros), colocar en la plancha y su plantilla de colocación',
               not b1['e'] and rb == [0, True, '#f4e1c1', 'two'] and not p1['e'] and 'plancha de 200 × 150 mm' in p1['t'] and not j1['e'] and f2 == ['/tmp/k/plancha_plantilla_colocacion.svg'], [b1, rb, p1, j1, f2])
         await ev("()=>{ window.__krafstiApp=window.__krafstiApp0; delete window.__krafstiApp0; }")
+        # (1.62) MCP: la Guía para el asistente y dónde está el usuario (sin cambiarle de pestaña)
+        g0 = await MM('guia')
+        g1 = await MM('guia', {'buscar': 'quiero hacer un llavero'})
+        g2 = await MM('guia', {'buscar': 'pasar una foto a dibujo para grabar'})
+        g3 = await MM('guia', {'buscar': 'un topper para la tarta de mi nieta'})
+        await pg.click('#tabBg')
+        vd = await ev("async()=>{ const r=await window.__krafstiMCP.llamar('ver_diseno',{}); return [JSON.parse(r.content[0].text).pantalla.pestana_abierta, !document.getElementById('pageBg').hidden]; }")
+        gm = await MM('guia', {'receta': 'Elegir un objeto tocándolo', 'mostrar': True, 'paso': 2})
+        gs = await ev("()=>[!document.getElementById('guideCard').hidden, document.getElementById('guideTitle').textContent, document.getElementById('guideStep').textContent, !document.getElementById('guideRing').hidden]")
+        await ev("()=>document.getElementById('guideEnd').click()")
+        nrec = await ev("()=>window.__krGuia.length")
+        check('(1.62) MCP «guia»: lista las recetas, encuentra la que sirve por palabras de la gente y la abre en pantalla en un paso; ver_diseno dice la pestaña sin cambiarla',
+              not g0['e'] and g0['t'].count('\n') >= nrec and 'Receta 3' not in g0['t'][:20]
+              and '«Llavero, imán' in g1['t'].split('\n')[0] and '«Foto a dibujo de líneas»' in g2['t'].split('\n')[0] and '«Cake topper' in g3['t'].split('\n')[0]
+              and vd == ['Retocar', True] and not gm['e'] and gs == [True, 'Elegir un objeto tocándolo', 'Paso 2 de 5', True], [g1['t'][:120], g2['t'][:80], g3['t'][:80], vd, gs])
+        await pg.click('#tabEd')
         # (1.53) las preguntas son ventanas de la página y esperan la respuesta (en la app de Linux confirm() no esperaba y Abrir se bloqueaba)
         src = HTML.read_text(encoding='utf-8')
         import re as _re

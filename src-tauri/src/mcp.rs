@@ -28,14 +28,19 @@ const PUERTO: u16 = 47321;
 const ESPERA: u64 = 180; // segundos que se espera a la página
 const NO_ABIERTA: &str = "Krafsti Studio no está abierta o tiene apagada la conexión con asistentes. \
 Pide al usuario que abra Krafsti Studio, pulse «Asistentes» arriba a la derecha y la encienda; luego vuelve a intentarlo.";
-const INSTRUCCIONES: &str = "Krafsti Studio es un editor de diseños para cortadora láser, impresora UV (eufyMake) e impresora 3D. \
-Estas herramientas manejan la pestaña Componer de la aplicación abierta en el ordenador del usuario, que ve cada cambio en directo. \
+const INSTRUCCIONES: &str = "Krafsti Studio es una aplicación gratuita para diseñar piezas para cortadora láser (LightBurn), impresora UV (eufyMake) e impresora 3D. \
+La usan personas que no saben de diseño: háblales claro, paso a paso y sin tecnicismos, y en su idioma. \
+Tiene cuatro pestañas: Componer (montar el diseño con capas), Vectorizar (pasar una imagen a SVG para la láser, plantillas de spray, relieve para la eufyMake), Retocar (quitar fondos, tocar un objeto para elegirlo, pintar, dibujo de líneas, estilo pegatina, ampliar con IA) y Convertir (SVG a PNG/JPG). \
+Estas herramientas manejan Componer; ver_diseno dice también en qué pestaña está el usuario y qué tiene abierto. \
+Si el usuario pregunta cómo se hace algo, busca la receta con guia y explícasela con esos pasos (con mostrar: true se la abre en pantalla y le señala los botones); no inventes botones ni menús. \
+Lo que estas herramientas no hacen (Vectorizar, Retocar, dibujo de líneas, pegatina, ampliar, PDF para imprenta CMYK, vista 3D) lo hace el usuario a mano: explícaselo con guia. \
 Las medidas van en milímetros. x_mm e y_mm son el centro de la capa, medido desde la esquina de arriba a la izquierda del lienzo. \
 Empieza con ver_diseno; después de cambiar algo, mira el resultado con captura. Todo se puede deshacer con deshacer. \
 Para piezas típicas (cake topper, llavero, imán, pin, posavasos, pendientes, adorno de Navidad) usa las plantillas: lista_de_plantillas y crear_plantilla (con tema y, si son varios nombres, nombres). \
 Para convertir cualquier diseño o una foto en una pieza para cortar: anadir_imagen, quitar_fondo o recortar_objeto (IA, con puntos en mm vistos en la captura), y pieza_para_cortar (la base con su agujero). \
 Para las máquinas, exportar con formato laser_eufymake (SVG de corte + PNG para imprimir encima), stl, 3mf o plantilla_colocacion (tras colocar_en_plancha). \
-Para unir un texto a un marco a mano, usa combinar_formas. Antes de descartar el trabajo del usuario (descartar_cambios) pregúntale.";
+Consejos: los nombres, teléfonos y números pídelos escritos y cópialos tal cual (no los leas de una imagen); antes de exportar, enséñale la captura y repasa con él los textos; propón guardar el proyecto (guardar_proyecto) para no perderlo; \
+la primera vez que se usa una IA (quitar_fondo, recortar_objeto) la app pide permiso para descargar el modelo: avísale. Antes de descartar el trabajo del usuario (descartar_cambios) pregúntale.";
 
 #[derive(Default)]
 pub struct Estado {

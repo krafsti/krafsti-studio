@@ -2,7 +2,7 @@
  {
   "name": "ver_diseno",
   "title": "Ver el diseño",
-  "description": "Describe lo que hay abierto en Componer: el lienzo (medidas en mm, rectangular o circular, fondo, resolución), el proyecto (nombre, si está guardado y dónde) y la lista de capas de abajo arriba, con su id, tipo, posición y medida en mm, giro, color y, si es texto, lo que dice. Úsala al empezar y siempre que necesites los id de las capas.",
+  "description": "Describe dónde está el usuario y lo que hay abierto: la pestaña que tiene abierta (Componer, Vectorizar, Retocar o Convertir) y qué imagen tiene en Vectorizar o en Retocar; el lienzo de Componer (medidas en mm, rectangular o circular, fondo, resolución), el proyecto (nombre, si está guardado y dónde), las capas elegidas y la lista de capas de abajo arriba, con su id, tipo, posición y medida en mm, giro, color y, si es texto, lo que dice. Úsala al empezar, cuando el usuario diga «esta imagen» o «lo que tengo puesto», y siempre que necesites los id.",
   "inputSchema": {
    "type": "object",
    "properties": {}
@@ -892,6 +892,32 @@
     "ancho_mm",
     "alto_mm"
    ]
+  }
+ },
+ {
+  "name": "guia",
+  "title": "Consultar la Guía (¿cómo se hace…?)",
+  "description": "Las recetas paso a paso de la Guía de Krafsti Studio (las mismas que ve el usuario): para contestar «¿cómo hago…?» con lo que de verdad tiene la app, también lo que el usuario hace a mano (Vectorizar para la láser, Retocar: quitar fondo, tocar objeto, pintar; dibujo de líneas, estilo pegatina, ampliar con IA, plantillas, plancha, CMYK, vista 3D…). Sin argumentos: la lista de recetas. Con «buscar»: las que tratan de eso, con sus pasos. Con «receta»: los pasos de esa. Con «mostrar»: true, se abre en la pantalla del usuario y la app le señala cada botón. Úsala antes de explicar cómo se hace algo: no inventes botones ni menús.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "buscar": {
+     "type": "string",
+     "description": "Palabras de lo que quiere hacer el usuario (por ejemplo «recortar un objeto de una foto», «llavero», «láser»)."
+    },
+    "receta": {
+     "type": "string",
+     "description": "Número o título de una receta (ver la lista)."
+    },
+    "mostrar": {
+     "type": "boolean",
+     "description": "Con «receta»: abrirla en la pantalla del usuario."
+    },
+    "paso": {
+     "type": "integer",
+     "description": "Con mostrar: en qué paso abrirla (1 por defecto)."
+    }
+   }
   }
  }
 ]
