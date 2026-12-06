@@ -1,5 +1,8 @@
 # Novedades de Krafsti Studio
 
+## 1.63.1 — 2026-12-06
+- **Guía al día:** receta nueva «Agrupar capas en una carpeta» (meter capas en una carpeta con Ctrl+G, desplegarla, cambiarle el nombre, sacar una capa o deshacerla), y las recetas de plantillas explican los **temas** (Navidad, boda, cumpleaños…), que rellenan solos los colores, las letras y el dibujo. El asistente de IA también las encuentra al preguntarle.
+
 ## 1.63 — 2026-12-05
 - **Relieve automático con IA** (Vectorizar › Relieve › Ajustes, «✨ Calcular la profundidad con IA»): la IA mira la foto, calcula qué está más cerca y qué más lejos, y lo convierte en volumen para el mapa de relieve de la eufyMake. «Cuánto manda la IA» lo mezcla con las alturas de cada zona (a 100, solo la IA). La primera vez descarga el modelo (unos 50 MB, una sola vez). Usa Depth Anything V2 Small (Apache 2.0).
 - **Bordes más limpios al quitar el fondo:** las recetas de la Guía «Quitar el fondo de una foto» y «Elegir un objeto tocándolo» incluyen el truco de subir **Limpiar el color del borde** a unos 4 px (pestaña Borde) y comprobarlo con el fondo negro o de color. Y si la IA deja medio transparentes partes claras (botones, brillos), la receta aconseja «Tocar objeto».

@@ -843,6 +843,10 @@ async def main():
               not g0['e'] and g0['t'].count('\n') >= nrec and 'Receta 3' not in g0['t'][:20]
               and '«Llavero, imán' in g1['t'].split('\n')[0] and '«Foto a dibujo de líneas»' in g2['t'].split('\n')[0] and '«Cake topper' in g3['t'].split('\n')[0]
               and vd == ['Retocar', True] and not gm['e'] and gs == [True, 'Elegir un objeto tocándolo', 'Paso 2 de 6', True], [g1['t'][:120], g2['t'][:80], g3['t'][:80], vd, gs])
+        g4 = await MM('guia', {'buscar': 'cómo agrupo varias capas'})
+        g5 = await MM('guia', {'buscar': 'un imán con tema de navidad'})
+        check('(1.63.1) Guía: receta «Agrupar capas en una carpeta» y los temas en las plantillas, y el asistente las encuentra',
+              '«Agrupar capas en una carpeta»' in g4['t'].split('\n')[0] and '«Llavero, imán' in g5['t'].split('\n')[0] and 'Tema' in g5['t'], [g4['t'][:100], g5['t'][:100]])
         await pg.click('#tabEd')
         # (1.53) las preguntas son ventanas de la página y esperan la respuesta (en la app de Linux confirm() no esperaba y Abrir se bloqueaba)
         src = HTML.read_text(encoding='utf-8')
