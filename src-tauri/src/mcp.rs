@@ -28,12 +28,14 @@ const PUERTO: u16 = 47321;
 const ESPERA: u64 = 180; // segundos que se espera a la página
 const NO_ABIERTA: &str = "Krafsti Studio no está abierta o tiene apagada la conexión con asistentes. \
 Pide al usuario que abra Krafsti Studio, pulse «Asistentes» arriba a la derecha y la encienda; luego vuelve a intentarlo.";
-const INSTRUCCIONES: &str = "Krafsti Studio es un editor de diseños para cortadora láser e impresora UV. \
+const INSTRUCCIONES: &str = "Krafsti Studio es un editor de diseños para cortadora láser, impresora UV (eufyMake) e impresora 3D. \
 Estas herramientas manejan la pestaña Componer de la aplicación abierta en el ordenador del usuario, que ve cada cambio en directo. \
 Las medidas van en milímetros. x_mm e y_mm son el centro de la capa, medido desde la esquina de arriba a la izquierda del lienzo. \
 Empieza con ver_diseno; después de cambiar algo, mira el resultado con captura. Todo se puede deshacer con deshacer. \
-Para la láser, el SVG en modo solo_contornos saca solo las líneas de corte; para unir un texto a un marco o hacer el agujero de un llavero, usa combinar_formas. \
-Antes de descartar el trabajo del usuario (descartar_cambios) pregúntale.";
+Para piezas típicas (cake topper, llavero, imán, pin, posavasos, pendientes, adorno de Navidad) usa las plantillas: lista_de_plantillas y crear_plantilla (con tema y, si son varios nombres, nombres). \
+Para convertir cualquier diseño o una foto en una pieza para cortar: anadir_imagen, quitar_fondo o recortar_objeto (IA, con puntos en mm vistos en la captura), y pieza_para_cortar (la base con su agujero). \
+Para las máquinas, exportar con formato laser_eufymake (SVG de corte + PNG para imprimir encima), stl, 3mf o plantilla_colocacion (tras colocar_en_plancha). \
+Para unir un texto a un marco a mano, usa combinar_formas. Antes de descartar el trabajo del usuario (descartar_cambios) pregúntale.";
 
 #[derive(Default)]
 pub struct Estado {

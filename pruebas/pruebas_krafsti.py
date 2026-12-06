@@ -786,6 +786,37 @@ async def main():
               and 'key="extruder" value="2"' in cfg and '3D/3dmodel.model' in nombres and '[Content_Types].xml' in nombres, [ob, nombres])
         check('(1.59) 3MF al ras: la pieza queda plana (3 mm) y el color ocupa los últimos 0,6 mm',
               len(ob2) == 3 and all(o['estanca'] for o in ob2) and ob2[0]['z'] == [0.0, 2.4] and ob2[1]['z'] == [2.4, 3.0] and ob2[0]['col'] == ob2[1]['col'] and ob2[2]['z'] == [2.4, 3.0], ob2)
+        # (1.61) MCP: plantillas, editar, base para cortar, plancha y salidas para las máquinas (disco simulado)
+        MM = lambda n, a={}: ev("async([n,a])=>{ const r=await window.__krafstiMCP.llamar(n,a); return {e:!!r.isError, t:(r.content||[]).map(c=>c.type==='text'?c.text:c.type).join('|')}; }", [n, a])
+        await ev("""()=>{ window.__files={}; window.__krafstiApp0=window.__krafstiApp; window.__krafstiApp={writePath:async(p,d)=>{ window.__files[p]= typeof d==='string' ? d.length : d instanceof Blob ? d.size : (d.byteLength||d.length); },
+          join:(a,b)=>a+'/'+b, base:p=>p.split('/').pop(), inv:async()=>({}), remember:()=>{}}; }""")
+        await MM('nuevo_diseno', {'ancho_mm': 150, 'alto_mm': 150, 'descartar_cambios': True})
+        l1 = await MM('lista_de_plantillas'); l2 = await MM('lista_de_plantillas', {'plantilla': 'llavero'})
+        c1 = await MM('crear_plantilla', {'plantilla': 'llavero', 'tema': 'navidad', 'valores': {'txt': 'Lucía'}})
+        c2 = await MM('crear_plantilla', {'plantilla': 'llavero', 'valores': {'icon': 'dragon'}})
+        v = await ev("async()=>{ const r=await window.__krafstiMCP.llamar('ver_diseno',{}); return JSON.parse(r.content[0].text).capas_de_abajo_arriba.map(c=>[c.id,c.plantilla||'',!!c.linea_de_corte,c.texto||'']); }")
+        e1 = await MM('editar_plantilla', {'id': v[-1][0], 'valores': {'txt': 'Mateo'}})
+        v2 = await ev("()=>__T.ED.layers.filter(L=>L.type==='text').map(L=>L.t.text)")
+        x1 = await MM('exportar', {'formato': 'laser_eufymake', 'ruta': '/tmp/k/llavero'})
+        x2 = await MM('exportar', {'formato': 'stl', 'ruta': '/tmp/k/llavero', 'grosor_mm': 4})
+        x3 = await MM('exportar', {'formato': '3mf', 'ruta': '/tmp/k/llavero', 'colores': 'al_ras'})
+        f1 = await ev("()=>Object.keys(window.__files).sort()")
+        check('(1.61) MCP: lista las plantillas y sus campos, crea un llavero con tema, avisa de un dibujo que no existe y lo edita en su sitio',
+              not l1['e'] and '"topper"' in l1['t'] and '"txt"' in l2['t'] and 'corazon' in l2['t'] and not c1['e'] and 'Llavero' in c1['t'] and c2['e'] and 'dragon' in c2['t']
+              and [x[1] for x in v] == ['llavero'] * 3 and v[0][2] and not e1['e'] and v2 == ['Mateo'], [l1['t'][:200], c1, c2, v, e1, v2])
+        check('(1.61) MCP: exporta láser + eufyMake (SVG + PNG), STL (+ PNG) y 3MF con un nombre de base',
+              not (x1['e'] or x2['e'] or x3['e']) and f1 == ['/tmp/k/llavero_colores.3mf', '/tmp/k/llavero_corte.svg', '/tmp/k/llavero_impresion.png', '/tmp/k/llavero_pieza3d.stl'], [x1, x2, x3, f1])
+        await MM('nuevo_diseno', {'ancho_mm': 60, 'alto_mm': 40, 'descartar_cambios': True})
+        await MM('anadir_texto', {'texto': 'HOLA', 'alto_mm': 12})
+        b1 = await MM('pieza_para_cortar', {'margen_mm': 3, 'agujeros': 'dos', 'color': '#f4e1c1'})
+        rb = await ev("()=>{ const B=__T.ED.layers.find(L=>L.base); return B ? [__T.ED.layers.indexOf(B), B.cut, B.p.fill.c1, B.base.hole] : null; }")
+        await MM('duplicar_capa', {'id': (await ev("()=>__T.ED.layers.find(L=>L.base).id"))})
+        p1 = await MM('colocar_en_plancha', {'ancho_mm': 200, 'alto_mm': 150})
+        j1 = await MM('exportar', {'formato': 'plantilla_colocacion', 'ruta': '/tmp/k/plancha'})
+        f2 = await ev("()=>Object.keys(window.__files).filter(k=>k.includes('plancha'))")
+        check('(1.61) MCP: base para cortar alrededor de un texto (debajo, ✂, con su color y dos agujeros), colocar en la plancha y su plantilla de colocación',
+              not b1['e'] and rb == [0, True, '#f4e1c1', 'two'] and not p1['e'] and 'plancha de 200 × 150 mm' in p1['t'] and not j1['e'] and f2 == ['/tmp/k/plancha_plantilla_colocacion.svg'], [b1, rb, p1, j1, f2])
+        await ev("()=>{ window.__krafstiApp=window.__krafstiApp0; delete window.__krafstiApp0; }")
         # (1.53) las preguntas son ventanas de la página y esperan la respuesta (en la app de Linux confirm() no esperaba y Abrir se bloqueaba)
         src = HTML.read_text(encoding='utf-8')
         import re as _re
@@ -1220,6 +1251,20 @@ async def main():
                   r['centro'] == 255 and r['borde'] == 255 and r['fuera'] == 0 and r['rect'] == 0 and 0.18 < r['frac'] < 0.26 and r['donde'] == 'hilo'
                   and r2 == {'centro': 255, 'fuera': 0, 'rect': 0, 'deshacer': True} and sorted(IA_PEDIDOS[n0:]) == ['sam-decoder.onnx', 'sam-encoder.onnx'], [r, r2, st, IA_PEDIDOS[n0:]])
             await pg.click('label[for=bt-wand]')
+            # (1.61) MCP: recortar un objeto con puntos en mm y quitar el fondo con IA en una capa de imagen
+            await pg.click('#tabEd')
+            MM = lambda n, a={}: ev("async([n,a])=>{ const r=await window.__krafstiMCP.llamar(n,a); return {e:!!r.isError, t:(r.content||[]).map(c=>c.type==='text'?c.text:c.type).join('|')}; }", [n, a])
+            await MM('nuevo_diseno', {'ancho_mm': 100, 'alto_mm': 75, 'descartar_cambios': True})
+            b64 = await ev("()=>{ const c=document.createElement('canvas'); c.width=400; c.height=300; const g=c.getContext('2d'); g.fillStyle='#e9e4d8'; g.fillRect(0,0,400,300); g.fillStyle='#2a6f97'; g.beginPath(); g.arc(200,150,80,0,7); g.fill(); g.fillStyle='#e76f51'; g.fillRect(20,20,50,40); return c.toDataURL('image/png'); }")
+            ai = await MM('anadir_imagen', {'base64': b64, 'ancho_mm': 100})
+            iid = await ev("()=>__T.ED.layers.find(L=>L.type==='img').id")
+            ro = await MM('recortar_objeto', {'id': iid, 'puntos': [{'x_mm': 50, 'y_mm': 37.5}]})
+            ra = await ev("(id)=>{ const L=__T.edById(id), c=__T.EDSRC.get(L.src), d=c.getContext('2d').getImageData(0,0,400,300).data, a=(x,y)=>d[(y*400+x)*4+3]; return [a(200,150), a(45,40), a(5,290)]; }", iid)
+            await MM('deshacer')
+            qf = await MM('quitar_fondo', {'id': iid})
+            rq = await ev("(id)=>{ const L=__T.edById(id), c=__T.EDSRC.get(L.src), d=c.getContext('2d').getImageData(0,0,400,300).data, a=(x,y)=>d[(y*400+x)*4+3]; return [a(200,150), a(5,290)]; }", iid)
+            check('(1.61) MCP: con un punto en mm, «recortar_objeto» deja solo el círculo; «quitar_fondo» quita el fondo de la capa',
+                  'centro en 50 × 37.5' in ai['t'] and not ro['e'] and '17 %' in ro['t'] and ra == [255, 0, 0] and not qf['e'] and rq[0] > 200 and rq[1] < 30, [ai, ro, ra, qf, rq])
             await pg.click('#tabEd'); await pg.wait_for_timeout(200)
             # (1.41) pieza escaneada: un PNG de 300 ppp con una pieza de 40 × 80 mm con un agujero de 8 mm
             await pg.click('#tabEd'); await clear(); dlg3 = lambda d: asyncio.ensure_future(d.accept()); pg.on('dialog', dlg3)

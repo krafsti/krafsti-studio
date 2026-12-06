@@ -1,5 +1,15 @@
 # Novedades de Krafsti Studio
 
+## 1.61 — 2026-12-05
+- **Los asistentes de IA (Claude, ChatGPT) ya pueden usar casi todo Krafsti Studio** por la conexión «Asistentes» (MCP): 7 herramientas nuevas y más formatos al exportar.
+  - **Plantillas:** ver las que hay y sus campos, crear una pieza (topper, llavero, imán, pin, posavasos, pendientes, adorno) con tema y valores, o varias de una vez con una lista de nombres, y cambiarla después.
+  - **Fotos con IA:** quitar el fondo de una imagen y recortar un objeto señalándolo con puntos (la IA mira la captura y dice dónde tocar).
+  - **Base para cortar:** la línea de corte alrededor de cualquier diseño, con su agujero (o dos, o ninguno) y su color.
+  - **Plancha:** colocar las piezas y sacar la plantilla de colocación.
+  - **Exportar para las máquinas:** láser + eufyMake (SVG de corte + PNG, también una pieza por archivo o toda la plancha), STL (+ PNG para la UV) y 3MF de colores.
+  - Así se puede pedir, por ejemplo: «recorta el perro de esta foto y hazme un llavero con él, y guárdame los archivos para la láser y la eufyMake».
+- Arreglo: al añadir una imagen desde un asistente con un ancho, ya no se descoloca.
+
 ## 1.60 — 2026-12-05
 - **Tocar objeto** (Retocar › Herramienta, «✨ Tocar objeto»): tocas una persona, un animal o una cosa de la foto y la IA la marca en rosa entera. Si falta un trozo (la cola, un brazo), tócalo también; si sobra algo, Mayúsculas + clic encima. Luego **«Dejar solo lo marcado»** o **«Quitar lo marcado»**. La primera vez descarga el modelo (unos 20 MB, una sola vez); cada imagen la mira una vez (unos segundos) y después cada toque es al momento. Usa SlimSAM (Apache 2.0), una versión ligera de Segment Anything.
 - **Letras y dibujos con muestra en las plantillas:** en vez de una lista de nombres, el recuadro de la letra enseña tu texto escrito con esa letra, y al pulsarlo salen todas, cada una con su muestra. Los dibujos salen en una rejilla con su forma de verdad (los del tema, primero).
