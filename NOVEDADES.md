@@ -1,5 +1,11 @@
 # Novedades de Krafsti Studio
 
+## 1.64 — 2026-12-07
+- **La IA gasta mucha menos memoria.** Antes, cada IA (quitar fondo, ampliar, líneas, tocar objeto, profundidad) abría su propio motor y no lo cerraba nunca: usadas las cinco, la app llegaba a ocupar unos 4 GB. Ahora comparten un solo motor que solo tiene cargada la IA que se está usando y se cierra solo tras un minuto y medio sin usarse. Lo más que se ocupa ahora es aproximadamente 1,5 GB (al quitar un fondo), y se suelta al terminar. La primera vez que se toca un objeto tras prepararlo puede tardar unos segundos más.
+- **El asistente de IA ya maneja Vectorizar:** herramientas `vectorizar` (trae la imagen o una capa de Componer, elige el modo —grabado, corte, silueta, líneas, capas, ilustración, plantillas o relieve—, cambia ajustes, quita colores como el fondo y devuelve cómo ha quedado), `exportar_vectorizado` (el SVG para la láser, o el mapa de relieve y su color para la eufyMake) y `vectorizar_a_componer`. Ya son 30 herramientas.
+- Guía: recetas nuevas «Sombras para dar volumen» y «Recortar los bordes de una imagen» (38 recetas).
+- Arreglos pequeños de la auditoría: el nombre del proyecto ya no puede colar código en el aviso del 3MF; las miniaturas de trazos con muchísimos puntos ya no pueden fallar en la app de Linux.
+
 ## 1.63.1 — 2026-12-06
 - **Guía al día:** receta nueva «Agrupar capas en una carpeta» (meter capas en una carpeta con Ctrl+G, desplegarla, cambiarle el nombre, sacar una capa o deshacerla), y las recetas de plantillas explican los **temas** (Navidad, boda, cumpleaños…), que rellenan solos los colores, las letras y el dibujo. El asistente de IA también las encuentra al preguntarle.
 

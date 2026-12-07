@@ -59,7 +59,7 @@ async def main():
         await pg0.click('#guideClose'); await pg0.reload(); await pg0.wait_for_timeout(1500); guia0.append(await pg0.is_visible('#guide'))
         await ctx0.close()
         ctx = await b.new_context(viewport={'width': 1600, 'height': 950})
-        await ctx.add_init_script('window.__krNoAutoGuia=true; window.__krAutoAsk=true')
+        await ctx.add_init_script('window.__krNoAutoGuia=true; window.__krAutoAsk=true; window.__krHilos=0; const W0=window.Worker; window.Worker=class extends W0{ constructor(...a){ super(...a); window.__krHilos++; } }')
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: ERRS.append(str(e)))
         await pg.route('**/*', route)
@@ -845,6 +845,39 @@ async def main():
               and vd == ['Retocar', True] and not gm['e'] and gs == [True, 'Elegir un objeto tocándolo', 'Paso 2 de 6', True], [g1['t'][:120], g2['t'][:80], g3['t'][:80], vd, gs])
         g4 = await MM('guia', {'buscar': 'cómo agrupo varias capas'})
         g5 = await MM('guia', {'buscar': 'un imán con tema de navidad'})
+        g6 = await MM('guia', {'buscar': 'ponerle sombra a un texto'})
+        g7 = await MM('guia', {'buscar': 'recortar los bordes de una foto'})
+        mm = await ev("()=>{ const a=new Float64Array(300000); for(let i=0;i<a.length;i++) a[i]=Math.sin(i)*1000; try{ return __T.edMinMax(Array.from(a)).map(v=>Math.round(v)); }catch(e){ return String(e); } }")
+        nm = await ev("()=>{ document.getElementById('ed3mfInfo').innerHTML=''; return 1; }")
+        check('(1.64) Guía: recetas de sombras y de recortar los bordes; mínimo y máximo de listas enormes sin romper',
+              '«Sombras para dar volumen»' in g6['t'].split('\n')[0] and '«Recortar los bordes de una imagen»' in g7['t'].split('\n')[0] and mm == [-1000, 1000], [g6['t'][:80], g7['t'][:80], mm])
+        # (1.64) MCP: Vectorizar
+        await ev("""()=>{ window.__files={}; window.__krafstiApp0=window.__krafstiApp; window.__krafstiApp={writePath:async(p,d)=>{ window.__files[p]= typeof d==='string' ? d.length : d instanceof Blob ? d.size : (d.byteLength||d.length); },
+          join:(a,b)=>a+'/'+b, base:p=>p.split('/').pop(), inv:async()=>({}), remember:()=>{}}; }""")
+        vb64 = await ev("()=>{ const c=document.createElement('canvas'); c.width=300; c.height=200; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,300,200); g.fillStyle='#d03030'; g.beginPath(); g.arc(90,100,60,0,7); g.fill(); g.fillStyle='#2050c0'; g.fillRect(170,50,100,100); return c.toDataURL('image/png').split(',')[1]; }")
+        await ev("()=>{ const m=document.getElementById('m-fill'); window.__modo0=document.querySelector('input[name=mode]:checked').id; }")
+        J = lambda t: __import__('json').loads(t[t.index('{'):t.index(' — Para')]) if '{' in t and ' — Para' in t else {}
+        v1 = await MM('vectorizar', {'base64': vb64, 'nombre': 'logo', 'modo': 'ilustracion', 'ancho_mm': 90})
+        r1 = J(v1['t']); vis = await ev("()=>!document.getElementById('pageVec').hidden")
+        v2 = await MM('vectorizar', {'ajustes': {'noexiste': 3}})
+        ids = [f['id'] for f in r1.get('ajustes', [])]
+        fondo = [c['n'] for c in r1.get('colores', []) if c.get('fondo')]
+        v3 = await MM('vectorizar', {'quitar_colores': [str(n) for n in fondo]})
+        r3 = J(v3['t'])
+        e1 = await MM('exportar_vectorizado', {'ruta': '/tmp/k/logo'})
+        n0 = await ev("()=>__T.ED.layers.length")
+        c1 = await MM('vectorizar_a_componer')
+        n1 = await ev("()=>[__T.ED.layers.length, !document.getElementById('pageEd').hidden]")
+        v4 = await MM('vectorizar', {'modo': 'relieve'})
+        e2 = await MM('exportar_vectorizado', {'ruta': '/tmp/k/logo'})
+        fl = await ev("()=>Object.keys(window.__files).sort()")
+        await ev("()=>{ const r=document.getElementById(window.__modo0); r.checked=true; r.dispatchEvent(new Event('change')); window.__krafstiApp=window.__krafstiApp0; delete window.__krafstiApp0; }")
+        check('(1.64) MCP Vectorizar: trae la imagen, cambia modo y ajustes, quita el fondo, guarda SVG y relieve y lo lleva a Componer en capas',
+              not v1['e'] and v1['t'].startswith('image|') and vis and r1.get('modo') == 'ilustracion' and abs(r1['tamano_mm']['ancho'] - 90) < 0.5 and 'iColors' in ids
+              and v2['e'] and len(fondo) == 1 and not [c for c in r3['colores'] if c.get('fondo') and c['incluido']]
+              and not e1['e'] and '/tmp/k/logo_laser.svg' in fl and not c1['e'] and n1[0] > n0 and n1[1]
+              and not v4['e'] and 'relieve' in v4['t'] and fl == ['/tmp/k/logo_color.png', '/tmp/k/logo_laser.svg', '/tmp/k/logo_relieve.png'],
+              [v1['t'][:160], ids, v2['t'][:90], fondo, e1['t'][:80], c1['t'][:100], n0, n1, v4['t'][:60], e2['t'][:60], fl])
         check('(1.63.1) Guía: receta «Agrupar capas en una carpeta» y los temas en las plantillas, y el asistente las encuentra',
               '«Agrupar capas en una carpeta»' in g4['t'].split('\n')[0] and '«Llavero, imán' in g5['t'].split('\n')[0] and 'Tema' in g5['t'], [g4['t'][:100], g5['t'][:100]])
         await pg.click('#tabEd')
@@ -1310,6 +1343,11 @@ async def main():
               return {tam:[D.w,D.h], bola:+at(160,170).toFixed(2), cielo:+at(160,15).toFixed(2), ai:+document.getElementById('relAI').value, en:!document.getElementById('relAI').disabled, donde:window.krDepth.donde()}; }""")
             check('(1.63) relieve automático: en un hilo, solo descarga su modelo; la bola sale más cerca que el cielo y «Cuánto manda la IA» queda al 70 %',
                   r and r['donde'] == 'hilo' and IA_PEDIDOS[n0:] == ['profundidad.onnx'] and r['bola'] > r['cielo'] + 0.2 and r['ai'] == 70 and r['en'], [r, IA_PEDIDOS[n0:]])
+            # (1.64) un solo hilo para todas las IA, que se cierra solo tras un rato sin usarse
+            r = await ev("""async()=>{ const a=krMotor.abierto(); window.KRAFSTI_IA_REPOSO=1500; await krDepth.profundidad(document.createElement('canvas'),null);
+              await new Promise(r=>setTimeout(r,2500)); const b=krMotor.abierto(); const t0=performance.now(); await krDepth.profundidad(document.createElement('canvas'),null);
+              const s=(performance.now()-t0)/1000, c=krMotor.abierto(); delete window.KRAFSTI_IA_REPOSO; return {a,b,c,s:+s.toFixed(1),n:window.__krHilos||0}; }""")
+            check('(1.64) motor de IA compartido: un solo hilo, se cierra tras el reposo y vuelve a abrirse solo al usarlo', r['a'] and not r['b'] and r['c'], r)
             await pg.click('#tabEd'); await pg.wait_for_timeout(200)
             # (1.41) pieza escaneada: un PNG de 300 ppp con una pieza de 40 × 80 mm con un agujero de 8 mm
             await pg.click('#tabEd'); await clear(); dlg3 = lambda d: asyncio.ensure_future(d.accept()); pg.on('dialog', dlg3)

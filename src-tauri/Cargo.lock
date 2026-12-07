@@ -2226,7 +2226,7 @@ dependencies = [
 
 [[package]]
 name = "krafsti-studio"
-version = "1.63.1"
+version = "1.64.0"
 dependencies = [
  "arboard",
  "png 0.17.16",

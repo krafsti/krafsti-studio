@@ -927,5 +927,87 @@
     }
    }
   }
+ },
+ {
+  "name": "vectorizar",
+  "description": "Vectorizar (pasar una imagen a SVG para la láser, plantillas de spray o el mapa de relieve de la eufyMake). Abre la pestaña Vectorizar, trae la imagen (ruta, base64 o id_capa de una capa de imagen de Componer; sin ninguna, sigue con la que ya esté), elige el modo y cambia ajustes. Devuelve una vista de cómo queda, los colores que salieron (con cuál es el fondo) y la lista de ajustes de ese modo (id, nombre, valor, mínimo y máximo) para afinar con otra llamada. Modos: grabado (relleno), corte (contorno), silueta (una pieza), lineas, capas (relieve por capas), ilustracion (por zonas de color), plantillas (láminas de estarcido con puentes), relieve (mapa de alturas PNG para la eufyMake; profundidad_ia lo calcula con IA).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "ruta": {
+     "type": "string",
+     "description": "Ruta completa de la imagen (JPG, PNG…)."
+    },
+    "base64": {
+     "type": "string",
+     "description": "La imagen en base64 (en vez de ruta)."
+    },
+    "id_capa": {
+     "type": "number",
+     "description": "Usar una capa de imagen de Componer (su id)."
+    },
+    "nombre": {
+     "type": "string",
+     "description": "Nombre para los archivos."
+    },
+    "modo": {
+     "type": "string",
+     "enum": [
+      "grabado",
+      "corte",
+      "silueta",
+      "lineas",
+      "capas",
+      "ilustracion",
+      "plantillas",
+      "relieve"
+     ]
+    },
+    "ajustes": {
+     "type": "object",
+     "description": "{id: valor} con los ids que devuelve esta herramienta en «ajustes» (por ejemplo colors, iColors, smooth, speck, res, dropBg, wmm…)."
+    },
+    "ancho_mm": {
+     "type": "number",
+     "description": "Ancho real del dibujo en mm (el alto sigue la proporción)."
+    },
+    "quitar_colores": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Colores que no van en el SVG: su color (#RRGGBB) o su número n (por ejemplo el del fondo)."
+    },
+    "profundidad_ia": {
+     "type": "number",
+     "description": "Solo en modo relieve: 0–100, cuánto volumen pone la IA de profundidad (la primera vez descarga unos 50 MB, con permiso del usuario)."
+    },
+    "ancho_px": {
+     "type": "number",
+     "description": "Ancho de la vista que se devuelve (700 por defecto)."
+    }
+   }
+  }
+ },
+ {
+  "name": "exportar_vectorizado",
+  "description": "Guarda lo vectorizado: el SVG para la láser (<ruta>_laser.svg) o, en modo relieve, el mapa de alturas y su color (<ruta>_relieve.png y <ruta>_color.png) para eufyMake Studio.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "ruta": {
+     "type": "string",
+     "description": "Ruta completa sin extensión (por ejemplo /home/…/logo). Sin ruta, en la carpeta del proyecto."
+    }
+   }
+  }
+ },
+ {
+  "name": "vectorizar_a_componer",
+  "description": "Lleva lo vectorizado a Componer, una capa por color (los incluidos), en una carpeta y a su medida real, para seguir editándolo, añadir textos o hacer la pieza para cortar.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
  }
 ]
