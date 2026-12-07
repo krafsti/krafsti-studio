@@ -1,5 +1,12 @@
 # Novedades de Krafsti Studio
 
+## 1.65 — 2026-12-07
+- **Construir en 3D, capa por capa** (como el boceto y la extrusión de un programa de CAD, pero sencillo): en la pestaña Capa, **🧊 Pieza 3D** con su **grosor** y a qué **altura empieza** (apoyada sola encima de lo que tiene debajo, o a mano: en la cama, más arriba o hundida). Vale para formas, trazos, **textos sin convertirlos** e imágenes (su silueta).
+- **La Vista previa 3D sirve para construir:** se toca una pieza (o su botón) y se le cambia el grosor o se sube y baja con − y + al momento. «Construir en 3D» convierte todas las capas en piezas de una vez.
+- **Salidas con las piezas separadas:** STL del conjunto montado y uno por pieza, tumbada; 3MF **montado** (cada pieza a su altura y con su color, para imprimir en varios colores) o **por separado** (tumbadas en la cama, para imprimir y pegar).
+- El asistente de IA también: `cambiar_capa` con `pieza_3d`, `grosor_mm` y `altura_mm`; herramienta nueva `vista_3d` para ver cómo queda; `exportar` stl/3mf con las piezas (31 herramientas). Receta nueva en la Guía: «Construir una pieza en 3D».
+- Arreglos de la app de Linux: a veces una imagen recién abierta se vectorizaba a medias o en blanco (ahora se espera a que esté lista del todo), y la vista que recibe el asistente al vectorizar salía desplazada.
+
 ## 1.64 — 2026-12-07
 - **La IA gasta mucha menos memoria.** Antes, cada IA (quitar fondo, ampliar, líneas, tocar objeto, profundidad) abría su propio motor y no lo cerraba nunca: usadas las cinco, la app llegaba a ocupar unos 4 GB. Ahora comparten un solo motor que solo tiene cargada la IA que se está usando y se cierra solo tras un minuto y medio sin usarse. Lo más que se ocupa ahora es aproximadamente 1,5 GB (al quitar un fondo), y se suelta al terminar. La primera vez que se toca un objeto tras prepararlo puede tardar unos segundos más.
 - **El asistente de IA ya maneja Vectorizar:** herramientas `vectorizar` (trae la imagen o una capa de Componer, elige el modo —grabado, corte, silueta, líneas, capas, ilustración, plantillas o relieve—, cambia ajustes, quita colores como el fondo y devuelve cómo ha quedado), `exportar_vectorizado` (el SVG para la láser, o el mapa de relieve y su color para la eufyMake) y `vectorizar_a_componer`. Ya son 30 herramientas.

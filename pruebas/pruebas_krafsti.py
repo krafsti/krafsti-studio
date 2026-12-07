@@ -878,6 +878,42 @@ async def main():
               and not e1['e'] and '/tmp/k/logo_laser.svg' in fl and not c1['e'] and n1[0] > n0 and n1[1]
               and not v4['e'] and 'relieve' in v4['t'] and fl == ['/tmp/k/logo_color.png', '/tmp/k/logo_laser.svg', '/tmp/k/logo_relieve.png'],
               [v1['t'][:160], ids, v2['t'][:90], fondo, e1['t'][:80], c1['t'][:100], n0, n1, v4['t'][:60], e2['t'][:60], fl])
+        # (1.65) capas 3D: grosor y altura por capa, vista 3D para tocar piezas, STL y 3MF con piezas separadas
+        await ev("""()=>{ window.__files={}; window.__krafstiApp0=window.__krafstiApp; window.__krafstiApp={writePath:async(p,d)=>{ window.__files[p]= typeof d==='string' ? d.length : d instanceof Blob ? d.size : (d.byteLength||d.length); },
+          join:(a,b)=>a+'/'+b, base:p=>p.split('/').pop(), inv:async()=>({}), remember:()=>{}}; }""")
+        await MM('nuevo_diseno', {'ancho_mm': 160, 'alto_mm': 100, 'descartar_cambios': True})
+        await MM('anadir_forma', {'tipo': 'rectangulo', 'ancho_mm': 120, 'alto_mm': 40, 'x_mm': 80, 'y_mm': 50, 'color': '#d94f30'})
+        await MM('anadir_texto', {'texto': 'TU TEXTO', 'x_mm': 80, 'y_mm': 50, 'ancho_mm': 90, 'color': '#1c1a17', 'fuente': 'Bebas Neue'})
+        d3ids = await ev("()=>__T.ED.layers.filter(L=>!L.tz).map(L=>L.id)")
+        await ev("([a])=>{ __T.edSelect(__T.edById(a)); __T.edSyncProps(); }", [d3ids[1]])
+        ui0 = await ev("()=>[!document.getElementById('edD3Wrap').hidden, document.getElementById('edD3On').checked]")
+        await MM('cambiar_capa', {'id': d3ids[0], 'pieza_3d': True, 'grosor_mm': 3})
+        await MM('cambiar_capa', {'id': d3ids[1], 'grosor_mm': 2})
+        pz = await ev("async()=>(await __T.d3Pieces()).map(p=>[p.name, p.t, p.z0])")
+        v3 = await MM('vista_3d')
+        s1 = await MM('exportar', {'formato': 'stl', 'ruta': '/tmp/k/letrero'})
+        s2 = await MM('exportar', {'formato': '3mf', 'ruta': '/tmp/k/letrero'})
+        s3 = await MM('exportar', {'formato': '3mf', 'ruta': '/tmp/k/letrero', 'piezas': 'separadas'})
+        mod = await ev("""async()=>{ const r=await __T.d3Parts(true), m=__T.tmfModel(r.parts,'x',{sep:true}).model; return [(m.match(/<item /g)||[]).length, m.includes('<components>')]; }""")
+        await MM('cambiar_capa', {'id': d3ids[1], 'altura_mm': 1})
+        pz2 = await ev("async()=>(await __T.d3Pieces()).map(p=>[p.t, p.z0])")
+        # en la vista: tocar el texto y subirle el grosor con «+»
+        await ev("()=>document.getElementById('edPv3d').click()"); await pg.wait_for_timeout(2500)
+        bb = await ev("()=>{ const r=document.getElementById('pvCanvas').getBoundingClientRect(); return [r.left,r.top,r.width,r.height]; }")
+        hit = await ev("""([l,t,w,h])=>{ for(let y=0.3;y<0.8;y+=0.02) for(let x=0.3;x<0.7;x+=0.02){ const p=window.__krD3.pvPick(l+w*x,t+h*y); if(p && p.L.type==='text') return [x,y]; } return null; }""", bb)
+        ui1 = None
+        if hit:
+            await pg.mouse.click(bb[0] + bb[2] * hit[0], bb[1] + bb[3] * hit[1]); await pg.wait_for_timeout(300)
+            await pg.click('[data-d3="t:0.5"]'); await pg.wait_for_timeout(2500)
+            ui1 = await ev("()=>[document.getElementById('pvEdName').textContent, +document.getElementById('pvEdT').value, __T.edById(%d).d3.t]" % d3ids[1])
+        await ev("()=>document.getElementById('pvClose').click()")
+        fl = await ev("()=>Object.keys(window.__files).sort()")
+        await ev("()=>{ window.__krafstiApp=window.__krafstiApp0; delete window.__krafstiApp0; }")
+        check('(1.65) capas 3D: grosor y altura por capa (también textos), apiladas solas; vista 3D tocando la pieza; STL montado y por piezas; 3MF montado o por separado',
+              ui0 == [True, False] and pz == [['Rectángulo', 3, 0], ['«TU TEXTO»', 2, 3]] and v3['t'].startswith('image|') and 'piezas 3D' in v3['t']
+              and not s1['e'] and not s2['e'] and not s3['e'] and mod == [2, False] and pz2 == [[3, 0], [2, 1]] and ui1 == ['«TU TEXTO»', 2.5, 2.5]
+              and fl == ['/tmp/k/letrero_1_Rectangulo.stl', '/tmp/k/letrero_2_TU_TEXTO.stl', '/tmp/k/letrero_montado.3mf', '/tmp/k/letrero_pieza3d.stl', '/tmp/k/letrero_piezas.3mf'],
+              [ui0, pz, v3['t'][:60], s1['t'][:80], mod, pz2, hit, ui1, fl])
         check('(1.63.1) Guía: receta «Agrupar capas en una carpeta» y los temas en las plantillas, y el asistente las encuentra',
               '«Agrupar capas en una carpeta»' in g4['t'].split('\n')[0] and '«Llavero, imán' in g5['t'].split('\n')[0] and 'Tema' in g5['t'], [g4['t'][:100], g5['t'][:100]])
         await pg.click('#tabEd')

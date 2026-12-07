@@ -432,6 +432,21 @@
     "linea_de_corte": {
      "type": "boolean",
      "description": "Formas y trazos: marcarla (true) o desmarcarla (false) como ✂ línea de corte; «Exportar para láser + eufyMake» corta por el contorno de las capas marcadas."
+    },
+    "pieza_3d": {
+     "type": "boolean",
+     "description": "Pieza 3D: la capa (forma, trazo, texto o imagen por su silueta) tiene grosor, como una extrusión. Se ve con vista_3d y sale en el STL y el 3MF, cada pieza con su grosor."
+    },
+    "grosor_mm": {
+     "type": "number",
+     "description": "Grosor de la pieza 3D en mm (por defecto 3). Pone pieza_3d."
+    },
+    "altura_mm": {
+     "type": [
+      "number",
+      "string"
+     ],
+     "description": "A qué altura empieza la pieza 3D, en mm (0 = en la cama; negativo = hundida). «encima» = apoyada sobre lo que tiene debajo (lo normal: se apilan solas)."
     }
    }
   }
@@ -538,7 +553,7 @@
  {
   "name": "exportar",
   "title": "Exportar el diseño",
-  "description": "Guarda el diseño. svg (como_se_ve con colores, o solo_contornos con las líneas de 0,1 mm), png o jpg: un archivo en «ruta». Para las máquinas (hace falta una línea de corte ✂: plantilla, pieza_para_cortar o linea_de_corte): laser_eufymake = SVG de corte para LightBurn + PNG del mismo tamaño para imprimir encima con la eufyMake (base_corte.svg y base_impresion.png); stl = la pieza con grosor para impresora 3D (+ el PNG para la UV); 3mf = pieza en varios colores para impresoras con varios filamentos (Bambu/AMS); plantilla_colocacion = SVG del jig de la plancha. Para estos, «ruta» es la ruta completa SIN extensión (nombre de base). Sin ruta, si el proyecto está guardado en una carpeta, se guarda allí.",
+  "description": "Guarda el diseño. svg (como_se_ve con colores, o solo_contornos con las líneas de 0,1 mm), png o jpg: un archivo en «ruta». Para las máquinas (hace falta una línea de corte ✂: plantilla, pieza_para_cortar o linea_de_corte): laser_eufymake = SVG de corte para LightBurn + PNG del mismo tamaño para imprimir encima con la eufyMake (base_corte.svg y base_impresion.png); stl = la pieza con grosor para impresora 3D (+ el PNG para la UV); 3mf = pieza en varios colores para impresoras con varios filamentos (Bambu/AMS); plantilla_colocacion = SVG del jig de la plancha. Para estos, «ruta» es la ruta completa SIN extensión (nombre de base). Sin ruta, si el proyecto está guardado en una carpeta, se guarda allí. Si hay capas con pieza_3d, stl y 3mf usan esas piezas, cada una con su grosor y su altura.",
   "inputSchema": {
    "type": "object",
    "required": [
@@ -611,6 +626,18 @@
     "holgura_mm": {
      "type": "number",
      "description": "plantilla_colocacion: holgura de cada hueco (0,2 por defecto)."
+    },
+    "piezas": {
+     "type": "string",
+     "enum": [
+      "montadas",
+      "separadas"
+     ],
+     "description": "Con piezas 3D, en el 3mf: montadas (cada una a su altura, para imprimir en varios colores) o separadas (tumbadas en la cama, para imprimir y pegar)."
+    },
+    "cada_pieza": {
+     "type": "boolean",
+     "description": "Con piezas 3D, en el stl: además del conjunto montado, un .stl por pieza tumbada (por defecto sí)."
     }
    }
   }
@@ -1008,6 +1035,25 @@
   "inputSchema": {
    "type": "object",
    "properties": {}
+  }
+ },
+ {
+  "name": "vista_3d",
+  "description": "Imagen de la vista previa 3D: las piezas con su grosor (las capas con pieza_3d, apiladas; si no hay, las ✂ con un grosor). Para comprobar cómo queda en 3D antes de exportar.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "angulo": {
+     "type": "string",
+     "enum": [
+      "normal",
+      "arriba",
+      "frente",
+      "lado"
+     ],
+     "description": "Desde dónde se mira (normal: en diagonal)."
+    }
+   }
   }
  }
 ]
