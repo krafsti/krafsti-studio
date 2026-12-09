@@ -333,7 +333,7 @@
  {
   "name": "cambiar_capa",
   "title": "Cambiar una capa",
-  "description": "Cambia una capa por su id: posición, medida (sin deformar), giro, opacidad, visible, bloqueada, color; en los textos, lo escrito, la fuente, el alto de letra o ponerlo alrededor del círculo; en las formas, relleno y contorno. También el modo de fusión. Solo cambia lo que se pasa. También marcar una forma o un trazo como ✂ línea de corte.",
+  "description": "Cambia una capa por su id: nombre, posición, medida, giro, opacidad, visible, bloqueada, color; en los textos, lo escrito, la fuente, el alto de letra o ponerlo alrededor del círculo; en las formas, relleno y contorno. También el modo de fusión. Solo cambia lo que se pasa. También marcar una forma o un trazo como ✂ línea de corte. Para estirar o aplastar (deformar), mantener_proporcion: false con ancho_mm y alto_mm.",
   "inputSchema": {
    "type": "object",
    "required": [
@@ -342,6 +342,10 @@
    "properties": {
     "id": {
      "type": "integer"
+    },
+    "nombre": {
+     "type": "string",
+     "description": "Nombre de la capa en la lista (para tenerla localizada; vacío vuelve al nombre automático)."
     },
     "x_mm": {
      "type": "number",
@@ -362,11 +366,15 @@
     },
     "ancho_mm": {
      "type": "number",
-     "description": "Ancho de lo que se ve, sin deformar."
+     "description": "Ancho de lo que se ve. Sin deformar, salvo con mantener_proporcion: false (o si la capa ya tiene la proporción libre)."
     },
     "alto_mm": {
      "type": "number",
-     "description": "Alto de lo que se ve, sin deformar (si se pasan los dos, manda el ancho)."
+     "description": "Alto de lo que se ve. Sin deformar (si se pasan los dos con la proporción fija, manda el ancho); con mantener_proporcion: false, ancho y alto por separado."
+    },
+    "mantener_proporcion": {
+     "type": "boolean",
+     "description": "El candado 🔒 de la capa. false: el ancho y el alto van por separado (estira o aplasta; vale en formas, trazos, imágenes y textos normales). true: vuelve a cambiar sin deformar (lo ya deformado se queda)."
     },
     "giro": {
      "type": "number"

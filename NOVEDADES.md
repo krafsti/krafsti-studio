@@ -1,5 +1,13 @@
 # Novedades de Krafsti Studio
 
+## 1.66 — 2026-12-09
+- **Nombres para las capas:** doble clic en el nombre de una capa en la lista y se escribe ahí mismo (Intro guarda, Esc deja como estaba). También con **F2**, con el botón «Cambiar nombre» del pie de la lista o en la casilla **Nombre de la capa**, arriba de la pestaña Capa. Vacío vuelve al nombre de siempre. Las fotos ya no se quedan con el nombre de la cámara.
+- **Carpetas con color:** el redondelito de la fila de una carpeta le pone un color (rojo, naranja, amarillo, verde, azul, violeta, rosa o gris); la carpeta y sus capas quedan marcadas con una franja de ese color. Su nombre también se cambia ahí mismo, con doble clic.
+- **Trazados con nombre a la vista:** botón «Cambiar nombre» en la pestaña Trazados (y doble clic en el nombre, ahí mismo).
+- **Candado de la proporción** en la pestaña Capa, debajo de Ancho y Alto: 🔒 cerrado (lo normal), ancho y alto van juntos; 🔓 abierto, cada uno por su lado, en las casillas y tirando de una esquina. Mayúsculas al tirar hace lo contrario de lo que diga el candado. Vale para formas, trazos, imágenes y textos (no para los textos alrededor del círculo o sobre una línea). Cada capa guarda el suyo, y una imagen o un texto deformado tiene «Quitar la deformación».
+- **Pestañas de arriba más limpias:** Componer, Vectorizar, Retocar y Convertir sin las letras pequeñas; la explicación sale al pasar el ratón.
+- El asistente de IA también: `cambiar_capa` con `nombre` y con `mantener_proporcion` (para estirar o aplastar con `ancho_mm` y `alto_mm`). Recetas nuevas en la Guía: «Poner nombre y color a las capas» y «Estirar o aplastar una capa (proporción libre)».
+
 ## 1.65 — 2026-12-07
 - **Construir en 3D, capa por capa** (como el boceto y la extrusión de un programa de CAD, pero sencillo): en la pestaña Capa, **🧊 Pieza 3D** con su **grosor** y a qué **altura empieza** (apoyada sola encima de lo que tiene debajo, o a mano: en la cama, más arriba o hundida). Vale para formas, trazos, **textos sin convertirlos** e imágenes (su silueta).
 - **La Vista previa 3D sirve para construir:** se toca una pieza (o su botón) y se le cambia el grosor o se sube y baja con − y + al momento. «Construir en 3D» convierte todas las capas en piezas de una vez.

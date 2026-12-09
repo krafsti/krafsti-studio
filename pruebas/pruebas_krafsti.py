@@ -914,6 +914,62 @@ async def main():
               and not s1['e'] and not s2['e'] and not s3['e'] and mod == [2, False] and pz2 == [[3, 0], [2, 1]] and ui1 == ['«TU TEXTO»', 2.5, 2.5]
               and fl == ['/tmp/k/letrero_1_Rectangulo.stl', '/tmp/k/letrero_2_TU_TEXTO.stl', '/tmp/k/letrero_montado.3mf', '/tmp/k/letrero_pieza3d.stl', '/tmp/k/letrero_piezas.3mf'],
               [ui0, pz, v3['t'][:60], s1['t'][:80], mod, pz2, hit, ui1, fl])
+        # (1.66) nombres de capas, carpetas con color, candado de la proporción y pestañas sin letras pequeñas
+        await MM('nuevo_diseno', {'ancho_mm': 150, 'alto_mm': 150, 'descartar_cambios': True})
+        await MM('anadir_forma', {'tipo': 'rectangulo', 'ancho_mm': 100, 'alto_mm': 40, 'x_mm': 75, 'y_mm': 75, 'color': '#d94f30'})
+        await MM('anadir_texto', {'texto': 'HOLA', 'x_mm': 75, 'y_mm': 75, 'ancho_mm': 60})
+        ids = await ev("()=>__T.ED.layers.map(L=>L.id)")
+        await pg.click('#tabEd'); await ev("()=>{ __T.ED.sel=null; __T.edSelChanged(); }")
+        rowtx = lambda i: pg.locator(f'#edLayerList .edl2[data-id="{i}"] .tx')
+        await rowtx(ids[0]).dblclick(); await pg.wait_for_timeout(150)
+        inl = await pg.locator('#edLayerList input.edlname').count()
+        await pg.keyboard.type('Base de madera'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(150)
+        await rowtx(ids[1]).dblclick(); await pg.wait_for_timeout(150)
+        await pg.keyboard.type('xx'); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
+        n1 = await ev("([a,b])=>[__T.edById(a).lname, __T.edById(b).lname||null, document.querySelector(`#edLayerList .edl2[data-id='${a}'] .tx`).textContent, __T.edById(b).t.text]", ids)
+        await ev("([a,b])=>{ __T.edSelect(__T.edById(b)); __T.edPane('layer'); }", ids)
+        await pg.fill('#edLName', 'Letras'); await pg.press('#edLName', 'Enter'); await pg.wait_for_timeout(150)
+        n2 = await ev("([a,b])=>[__T.edById(b).lname, document.querySelector(`#edLayerList .edl2[data-id='${b}'] .kind`).textContent]", ids)
+        m1 = await MM('cambiar_capa', {'id': ids[1], 'nombre': 'Saludo'}); m2 = await MM('ver_diseno')
+        await MM('cambiar_capa', {'id': ids[1], 'nombre': ''}); n3 = await ev("([a,b])=>__T.edById(b).lname||null", ids)
+        await ev("()=>__T.edUndo()"); n4 = await ev("([a,b])=>__T.edById(b).lname||null", ids)
+        # carpeta con color
+        await ev("([a,b])=>{ __T.ED.sel=b; __T.ED.msel=new Set([a]); __T.edFoldCreate(); }", ids)
+        await pg.click('#edLayerList .edfold .fcbtn'); await pg.wait_for_timeout(150)
+        await pg.click('.edfcpop .sw[title="Azul"]'); await pg.wait_for_timeout(150)
+        f1 = await ev("([a,b])=>[__T.edById(a).foldCol, __T.edById(b).foldCol, document.querySelector('#edLayerList .edfold').classList.contains('fc'), !!document.querySelector('.edfcpop')]", ids)
+        await pg.locator('#edLayerList .edfold .tx').dblclick(); await pg.wait_for_timeout(150)
+        await pg.keyboard.type('Letrero'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(150)
+        f2 = await ev("([a,b])=>[__T.edById(a).foldName, __T.edById(b).foldName]", ids)
+        await ev("([a,b])=>{ const f=__T.edById(a).fold; __T.edFoldUndo(f); }", ids)
+        f3 = await ev("([a,b])=>[__T.edById(a).foldCol||null, __T.edById(a).fold||null]", ids)
+        # candado de la proporción: forma y texto
+        await ev("([a,b])=>{ __T.edSelect(__T.edById(a)); __T.edPane('layer'); }", ids)
+        r0 = await ev("()=>[document.getElementById('edRatio').getAttribute('aria-pressed'), document.getElementById('edRatio').disabled]")
+        await pg.fill('#edPW', '80'); await pg.press('#edPW', 'Tab'); await pg.wait_for_timeout(150)
+        mm = "(i)=>{ const b=__T.edInkBox(__T.edById(i)); return [Math.round(__T.pxMm(b.x1-b.x0)), Math.round(__T.pxMm(b.y1-b.y0))]; }"
+        k1 = await ev(mm, ids[0])
+        await pg.click('#edRatio'); await pg.wait_for_timeout(100)
+        await pg.fill('#edPW', '120'); await pg.press('#edPW', 'Tab'); await pg.wait_for_timeout(150)
+        k2 = await ev(mm, ids[0]); r1 = await ev("()=>[document.getElementById('edRatio').getAttribute('aria-pressed'), document.getElementById('edRatioTx').textContent]")
+        await ev("([a,b])=>{ __T.edSelect(__T.edById(b)); }", ids); t0 = await ev(mm, ids[1])
+        await pg.click('#edRatio'); await pg.fill('#edPH', str(t0[1] * 2)); await pg.press('#edPH', 'Tab'); await pg.wait_for_timeout(200)
+        t1 = await ev(mm, ids[1]); ar = await ev("(i)=>__T.edById(i).ar||1", ids[1])
+        rs = await ev("()=>!document.getElementById('edRatioReset').hidden")
+        svg = await ev("async()=>(await __T.edBuildSvg()).svg.length>0")
+        await pg.click('#edRatioReset'); await pg.wait_for_timeout(150)
+        t2 = await ev(mm, ids[1]); ar2 = await ev("(i)=>__T.edById(i).ar||1", ids[1])
+        m3 = await MM('cambiar_capa', {'id': ids[1], 'mantener_proporcion': False, 'ancho_mm': 50, 'alto_mm': 30}); t3 = await ev(mm, ids[1])
+        tabs = await ev("()=>[...document.querySelectorAll('.mtabs .mtab')].map(b=>[b.querySelectorAll('small').length, !!b.title])")
+        g6 = await MM('guia', {'buscar': 'cambiar el nombre a una capa'}); g7 = await MM('guia', {'buscar': 'quiero estirar una imagen y deformarla'})
+        check('(1.66) nombres de capas (en la lista, en Capa y por el asistente), carpetas con color, candado de la proporción y pestañas con tooltip',
+              inl == 1 and n1 == ['Base de madera', None, 'Base de madera', 'HOLA'] and n2 == ['Letras', 'Texto «HOLA»'] and 'nombre «Saludo»' in m1['t'] and not m1['e']
+              and n3 is None and n4 == 'Saludo' and f1 == ['#3f8fd6', '#3f8fd6', True, False] and f2 == ['Letrero', 'Letrero'] and f3 == [None, None]
+              and r0 == ['true', False] and k1 == [80, 32] and k2 == [120, 32] and r1 == ['false', 'Proporción libre']
+              and t1[0] == t0[0] and abs(t1[1] - t0[1] * 2) <= 1 and ar > 1.5 and rs and svg and ar2 == 1 and abs(t2[0] - t0[0]) <= 1
+              and not m3['e'] and t3 == [50, 30] and tabs == [[0, True]] * 4
+              and '«Poner nombre y color a las capas»' in g6['t'].split('\n')[0] and 'proporción libre' in g7['t'].split('\n')[0],
+              [inl, n1, n2, m1['t'][:80], n3, n4, f1, f2, f3, r0, k1, k2, r1, t0, t1, ar, rs, t2, ar2, m3['t'][:80], t3, tabs, g6['t'][:60], g7['t'][:60]])
         check('(1.63.1) Guía: receta «Agrupar capas en una carpeta» y los temas en las plantillas, y el asistente las encuentra',
               '«Agrupar capas en una carpeta»' in g4['t'].split('\n')[0] and '«Llavero, imán' in g5['t'].split('\n')[0] and 'Tema' in g5['t'], [g4['t'][:100], g5['t'][:100]])
         await pg.click('#tabEd')
