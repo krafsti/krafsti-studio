@@ -914,6 +914,36 @@ async def main():
               and not s1['e'] and not s2['e'] and not s3['e'] and mod == [2, False] and pz2 == [[3, 0], [2, 1]] and ui1 == ['«TU TEXTO»', 2.5, 2.5]
               and fl == ['/tmp/k/letrero_1_Rectangulo.stl', '/tmp/k/letrero_2_TU_TEXTO.stl', '/tmp/k/letrero_montado.3mf', '/tmp/k/letrero_pieza3d.stl', '/tmp/k/letrero_piezas.3mf'],
               [ui0, pz, v3['t'][:60], s1['t'][:80], mod, pz2, hit, ui1, fl])
+        # (1.67) piezas por separado boca abajo (giro, no espejo) y laminadores
+        await ev("""()=>{ window.__files={}; window.__krafstiApp0=window.__krafstiApp; window.__krafstiApp={writePath:async(p,d)=>{ window.__files[p]=1; },
+          join:(a,b)=>a+'/'+b, base:p=>p.split('/').pop(), inv:async()=>({}), remember:()=>{}}; }""")
+        await MM('nuevo_diseno', {'ancho_mm': 160, 'alto_mm': 100, 'descartar_cambios': True})
+        await MM('anadir_forma', {'tipo': 'rectangulo', 'ancho_mm': 120, 'alto_mm': 40, 'x_mm': 80, 'y_mm': 50, 'color': '#d94f30'})
+        await MM('anadir_texto', {'texto': 'TU TEXTO', 'x_mm': 80, 'y_mm': 40, 'ancho_mm': 90, 'color': '#1c1a17', 'fuente': 'Bebas Neue'})
+        fids = await ev("()=>__T.ED.layers.filter(L=>!L.tz).map(L=>L.id)")
+        await MM('cambiar_capa', {'id': fids[0], 'pieza_3d': True, 'grosor_mm': 3})
+        await MM('cambiar_capa', {'id': fids[1], 'pieza_3d': True, 'grosor_mm': 2})
+        fui = await ev("()=>{ __T.d3SyncExport(); const c=document.getElementById('ed3dFlip'); return [!document.getElementById('ed3dFlipWrap').hidden, c.checked]; }")
+        fv = await ev("""async()=>{
+          const vol=tr=>{ let v=0; tr.forEach(([a,b,c])=>{ v+=(a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6; }); return v; };
+          const zr=tr=>{ let z0=Infinity,z1=-Infinity; tr.forEach(t=>t.forEach(v=>{ if(v[2]<z0)z0=v[2]; if(v[2]>z1)z1=v[2]; })); return [+z0.toFixed(3),+z1.toFixed(3)]; };
+          const up=await __T.d3Parts(true,false), dn=await __T.d3Parts(true,true), mo=await __T.d3Parts(false,true);
+          // la cara de arriba del texto (z=t) tiene que acabar en z=0: misma área de triángulos planos en z=t (arriba) y en z=0 (abajo)
+          const flat=(tr,z)=>tr.filter(t=>t.every(v=>Math.abs(v[2]-z)<1e-6)).reduce((a,[p,q,r])=>a+Math.abs((q[0]-p[0])*(r[1]-p[1])-(r[0]-p[0])*(q[1]-p[1]))/2,0);
+          const T=up.parts[1], D=dn.parts[1];
+          return [up.parts.map(p=>vol(p.tris)>0), dn.parts.map(p=>vol(p.tris)>0), dn.parts.map(p=>zr(p.tris)),
+            Math.abs(vol(T.tris)-vol(D.tris))<1e-3*Math.abs(vol(T.tris)), Math.abs(flat(T.tris,2)-flat(D.tris,0))<1e-3*flat(T.tris,2),
+            mo.parts.map(p=>zr(p.tris)) ]; }""")
+        f3 = await MM('exportar', {'formato': '3mf', 'ruta': '/tmp/k/flip', 'piezas': 'separadas'})
+        f4 = await MM('exportar', {'formato': '3mf', 'ruta': '/tmp/k/flip', 'piezas': 'separadas', 'boca_abajo': False})
+        await ev("()=>{ window.__krafstiApp=window.__krafstiApp0; delete window.__krafstiApp0; }")
+        cura = await ev("()=>{ const h=document.documentElement.innerHTML; return [/\\bCura\\b/.test(h), h.includes('OrcaSlicer o PrusaSlicer')]; }")
+        gf = await MM('guia', {'buscar': 'las letras salen al revés en orca, quiero la cara lisa contra la cama'})
+        check('(1.67) piezas 3D por separado boca abajo (giro, no espejo; la cara de arriba contra la cama), montadas sin cambios, MCP boca_abajo; laminadores sin Cura',
+              fui == [True, True] and fv[0] == [True, True] and fv[1] == [True, True] and fv[2] == [[0, 3], [0, 2]] and fv[3] and fv[4]
+              and fv[5] == [[0, 3], [3, 5]] and not f3['e'] and 'boca abajo' in f3['t'] and not f4['e'] and 'boca arriba' in f4['t']
+              and cura == [False, True] and '3D' in gf['t'].split('\n')[0],
+              [fui, fv, f3['t'][:90], f4['t'][:90], cura, gf['t'][:80]])
         # (1.66) nombres de capas, carpetas con color, candado de la proporción y pestañas sin letras pequeñas
         await MM('nuevo_diseno', {'ancho_mm': 150, 'alto_mm': 150, 'descartar_cambios': True})
         await MM('anadir_forma', {'tipo': 'rectangulo', 'ancho_mm': 100, 'alto_mm': 40, 'x_mm': 75, 'y_mm': 75, 'color': '#d94f30'})

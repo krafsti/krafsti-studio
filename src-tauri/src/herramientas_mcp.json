@@ -646,6 +646,10 @@
     "cada_pieza": {
      "type": "boolean",
      "description": "Con piezas 3D, en el stl: además del conjunto montado, un .stl por pieza tumbada (por defecto sí)."
+    },
+    "boca_abajo": {
+     "type": "boolean",
+     "description": "Con piezas 3D por separado (stl cada_pieza o 3mf piezas: separadas): cada pieza boca abajo, la cara que se ve contra la cama para que quede lisa (por defecto sí). En el laminador se ven del revés; es lo correcto."
     }
    }
   }
