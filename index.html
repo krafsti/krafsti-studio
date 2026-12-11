@@ -312,6 +312,10 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
 .swb.dot[aria-checked="true"][data-ev=black],.swb.dot[aria-checked="true"][data-bb=black]{background:#111111}
 .swb.dot[aria-checked="true"][data-ev=color],.swb.dot[aria-checked="true"][data-bb=color]{background:var(--swc,#d94f30)}
 .swatches>span{margin-right:2px}
+.edcropbar{position:absolute;z-index:5;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;max-width:calc(100% - 20px);justify-content:center;padding:6px 8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.edcropbar button{font-size:.82rem;padding:4px 10px}
+.edcropsz{font-variant-numeric:tabular-nums;font-size:.84rem;padding:0 6px;white-space:nowrap}
+#edCropBtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .pv3dbtn{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;font-size:.8rem;border-radius:999px;white-space:nowrap}
 .dlg.pv3d{max-width:none;width:min(1100px,94vw);height:min(820px,90vh);padding:14px 16px}
 .dlg.pv3d[open]{display:flex;flex-direction:column;gap:8px}
@@ -2069,6 +2073,12 @@ header{position:relative}
         <span class="status" id="edStatus">2000 × 2000 px</span>
       </div>
       <div class="edbed" id="edBed" tabindex="0" aria-label="Lienzo">
+        <div class="edcropbar" id="edCropBar" hidden role="group" aria-label="Recortar el lienzo">
+          <span class="edcropsz" id="edCropSz" aria-live="polite"></span>
+          <button type="button" id="edCropFit" title="Ajustar el recorte a lo que hay dibujado (todo lo que se ve)">A lo dibujado</button>
+          <button type="button" id="edCropNo" title="Dejar el lienzo como estaba (Esc)">Cancelar</button>
+          <button type="button" class="primary" id="edCropOk" title="Recortar el lienzo así (Intro)">Aceptar</button>
+        </div>
         <div class="edproof" id="edProof" hidden>
           <div class="edproofbar"><b id="edProofLbl">Impreso (simulado)</b><p class="hint" id="edProofTx"></p></div>
           <div class="edproofimg"><canvas id="edProofCv"></canvas></div>
@@ -2101,6 +2111,7 @@ header{position:relative}
           <button class="swb dot" role="radio" data-ev="color" aria-checked="false" title="El color elegido" aria-label="El color elegido">Color</button>
           <input type="color" id="edViewCol" value="#d94f30" aria-label="Elegir el color de fondo de la vista" title="Elegir el color">
         </div>
+        <button type="button" class="pv3dbtn" id="edCropBtn" aria-pressed="false" title="Recortar el lienzo a mano: arrastra sus bordes; las capas no se mueven de su sitio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>Recortar lienzo</button>
         <button type="button" class="pv3dbtn" id="edPv3d" title="Ver la pieza cortada e impresa, en 3D"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>Vista previa 3D</button>
         <span class="edbgnote" id="edBgNote" hidden>Fondo del lienzo: <b id="edBgNoteTx">blanco</b> <button id="edBgTrans">Hacerlo transparente</button></span>
         <span class="zhint" id="edToolHint">Rueda para acercar · arrastra en vacío, con el botón derecho o con la barra espaciadora para moverte · flechas para mover la capa · Supr para borrarla</span>
@@ -5101,8 +5112,20 @@ window.krAsk=function(msg,o){ o=o||{};
     for(let i=0;i<d.length;i++) d[i]/=3;
     return d;
   }
+  // (1.67) distancia euclídea exacta (Felzenszwalb y Huttenlocher) de cada píxel al más cercano con mask=1, en px
+  function stkEdt(mask,W,H){
+    const INF=1e20, N=W*H, f=new Float64Array(Math.max(W,H)), d=new Float64Array(Math.max(W,H)), v=new Int32Array(Math.max(W,H)), z=new Float64Array(Math.max(W,H)+1), G=new Float64Array(N);
+    const pass=n=>{ let k=0; v[0]=0; z[0]=-INF; z[1]=INF;
+      for(let q=1;q<n;q++){ let sx=((f[q]+q*q)-(f[v[k]]+v[k]*v[k]))/(2*q-2*v[k]);
+        while(sx<=z[k]){ k--; sx=((f[q]+q*q)-(f[v[k]]+v[k]*v[k]))/(2*q-2*v[k]); }
+        k++; v[k]=q; z[k]=sx; z[k+1]=INF; }
+      k=0; for(let q=0;q<n;q++){ while(z[k+1]<q) k++; d[q]=(q-v[k])*(q-v[k])+f[v[k]]; } };
+    for(let x=0;x<W;x++){ for(let y=0;y<H;y++) f[y]=mask[y*W+x]?0:INF; pass(H); for(let y=0;y<H;y++) G[y*W+x]=d[y]; }
+    const out=new Float32Array(N);
+    for(let y=0;y<H;y++){ for(let x=0;x<W;x++) f[x]=G[y*W+x]; pass(W); for(let x=0;x<W;x++) out[y*W+x]=Math.sqrt(d[x]); }
+    return out; }
   function stkMake(src,W0,H0,o){   // src: RGBA (alfa = lo que se ve). Devuelve {d,W,H}
-    const sc=Math.min(W0,H0), line=o.line>0 ? Math.max(1,o.line*sc/400) : 0, brd=o.border>0 ? Math.max(2,o.border*sc/120) : 0, pad=Math.ceil(brd+line+2);
+    const sc=Math.min(W0,H0), line=o.line>0 ? Math.max(1,o.line*sc/400) : 0, brd=o.border>0 ? Math.max(2,o.border*sc/120) : 0, pad=Math.ceil(brd*2.2+line+4);
     const W=W0+2*pad, H=H0+2*pad, N=W*H, A=new Uint8Array(N), rgb=new Float32Array(N*3);
     for(let y=0;y<H0;y++) for(let x=0;x<W0;x++){ const i=(y*W0+x)*4, j=(y+pad)*W+x+pad; A[j]=src[i+3]>=128?1:0; rgb[j*3]=src[i]; rgb[j*3+1]=src[i+1]; rgb[j*3+2]=src[i+2]; }
     // 1) suavizado (caja 3×3 entre píxeles opacos; más pasadas si la imagen es grande)
@@ -5144,6 +5167,18 @@ window.krAsk=function(msg,o){ o=o||{};
       inner.fill(0); const a=o.ai, th=o.aiTh||110;
       for(let y=0;y<H0;y++) for(let x=0;x<W0;x++){ const j=(y+pad)*W+x+pad; if(lab[j]>=0 && a[(y*W0+x)*4]<th) inner[j]=1; } }
     const dOut=stkDist(outer,W,H), dIn=line>0?stkDist(inner,W,H):null, dSil=(brd>0||line>0)?stkDist(sil,W,H):null;
+    // (1.67) borde blanco liso, como un troquel: se agranda la silueta (borde + R) y se vuelve a encoger R. Así el contorno sale
+    // redondeado, sin escalones, y las muescas estrechas (menos de 2R) se rellenan. El canto exterior va suavizado (alfa).
+    let brdA=null;
+    if(brd>0){ const R=Math.max(2,brd*(o.smooth??1)), ext=brd+line*0.5, e1=stkEdt(sil,W,H), D=new Uint8Array(N), notD=new Uint8Array(N);
+      for(let j=0;j<N;j++){ if(e1[j]<=ext+R) D[j]=1; else notD[j]=1; }
+      { const seen=new Uint8Array(N), st=new Int32Array(N); let sp=0;   // huecos cerrados (no llegan al borde de la imagen): se rellenan
+        const push=j=>{ if(notD[j] && !seen[j]){ seen[j]=1; st[sp++]=j; } };
+        for(let x=0;x<W;x++){ push(x); push((H-1)*W+x); } for(let y=0;y<H;y++){ push(y*W); push(y*W+W-1); }
+        while(sp){ const j=st[--sp], x=j%W; if(x>0) push(j-1); if(x<W-1) push(j+1); if(j>=W) push(j-W); if(j<N-W) push(j+W); }
+        for(let j=0;j<N;j++) if(notD[j] && !seen[j]){ notD[j]=0; D[j]=1; } }
+      const e2=stkEdt(notD,W,H); brdA=new Float32Array(N);
+      for(let j=0;j<N;j++) if(D[j]) brdA[j]=Math.max(0,Math.min(1,e2[j]-R+0.5)); }
     let dark=Cs.reduce((m,c)=>(c[0]*.3+c[1]*.59+c[2]*.11)<(m[0]*.3+m[1]*.59+m[2]*.11)?c:m,Cs[0]);
     const lc= o.lineCol ? [parseInt(o.lineCol.slice(1,3),16),parseInt(o.lineCol.slice(3,5),16),parseInt(o.lineCol.slice(5,7),16)] : dark.map(v=>v*0.45);
     const out=new Uint8ClampedArray(N*4);
@@ -5154,7 +5189,7 @@ window.krAsk=function(msg,o){ o=o||{};
       } else if(dSil){
         const ds=dSil[j];
         if(line>0 && ds<=line*0.5){ out[k]=lc[0]; out[k+1]=lc[1]; out[k+2]=lc[2]; out[k+3]=255; }       // el contorno sale un poco por fuera
-        else if(brd>0 && ds<=brd+line*0.5){ out[k]=255; out[k+1]=255; out[k+2]=255; out[k+3]=255; }      // borde blanco
+        else if(brdA && brdA[j]>0){ out[k]=255; out[k+1]=255; out[k+2]=255; out[k+3]=Math.round(brdA[j]*255); }      // borde blanco (1.67: liso y suavizado)
       }
     }
     return {d:out,W,H,n:Cs.length};
@@ -6634,6 +6669,7 @@ window.krAsk=function(msg,o){ o=o||{};
         if(!L.tp){ g.beginPath(); g.arc(hs.rot.x,hs.rot.y,6.5,0,Math.PI*2); g.fill(); g.stroke(); }
       }
     } }
+    edPaintCrop(g);   // (1.67)
     edPaintRulers(g,r.width,r.height);
   }
   // guías (cian), margen de seguridad (naranja) y líneas a las que se pega la capa al moverla (rosa)
@@ -8578,6 +8614,7 @@ window.krAsk=function(msg,o){ o=o||{};
   }
   function edEndDrag(){
     const d=ED.drag; if(!d) return; ED.drag=null; ED.guides=null; edBed.classList.remove('panning');
+    if(d.k==='crop'){ edCropUI(); edDraw(); return; }   // (1.67)
     if(d.k==='penNew'){ edDraw(); return; }                       // mientras se dibuja, todo el trazo es un solo paso de deshacer
     if(d.k==='guide'){
       const arr= d.o==='v' ? ED.gv : ED.gh;
@@ -8591,6 +8628,7 @@ window.krAsk=function(msg,o){ o=o||{};
   }
   edBed.addEventListener('contextmenu',e=>e.preventDefault());
   edBed.addEventListener('pointerdown',e=>{
+    if(e.target.closest && e.target.closest('#edCropBar')) return;   // (1.67) los botones de la barra de recorte no son el lienzo
     edBed.focus({preventScroll:true});
     edBed.setPointerCapture(e.pointerId); edPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(edPtrs.size===2){ edEndDrag(); const [a,b]=[...edPtrs.values()];
@@ -8599,6 +8637,9 @@ window.krAsk=function(msg,o){ o=o||{};
     const p=edDoc(e);
     if(e.button===1||e.button===2||edSpace){ ED.drag={k:'pan',x:e.clientX,y:e.clientY,tx:ED.tx,ty:ED.ty}; edBed.classList.add('panning'); e.preventDefault(); return; }
     if(e.button!==0) return;
+    if(ED.crop){ const h=edCropHit(p.sx,p.sy);   // (1.67) recortando el lienzo: solo se tocan sus bordes
+      if(h) ED.drag={k:'crop',h,c0:edCanvCropRect(),p0:p}; else ED.drag={k:'pan',x:e.clientX,y:e.clientY,tx:ED.tx,ty:ED.ty};
+      return; }
     if(ED.rulers && (p.sx<RW || p.sy<RW)){
       if(p.sx<RW && p.sy<RW) return;
       edFlush(); edPend=edSnap(); ED.drag={k:'guide',o:p.sy<RW?'h':'v',i:-1,pos:null,out:true,sx:p.sx,sy:p.sy}; return;
@@ -8627,6 +8668,16 @@ window.krAsk=function(msg,o){ o=o||{};
       ED.s=ns; ED.tx=cx-r.left-ix*ns; ED.ty=cy-r.top-iy*ns; ED.atFit=false; edZLbl(); edDraw(); return;
     }
     const d=ED.drag, p=edDoc(e);
+    if(ED.crop && (!d || d.k==='crop')){   // (1.67)
+      if(!d){ const h=edCropHit(p.sx,p.sy); edBed.style.cursor= edSpace?'grab':(h?ED_CROP_CUR[h]:''); return; }
+      const c=d.c0, dx=p.x-d.p0.x, dy=p.y-d.p0.y, n={...c}, h=d.h, mn=16;
+      if(h==='m'){ n.x0+=dx; n.x1+=dx; n.y0+=dy; n.y1+=dy; }
+      else{ if(h.includes('w')) n.x0=Math.min(c.x1-mn,c.x0+dx); if(h.includes('e')) n.x1=Math.max(c.x0+mn,c.x1+dx);
+        if(h.includes('n')) n.y0=Math.min(c.y1-mn,c.y0+dy); if(h.includes('s')) n.y1=Math.max(c.y0+mn,c.y1+dy);
+        if(!e.altKey){   // se pega a los bordes del lienzo de ahora (Alt: sin imán)
+          const snX=v=>Math.abs(v)<8/ED.s?0:Math.abs(v-ED.W)<8/ED.s?ED.W:v, snY=v=>Math.abs(v)<8/ED.s?0:Math.abs(v-ED.H)<8/ED.s?ED.H:v;
+          if(h.includes('w')) n.x0=snX(n.x0); if(h.includes('e')) n.x1=snX(n.x1); if(h.includes('n')) n.y0=snY(n.y0); if(h.includes('s')) n.y1=snY(n.y1); } }
+      ED.crop=n; edCropUI(); edDraw(); return; }
     if(!d && (ED.tool==='wand'||ED.tool==='drop')){ edBed.style.cursor=edSpace?'grab':'crosshair'; return; }
     if(!d && ED.tool==='pen'){
       ED.hover={x:p.x,y:p.y}; let cur='';
@@ -8699,6 +8750,56 @@ window.krAsk=function(msg,o){ o=o||{};
     }
     edDraw(); edSyncProps();
   });
+  // ---------- (1.67) recortar el lienzo a mano ----------
+  // ED.crop={x0,y0,x1,y1} en px del lienzo mientras se recorta (puede salirse para agrandarlo). Al aceptar, las capas no se mueven de su sitio en la página.
+  const ED_CROP_H=['nw','n','ne','e','se','s','sw','w'];
+  function edCanvCropRect(){ const c=ED.crop; return {x0:Math.min(c.x0,c.x1),y0:Math.min(c.y0,c.y1),x1:Math.max(c.x0,c.x1),y1:Math.max(c.y0,c.y1)}; }
+  function edCropPts(){ const c=edCanvCropRect(), a=edScr({x:c.x0,y:c.y0}), b=edScr({x:c.x1,y:c.y1}), mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    return {a,b,h:{nw:{x:a.x,y:a.y},n:{x:mx,y:a.y},ne:{x:b.x,y:a.y},e:{x:b.x,y:my},se:{x:b.x,y:b.y},s:{x:mx,y:b.y},sw:{x:a.x,y:b.y},w:{x:a.x,y:my}}}; }
+  function edCropHit(sx,sy){ const P=edCropPts(); for(const k of ED_CROP_H){ const q=P.h[k]; if(Math.abs(sx-q.x)<=10 && Math.abs(sy-q.y)<=10) return k; }
+    if(sx>P.a.x && sx<P.b.x && sy>P.a.y && sy<P.b.y) return 'm'; return null; }
+  const ED_CROP_CUR={nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize',n:'ns-resize',s:'ns-resize',e:'ew-resize',w:'ew-resize',m:'move'};
+  function edCropUI(){ const on=!!ED.crop; $('edCropBar').hidden=!on; $('edCropBtn').setAttribute('aria-pressed',on?'true':'false');
+    if(on){ const c=edCanvCropRect(), up=edUpx(), d=edUDec(); $('edCropSz').textContent=`${+((c.x1-c.x0)/up).toFixed(d)} × ${+((c.y1-c.y0)/up).toFixed(d)} ${edUName()}`; } }
+  function edCropStart(){
+    if(ED.shape==='circle'){ edToast('El lienzo redondo no se recorta a mano: cambia su diámetro en la pestaña Lienzo.'); return; }
+    if(ED.tool!=='move') edSetTool('move');
+    ED.crop={x0:0,y0:0,x1:ED.W,y1:ED.H}; edCropUI(); edDraw(); edBed.focus({preventScroll:true});
+    edToast('Arrastra los bordes o las esquinas del lienzo. Intro (o Aceptar) recorta; Esc lo deja como estaba. Las capas no se mueven de su sitio.'); }
+  function edCropEnd(ok){
+    const c=ED.crop; if(!c) return; ED.crop=null; ED.drag=null;
+    if(ok){ const r={x0:Math.round(Math.min(c.x0,c.x1)),y0:Math.round(Math.min(c.y0,c.y1)),x1:Math.round(Math.max(c.x0,c.x1)),y1:Math.round(Math.max(c.y0,c.y1))};
+      const w=r.x1-r.x0, h=r.y1-r.y0;
+      if(!(w>=16&&h>=16&&w<=8000&&h<=8000)) edToast(`El lienzo va de 16 a 8000 px por lado: el recorte no se aplicó.`);
+      else if(r.x0||r.y0||w!==ED.W||h!==ED.H){
+        edFlush(); edBefore();
+        ED.layers.forEach(L=>{ L.x-=r.x0; L.y-=r.y0; });   // se quedan en su sitio de la página
+        ED.gv=ED.gv.map(v=>v-r.x0).filter(v=>v>=0&&v<=w); ED.gh=ED.gh.map(v=>v-r.y0).filter(v=>v>=0&&v<=h);
+        if(ED.selection){ ED.selection=null; }
+        ED.W=w; ED.H=h; edSvgTouched=false; edFlush(); edSyncCanvasUI(); edSyncProps(); edFit();
+        edToast(`Lienzo recortado: ${edFmtU(w)} × ${edFmtU(h)} ${edUName()}.`); } }
+    edCropUI(); edDraw(); }
+  function edCropFitInk(){   // ajustar el recorte a lo que se ve dibujado
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+    ED.layers.forEach(L=>{ if(!L.vis || L.fondo || L.tz || L.pad) return; const b=edInkBox(L); if(!b) return; x0=Math.min(x0,b.x0); y0=Math.min(y0,b.y0); x1=Math.max(x1,b.x1); y1=Math.max(y1,b.y1); });
+    if(!(x1>x0)){ edToast('No hay nada dibujado.'); return; }
+    ED.crop={x0,y0,x1,y1}; edCropUI(); edDraw(); }
+  function edPaintCrop(g){ if(!ED.crop) return;
+    const P=edCropPts(), r=edBed.getBoundingClientRect();
+    g.save(); g.fillStyle='rgba(15,15,25,.55)'; g.beginPath(); g.rect(0,0,r.width,r.height); g.rect(P.a.x,P.a.y,P.b.x-P.a.x,P.b.y-P.a.y); g.fill('evenodd');
+    g.strokeStyle='#ffffff'; g.lineWidth=1.5; g.strokeRect(P.a.x,P.a.y,P.b.x-P.a.x,P.b.y-P.a.y);
+    g.strokeStyle='rgba(255,255,255,.45)'; g.lineWidth=1; g.beginPath();   // tercios, para encuadrar
+    for(let i=1;i<3;i++){ const x=P.a.x+(P.b.x-P.a.x)*i/3, y=P.a.y+(P.b.y-P.a.y)*i/3; g.moveTo(x,P.a.y); g.lineTo(x,P.b.y); g.moveTo(P.a.x,y); g.lineTo(P.b.x,y); } g.stroke();
+    g.fillStyle='#ffffff'; g.strokeStyle=edAccent||'#0d6e6e'; g.lineWidth=1.5;
+    ED_CROP_H.forEach(k=>{ const q=P.h[k]; g.fillRect(q.x-5,q.y-5,10,10); g.strokeRect(q.x-5,q.y-5,10,10); });
+    if(ED.drag && ED.drag.k==='crop'){ const c=edCanvCropRect(), up=edUpx(), d=edUDec(), t=`${+((c.x1-c.x0)/up).toFixed(d)} × ${+((c.y1-c.y0)/up).toFixed(d)} ${edUName()}`;
+      g.font='600 12px system-ui,sans-serif'; const tw=g.measureText(t).width, bx=Math.max(4,Math.min(r.width-tw-16,(P.a.x+P.b.x)/2-tw/2-6)), by=Math.max(4,P.b.y+8>r.height-24?P.a.y-28:P.b.y+8);
+      g.fillStyle='rgba(20,20,30,.85)'; g.fillRect(bx,by,tw+12,20); g.fillStyle='#ffffff'; g.fillText(t,bx+6,by+14); }
+    g.restore(); }
+  $('edCropBtn').addEventListener('click',()=>{ ED.crop ? edCropEnd(false) : edCropStart(); });
+  $('edCropOk').addEventListener('click',()=>edCropEnd(true));
+  $('edCropNo').addEventListener('click',()=>edCropEnd(false));
+  $('edCropFit').addEventListener('click',edCropFitInk);
   const edUp=e=>{ edPtrs.delete(e.pointerId); if(edPtrs.size<2) edPinch=null; if(!edPtrs.size) edEndDrag(); };
   edBed.addEventListener('pointerup',edUp);
   edBed.addEventListener('pointercancel',edUp);
@@ -8719,6 +8820,8 @@ window.krAsk=function(msg,o){ o=o||{};
     const tg=e.target, typing=tg && (tg.tagName==='TEXTAREA' || tg.tagName==='SELECT' || (tg.tagName==='INPUT' && !/^(checkbox|button)$/.test(tg.type)));
     if(typing) return;
     const k=e.key.toLowerCase(), L=edSelL();
+    if(ED.crop){ if(e.key==='Enter'){ e.preventDefault(); edCropEnd(true); return; } if(e.key==='Escape'){ e.preventDefault(); edCropEnd(false); return; }
+      if((e.ctrlKey||e.metaKey) && (k==='z'||k==='y')){ e.preventDefault(); edCropEnd(false); return; } }   // (1.67)
     if((e.ctrlKey||e.metaKey) && k==='z'){ e.preventDefault(); e.shiftKey ? edRedo() : edUndo(); return; }
     if((e.ctrlKey||e.metaKey) && k==='y'){ e.preventDefault(); edRedo(); return; }
     if(e.key==='F2' && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); const F=edFoldOfSel();   // (1.66) cambiar el nombre
@@ -9157,7 +9260,7 @@ window.krAsk=function(msg,o){ o=o||{};
   function edNewProject(){
     const a=edAskLose(); if(a!==true){ a.then(ok=>{ if(ok){ edDirty=false; edNewProject(); } }); return; }
     edSetTool('move'); clearTimeout(edPendT); edPend=null;
-    ED.layers=[]; ED.chainSolo=null; ED.selection=null; ED.sel=null; ED.gv=[]; ED.gh=[]; ED.undo=[]; ED.redo=[]; ED.W=2000; ED.H=2000; ED.bg='trans'; ED.shape='rect'; ED.pal=[]; edPalProjRender();
+    ED.crop=null; if($('edCropBar')) $('edCropBar').hidden=true; ED.layers=[]; ED.chainSolo=null; ED.selection=null; ED.sel=null; ED.gv=[]; ED.gh=[]; ED.undo=[]; ED.redo=[]; ED.W=2000; ED.H=2000; ED.bg='trans'; ED.shape='rect'; ED.pal=[]; edPalProjRender();
     ED.name='proyecto'; edFH=null; edDir=null; edDirWritten.clear(); edDirSync(); edDirty=false; edSvgTouched=false; $('edProjName').value=ED.name;
     edPane('add'); edSyncCanvasUI(); edSelChanged(); edSyncUndo(); edFit(); edTitle(); edAutoSave();
   }
@@ -11551,7 +11654,15 @@ window.krAsk=function(msg,o){ o=o||{};
     ED.undo=[]; ED.redo=[]; edDirty=false; edSyncCanvasUI(); edSyncUndo(); edFit(); edTitle();
     return `Diseño nuevo «${ED.name}»: ${mcpCanvasTx()} a ${ED.ppi} ppp, fondo ${ED.bg==='trans'?'transparente':ED.bg==='white'?'blanco':ED.bgCol}.`;
   };
-  MCP.cambiar_lienzo=a=>{ edFlush(); edBefore(); mcpCanvas(a); edFlush(); edSyncCanvasUI(); edSyncProps(); edFit();
+  MCP.cambiar_lienzo=a=>{
+    if(a.recortar_a_lo_dibujado){   // (1.67) como «Recortar lienzo» › «A lo dibujado»: las capas se quedan en su sitio
+      if(ED.shape==='circle') throw mcpErr('El lienzo redondo no se recorta: cambia su diámetro.');
+      const m=mmPx(mcpNum(a,'holgura_mm',0,500)||0); let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+      ED.layers.forEach(L=>{ if(!L.vis || L.fondo || L.tz || L.pad) return; const b=edInkBox(L); if(!b) return; x0=Math.min(x0,b.x0); y0=Math.min(y0,b.y0); x1=Math.max(x1,b.x1); y1=Math.max(y1,b.y1); });
+      if(!(x1>x0)) throw mcpErr('No hay nada dibujado para recortar el lienzo a su medida.');
+      ED.crop={x0:x0-m,y0:y0-m,x1:x1+m,y1:y1+m}; edCropEnd(true);
+      return `Lienzo recortado a lo dibujado${m?' con '+(+a.holgura_mm)+' mm de holgura':''}: ahora es un ${mcpCanvasTx()} (${ED.W} × ${ED.H} px). Las capas siguen en su sitio.`; }
+    edFlush(); edBefore(); mcpCanvas(a); edFlush(); edSyncCanvasUI(); edSyncProps(); edFit();
     return `Ahora es un ${mcpCanvasTx()} a ${ED.ppi} ppp (${ED.W} × ${ED.H} px).`; };
   MCP.anadir_texto=async a=>{
     if(a.texto===undefined || String(a.texto)==='') throw mcpErr('Falta «texto».');
@@ -12017,11 +12128,11 @@ window.krAsk=function(msg,o){ o=o||{};
       if(!W.length) throw mcpErr('Di qué buscar con alguna palabra más concreta (por ejemplo «fondo», «llavero», «láser»).');
       const stem=w=>w.length>5 ? w.slice(0,-2) : w.length>4 ? w.slice(0,-1) : w;
       // cómo lo dice la gente → cómo lo dice la Guía
-      const SIN={recort:['objeto','fondo','tocando'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
+      const SIN={recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
         laser:['corte','lightburn','vectoriz'],cort:['laser','corte'],grab:['laser','lineas','vectoriz'],dibuj:['lineas','vectoriz'],lapiz:['lineas'],
         impres:['eufymake','imprimir'],eufy:['eufymake','imprimir'],uv:['eufymake','imprimir'],'3d':['stl','3mf','impresora'],filament:['3mf','colores'],bambu:['3mf'],
         letra:['texto','fuente'],nombr:['texto','nombres'],tarta:['topper'],pastel:['topper'],boda:['topper','tema'],navidad:['adorno','tema'],
-        pegatin:['pegatina'],sticker:['pegatina'],agrand:['ampliar'],borros:['ampliar'],pequen:['ampliar'],relieve:['relieve'],grosor:['3d','grosor'],extru:['3d','grosor'],levant:['3d','grosor'],apil:['3d'],tinkercad:['3d'],sombr:['sombras'],volum:['relieve','profundidad','sombras'],volte:['boca','abajo'],reves:['boca','abajo'],cama:['boca','abajo'],lisa:['boca','abajo'],orca:['3d','stl','3mf'],lamin:['3d','stl','3mf'],slicer:['3d','stl','3mf'],agrup:['carpeta'],grupo:['carpeta'],renombr:['nombre'],etiquet:['nombre'],llam:['nombre'],orden:['nombre','carpeta'],organiz:['nombre','carpeta'],deform:['proporcion'],estir:['proporcion'],aplast:['proporcion'],proporci:['proporcion'],candad:['proporcion'],ensanch:['proporcion'],alarg:['proporcion'],junt:['carpeta','encadenar'],tematic:['tema'],navidad:['tema'],boda:['tema'],cumple:['tema'],profund:['relieve','automatico'],automat:['automatico'],spray:['plantillas'],stencil:['plantillas'],
+        pegatin:['pegatina'],sticker:['pegatina'],agrand:['ampliar'],borros:['ampliar'],pequen:['ampliar'],relieve:['relieve'],grosor:['3d','grosor'],extru:['3d','grosor'],levant:['3d','grosor'],apil:['3d'],tinkercad:['3d'],sombr:['sombras'],volum:['relieve','profundidad','sombras'],volte:['boca','abajo'],reves:['boca','abajo'],cama:['boca','abajo'],lisa:['boca','abajo'],orca:['3d','stl','3mf'],lamin:['3d','stl','3mf'],slicer:['3d','stl','3mf'],encuadr:['lienzo'],sobrant:['lienzo'],margen:['lienzo'],agrup:['carpeta'],grupo:['carpeta'],renombr:['nombre'],etiquet:['nombre'],llam:['nombre'],orden:['nombre','carpeta'],organiz:['nombre','carpeta'],deform:['proporcion'],estir:['proporcion'],aplast:['proporcion'],proporci:['proporcion'],candad:['proporcion'],ensanch:['proporcion'],alarg:['proporcion'],junt:['carpeta','encadenar'],tematic:['tema'],navidad:['tema'],boda:['tema'],cumple:['tema'],profund:['relieve','automatico'],automat:['automatico'],spray:['plantillas'],stencil:['plantillas'],
         guard:['guardar'],abrir:['guardar'],imprent:['cmyk'],pdf:['cmyk','importar'],illustrator:['importar'],svg:['importar','vectoriz']};
       const sc=G.map((g,i)=>{ const T=mcpNorm(g.t+' '+g.d), S=mcpNorm(g.s.map(s=>mcpPlain(s.tx)).join(' ')); let n=0;
         W.forEach(w=>{ const st=stem(w); if(T.includes(st)) n+=3; if(S.includes(st)) n+=1;
@@ -12315,6 +12426,11 @@ window.krAsk=function(msg,o){ o=o||{};
       {el:'#edRatio', go:['#edPTabs [data-pane=layer]'], miss:'Elige primero una capa: entonces sale este botón, en la pestaña Capa, debajo de Ancho y Alto.', tx:'En la pestaña <b>Capa</b>, debajo de <b>Ancho</b> y <b>Alto</b>, pulsa el candado <b>🔒 Mantener la proporción</b> para abrirlo (🔓 Proporción libre). Cada capa guarda el suyo.'},
       {el:'#edPW', tx:'Con el candado abierto, escribe el <b>ancho</b> o el <b>alto</b> que quieras: cambia solo ese. Tirando de una esquina en el lienzo también se deforma. Con <b>Mayúsculas</b> al tirar se hace lo contrario de lo que diga el candado.'},
       {el:'#edRatioReset', miss:'Este botón sale cuando una imagen o un texto está deformado.', tx:'<b>Quitar la deformación</b> devuelve una imagen o un texto a su proporción de origen. Vuelve a cerrar el candado para que no se deforme sin querer.'}]},
+    {t:'Recortar el lienzo a mano', d:'Componer: hacer el lienzo más pequeño (o más grande) arrastrando sus bordes, sin mover lo dibujado', s:[
+      {el:'#edCropBtn', go:['#tabEd'], tx:'Abajo del lienzo, pulsa <b>Recortar lienzo</b>. El lienzo se marca con un recuadro blanco y tiradores en las esquinas y en el centro de cada lado.'},
+      {el:'#edBed', tx:'<b>Arrastra los tiradores</b> hasta donde quieras: mientras arrastras ves la medida en mm. Puedes encoger o también agrandar el lienzo; arrastrando por dentro del recuadro lo mueves entero. Se pega solo a los bordes de ahora (Alt para que no se pegue).'},
+      {el:'#edCropFit', miss:'Pulsa antes «Recortar lienzo».', tx:'<b>A lo dibujado</b> ajusta el recuadro justo a todo lo que se ve. Así quitas el espacio sobrante de alrededor.'},
+      {el:'#edCropOk', miss:'Pulsa antes «Recortar lienzo».', tx:'<b>Aceptar</b> (o Intro) recorta; <b>Cancelar</b> (o Esc) lo deja como estaba. Las capas no se mueven de su sitio: solo cambia el borde del lienzo. Se deshace con Ctrl+Z.'}]},
     {t:'Relieve automático de una foto', d:'Vectorizar: la IA calcula el volumen (qué está cerca y qué lejos) para la eufyMake', s:[
       {el:'#drop', go:['#tabVec','#pageVec .ptabs [data-pane=img]'], tx:'Trae la foto. Si quieres solo la figura, quítale antes el fondo en <b>Retocar</b> y tráela de allí.'},
       {el:'label[for=m-rel]', go:['#pageVec .ptabs [data-pane=mode]'], tx:'Elige el modo <b>Relieve</b>.'},

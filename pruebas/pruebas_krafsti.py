@@ -944,6 +944,44 @@ async def main():
               and fv[5] == [[0, 3], [3, 5]] and not f3['e'] and 'boca abajo' in f3['t'] and not f4['e'] and 'boca arriba' in f4['t']
               and cura == [False, True] and '3D' in gf['t'].split('\n')[0],
               [fui, fv, f3['t'][:90], f4['t'][:90], cura, gf['t'][:80]])
+        # (1.67) recortar el lienzo a mano y pegatina con borde liso
+        await MM('nuevo_diseno', {'ancho_mm': 200, 'alto_mm': 150, 'descartar_cambios': True})
+        await MM('anadir_forma', {'tipo': 'rectangulo', 'ancho_mm': 60, 'alto_mm': 30, 'x_mm': 120, 'y_mm': 90, 'color': '#d94f30'})
+        await pg.click('#tabEd'); cid = await ev("()=>__T.ED.layers[0].id")
+        pos = "(i)=>{ const b=__T.edInkBox(__T.edById(i)); return [Math.round(__T.pxMm(b.x0)), Math.round(__T.pxMm(b.y0))]; }"
+        c0 = await ev(pos, cid)
+        await pg.click('#edCropBtn'); await pg.wait_for_timeout(150)
+        cb = await ev("()=>[!document.getElementById('edCropBar').hidden, document.getElementById('edCropBtn').getAttribute('aria-pressed')]")
+        # arrastrar el tirador izquierdo 40 mm hacia dentro
+        hw = await ev("()=>{ const P=__T.edCropPts(), r=document.getElementById('edBed').getBoundingClientRect(); return [r.left+P.h.w.x, r.top+P.h.w.y, __T.mmPx(40)*__T.ED.s]; }")
+        await pg.mouse.move(hw[0], hw[1]); await pg.mouse.down(); await pg.mouse.move(hw[0] + hw[2] / 2, hw[1], steps=4); await pg.mouse.move(hw[0] + hw[2], hw[1], steps=4); await pg.mouse.up()
+        csz = await ev("()=>document.getElementById('edCropSz').textContent")
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(100)
+        c1 = await ev("()=>[__T.ED.crop, Math.round(__T.pxMm(__T.ED.W))]")
+        await pg.click('#edCropBtn'); await pg.mouse.move(hw[0], hw[1]); await pg.mouse.down(); await pg.mouse.move(hw[0] + hw[2], hw[1], steps=6); await pg.mouse.up()
+        await pg.click('#edCropOk'); await pg.wait_for_timeout(200)
+        c2 = await ev("()=>[Math.round(__T.pxMm(__T.ED.W)), Math.round(__T.pxMm(__T.ED.H)), document.getElementById('edCropBar').hidden]")
+        c3 = await ev(pos, cid)
+        await ev("()=>__T.edUndo()"); c4 = await ev("()=>Math.round(__T.pxMm(__T.ED.W))"); c5 = await ev(pos, cid)
+        await pg.click('#edCropBtn'); await pg.click('#edCropFit'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(150)
+        c6 = await ev("()=>[Math.round(__T.pxMm(__T.ED.W)), Math.round(__T.pxMm(__T.ED.H))]"); c7 = await ev(pos, cid)
+        await ev("()=>__T.edUndo()")
+        m5 = await MM('cambiar_lienzo', {'recortar_a_lo_dibujado': True, 'holgura_mm': 5}); c8 = await ev("()=>[Math.round(__T.pxMm(__T.ED.W)), Math.round(__T.pxMm(__T.ED.H))]")
+        gc = await MM('guia', {'buscar': 'quitar el espacio sobrante del lienzo, recortarlo'})
+        sk = await ev("""()=>{ const W=200,H=120,c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+          g.fillStyle='#e0533a'; g.font='bold 90px sans-serif'; g.fillText('Kw',10,95); g.fillRect(150,30,6,70); g.fillRect(166,30,6,70);
+          const r=__T.stkMake(g.getImageData(0,0,W,H).data,W,H,{n:3,line:4,border:5}), N=r.W*r.H, a=j=>r.d[j*4+3];
+          let part=0; for(let j=0;j<N;j++) if(a(j)>0 && a(j)<255) part++;
+          const seen=new Uint8Array(N), st=[]; const push=j=>{ if(a(j)===0 && !seen[j]){ seen[j]=1; st.push(j); } };
+          for(let x=0;x<r.W;x++){ push(x); push((r.H-1)*r.W+x); } for(let y=0;y<r.H;y++){ push(y*r.W); push(y*r.W+r.W-1); }
+          while(st.length){ const j=st.pop(), x=j%r.W; if(x>0) push(j-1); if(x<r.W-1) push(j+1); if(j>=r.W) push(j-r.W); if(j<N-r.W) push(j+r.W); }
+          let holes=0; for(let j=0;j<N;j++) if(a(j)===0 && !seen[j]) holes++;
+          return [part>20, holes]; }""")
+        check('(1.67) recortar el lienzo a mano (tiradores, Esc, Aceptar, A lo dibujado, deshacer, MCP) sin mover las capas; pegatina con borde liso y sin huecos',
+              cb == [True, 'true'] and csz.startswith('160 × 150') and c1 == [None, 200] and c2 == [160, 150, True] and c3 == [c0[0] - 40, c0[1]]
+              and c4 == 200 and c5 == c0 and c6 == [60, 30] and c7 == [0, 0] and not m5['e'] and c8 == [70, 40]
+              and '«Recortar el lienzo a mano»' in gc['t'].split('\n')[0] and sk == [True, 0],
+              [cb, csz, c1, c2, c0, c3, c4, c5, c6, c7, m5['t'][:80], c8, gc['t'][:60], sk])
         # (1.66) nombres de capas, carpetas con color, candado de la proporción y pestañas sin letras pequeñas
         await MM('nuevo_diseno', {'ancho_mm': 150, 'alto_mm': 150, 'descartar_cambios': True})
         await MM('anadir_forma', {'tipo': 'rectangulo', 'ancho_mm': 100, 'alto_mm': 40, 'x_mm': 75, 'y_mm': 75, 'color': '#d94f30'})

@@ -3,7 +3,9 @@
 ## 1.67 — 2026-12-11
 - **Piezas 3D por separado, boca abajo:** al exportar las piezas por separado (3MF «Por separado» y el STL de cada pieza), cada una sale volteada, con la cara que se ve contra la cama, para que quede lisa. En el laminador las letras se leen en espejo, como mirando el letrero por detrás: es lo correcto. Es un giro, no un espejo: la pieza impresa sale bien. Lo montado (para imprimir en varios colores) no cambia. Casilla para quitarlo en Exportar › Impresora 3D.
 - **Laminadores:** los textos nombran Bambu Studio, OrcaSlicer y PrusaSlicer (Cura ya no).
-- El asistente de IA también: `exportar` stl/3mf con `boca_abajo` (sí por defecto). Paso nuevo en la receta «Construir una pieza en 3D».
+- **Recortar el lienzo a mano:** botón «Recortar lienzo» abajo en Componer. Salen tiradores en las esquinas y los lados del lienzo; al arrastrar se ve la medida en mm (se pega a los bordes de ahora; Alt para que no). Se puede encoger o agrandar, y mover el recuadro entero. «A lo dibujado» lo ajusta a todo lo que se ve. Aceptar (Intro) o Cancelar (Esc); las capas no se mueven de su sitio. Un paso de deshacer.
+- **Estilo pegatina con el borde blanco liso:** el contorno sale redondeado, sin escalones, como un troquel, con el canto suavizado; las muescas estrechas entre letras y los huecos cerrados se rellenan.
+- El asistente de IA también: `exportar` stl/3mf con `boca_abajo` (sí por defecto) y `cambiar_lienzo` con `recortar_a_lo_dibujado` (y `holgura_mm`). Receta nueva «Recortar el lienzo a mano» y paso nuevo en «Construir una pieza en 3D».
 
 ## 1.66 — 2026-12-09
 - **Nombres para las capas:** doble clic en el nombre de una capa en la lista y se escribe ahí mismo (Intro guarda, Esc deja como estaba). También con **F2**, con el botón «Cambiar nombre» del pie de la lista o en la casilla **Nombre de la capa**, arriba de la pestaña Capa. Vacío vuelve al nombre de siempre. Las fotos ya no se quedan con el nombre de la cámara.

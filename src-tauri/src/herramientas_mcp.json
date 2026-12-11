@@ -92,7 +92,7 @@
  {
   "name": "cambiar_lienzo",
   "title": "Cambiar el lienzo",
-  "description": "Cambia el lienzo sin tocar las capas: forma (rectangular o circular), medidas en mm, fondo o resolución. El circular crece o encoge desde el centro.",
+  "description": "Cambia el lienzo sin tocar las capas: forma (rectangular o circular), medidas en mm, fondo o resolución. El circular crece o encoge desde el centro. Con recortar_a_lo_dibujado: true, el lienzo se ajusta a lo que hay dibujado (más holgura_mm alrededor), sin mover las capas de su sitio.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -124,6 +124,14 @@
     "margen_mm": {
      "type": "number",
      "description": "Margen de seguridad que se ve en el lienzo (0 lo quita)."
+    },
+    "recortar_a_lo_dibujado": {
+     "type": "boolean",
+     "description": "Recortar (o agrandar) el lienzo justo a lo que se ve dibujado, como el botón «Recortar lienzo» › «A lo dibujado». Las capas no se mueven de su sitio."
+    },
+    "holgura_mm": {
+     "type": "number",
+     "description": "Con recortar_a_lo_dibujado: espacio libre alrededor, en mm (0 por defecto)."
     }
    }
   }
