@@ -1,5 +1,10 @@
 # Novedades de Krafsti Studio
 
+## 1.68 — 2026-12-15
+- **Calco (50 %):** casilla encima de «Opacidad» en la pestaña Capa. Al marcarla, la capa se ve a medias para calcar lo de detrás; al desmarcarla vuelve a la opacidad que tenía. Mientras haya alguna capa en calco se ve «⚠ Calco activo», y al guardar o exportar avisa (sin impedirlo).
+- **Guardar una copia…:** en Proyecto, junto a «Guardar como archivo…». Propone «nombre (copia)», «(copia 2)»… y deja cambiar el nombre antes de guardar como archivo nuevo.
+- **Proyectos recientes:** en Proyecto, debajo de «Abrir», los 4 últimos proyectos abiertos o guardados, con su fecha. Un clic los vuelve a abrir (en la app, por su ruta; en Chrome y Edge, pidiendo permiso); «Vaciar» borra la lista.
+
 ## 1.67 — 2026-12-11
 - **Piezas 3D por separado, boca abajo:** al exportar las piezas por separado (3MF «Por separado» y el STL de cada pieza), cada una sale volteada, con la cara que se ve contra la cama, para que quede lisa. En el laminador las letras se leen en espejo, como mirando el letrero por detrás: es lo correcto. Es un giro, no un espejo: la pieza impresa sale bien. Lo montado (para imprimir en varios colores) no cambia. Casilla para quitarlo en Exportar › Impresora 3D.
 - **Laminadores:** los textos nombran Bambu Studio, OrcaSlicer y PrusaSlicer (Cura ya no).
