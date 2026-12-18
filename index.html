@@ -11725,7 +11725,7 @@ window.krAsk=function(msg,o){ o=o||{};
       if(a.papel===cotaPapel({type:L.type})) delete L.papel; else L.papel=a.papel; }
     if(a.lado!==undefined || a.largo_mm!==undefined){ if(L.type!=='path') throw mcpErr('lado y largo_mm son para los trazos (pluma); en las formas usa ancho_mm, alto_mm, diametro_mm o radio_esquina_mm.');
       const n=+a.lado, v=mcpNum(a,'largo_mm',0.01,5000); if(!(n>=1) || v===undefined) throw mcpErr('Pasa lado (desde 1; mira «cotas» en ver_diseno) y largo_mm.');
-      const P=cotaFijarLado(L.p.pts,L.p.closed,Math.round(n)-1,mmPx(v),L.s); if(!P) throw mcpErr('Ese lado no existe o mide 0.'); L.p.pts=P; edPathNorm(L); }
+      const P=cotaFijarLadoRecto(L.p.pts,L.p.closed,Math.round(n)-1,mmPx(v),L.s); if(!P) throw mcpErr('Ese lado no existe o mide 0.'); L.p.pts=P; edPathNorm(L); }
     for(const [k,f] of [['diametro_mm','d'],['radio_esquina_mm','r']]) if(a[k]!==undefined){
       if(L.type!=='shape' || (f==='d' && L.sh.kind!=='ellipse') || (f==='r' && L.sh.kind!=='rect')) throw mcpErr(k+' es para '+(f==='d'?'los círculos':'los rectángulos')+'.');
       const v=mcpNum(a,k,f==='r'?0:0.01,5000); if(f==='r' && v===0){ L.sh.rad=0; continue; } const S2=cotaFijarForma(L.sh,f,mmPx(v),L.s); if(!S2) throw mcpErr(k+' no válido.'); L.sh=S2; }
@@ -12751,6 +12751,21 @@ function cotaFijarLado(pts, closed, i, largo, s) {
   return copia;
 }
 
+// (Claude) como cotaFijarLado, pero si el lado siguiente (j→k) es recto y forma ángulo recto con este,
+// el punto k se mueve lo mismo que j: así un rectángulo (o una L) sigue con sus ángulos rectos.
+function cotaFijarLadoRecto(pts, closed, i, largo, s) {
+  var r = cotaFijarLado(pts, closed, i, largo, s); if (!r) return r;
+  var n = pts.length, j = (i + 1) % n, k = j + 1;
+  if (k >= n) { if (!closed) return r; k = 0; }
+  if (k === i) return r;
+  var a = pts[i], b = pts[j], c = pts[k];
+  if (b.ox || b.oy || c.ix || c.iy) return r;   // el lado siguiente es curvo
+  var ux = b.x - a.x, uy = b.y - a.y, vx = c.x - b.x, vy = c.y - b.y, lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
+  if (!(lu > 0) || !(lv > 0) || Math.abs((ux * vx + uy * vy) / (lu * lv)) > 0.02) return r;
+  var dx = r[j].x - b.x, dy = r[j].y - b.y, nk = Object.assign({}, c); nk.x = c.x + dx; nk.y = c.y + dy; r[k] = nk;
+  return r;
+}
+
 function cotaForma(sh, s) {
   var out = [];
   if (!sh || typeof sh !== 'object') return out;
@@ -12995,7 +13010,7 @@ function ksExtras169Init() {
       var v = cotaLeer(txt); if (v === null) return false;
       var px = v * edUpx(), L = edById(lab.L); if (!L || !(px > 0) || px > 1e6) return false;
       var nuevo = null;
-      if (lab.k === 'lado') { nuevo = cotaFijarLado(L.p.pts, L.p.closed, lab.i, px, L.s); if (!nuevo) return false; }
+      if (lab.k === 'lado') { nuevo = cotaFijarLadoRecto(L.p.pts, L.p.closed, lab.i, px, L.s); if (!nuevo) return false; }
       else if (lab.k === 'forma') { nuevo = cotaFijarForma(L.sh, lab.f, px, L.s); if (!nuevo) return false;
         if (nuevo.w > 8000 || nuevo.h > 8000) return false; }
       else if (lab.k === 'agujero') { var R = (L.p.more || [])[lab.ri]; if (!R || !(lab.px > 0)) return false; }
@@ -13052,7 +13067,7 @@ function ksExtras169Init() {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { cotaLados: cotaLados, cotaFijarLado: cotaFijarLado, cotaForma: cotaForma, cotaFijarForma: cotaFijarForma,
-    cotaPapel: cotaPapel, cotaHueco: cotaHueco, cotaLeer: cotaLeer };
+    cotaPapel: cotaPapel, cotaHueco: cotaHueco, cotaLeer: cotaLeer, cotaFijarLadoRecto: cotaFijarLadoRecto };
 }
 ksExtras169Init();
 // <<< ks169
