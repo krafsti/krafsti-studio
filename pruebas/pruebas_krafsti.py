@@ -1005,7 +1005,13 @@ async def main():
         w0 = await ev("()=>Math.round(__T.pxMm(__T.edInkBox(__T.edSelL()).x1-__T.edInkBox(__T.edSelL()).x0))")
         for _ in range(6): await pg.keyboard.press('Shift+ArrowRight')
         w1 = await ev("()=>Math.round(__T.pxMm(__T.edInkBox(__T.edSelL()).x1-__T.edInkBox(__T.edSelL()).x0))")
+        await pg.keyboard.press('Control+a'); await pg.keyboard.press('Control+g'); await pg.keyboard.press('Escape')
+        g1 = await ev("()=>{ const P=__T.edSelL().p.pts; return [P.filter(q=>q.g).length, P.length]; }")
+        gp = await ev("""()=>{ const L=__T.edSelL(), r=document.getElementById('edBed').getBoundingClientRect(), q=L.p.pts[1], s=__T.edScr(__T.edL2D(L,q.x,q.y)); return [r.left+s.x, r.top+s.y]; }""")
+        await pg.mouse.click(gp[0], gp[1]); g2 = await ev("()=>window.__krCotas.puntos().length")
+        await pg.keyboard.press('Control+Shift+g'); g3 = await ev("()=>__T.edSelL().p.pts.filter(q=>q.g).length")
         await ev("()=>__T.edSetTool('move')")
+        check('(1.69) grupos de puntos: Ctrl+G agrupa, un clic elige el grupo, Ctrl+Mayús+G desagrupa', g1[0] == g1[1] == 4 and g2 == 4 and g3 == 0, [g1, g2, g3])
         check('(1.69) agujeros: Ø y distancia a las paredes, Centrar y por MCP; varios puntos con Ctrl+A / Ctrl+clic y flechas',
               sorted(h1) == ['agujero', 'posx', 'posy'] and ag.get('diametro_mm') == 15 and ag['arriba_mm'] == ag['abajo_mm'] and not m3['e']
               and ag3['a_la_izquierda_mm'] == 12 and p1 == n0 == 4 and p2 == 0 and p3 == 2 and w1 - w0 == 5,

@@ -13116,6 +13116,10 @@ function ksExtras169Init() {
         psEmpezar(L); if (ps.set.has(h.i)) ps.set.delete(h.i); else ps.set.add(h.i);
         ED.pIdx = h.i; psAvisar(); edDraw(); return;
       }
+      if (h && h.kind === 'anchor' && !e.altKey && L.p.pts[h.i] && L.p.pts[h.i].g && !(psVale(L) && ps.set.has(h.i))) {   // punto de un grupo: se elige el grupo entero
+        var gid = L.p.pts[h.i].g; ps = { id: L.id, ring: L.p.pts, set: new Set() };
+        L.p.pts.forEach(function (q, i) { if (q.g === gid) ps.set.add(i); }); return;
+      }
       if (!(h && h.kind === 'anchor' && psVale(L) && ps.set.has(h.i))) psLimpiar();   // un clic normal fuera de los elegidos: se sueltan
     }, true);
     var _pm = edPenMove;
@@ -13133,6 +13137,22 @@ function ksExtras169Init() {
         e.preventDefault(); e.stopImmediatePropagation();
         ps = { id: L.id, ring: L.p.pts, set: new Set(L.p.pts.map(function (_, i) { return i; })) }; psAvisar(); edDraw(); return;
       }
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'g' || e.key === 'G')) {
+        var S0 = psVale(L) ? Array.from(ps.set) : [];
+        if (e.shiftKey) {   // desagrupar: los elegidos, o el grupo del punto elegido
+          var gq = ED.pIdx >= 0 && L.p.pts[ED.pIdx] ? L.p.pts[ED.pIdx].g : null;
+          var T = S0.length ? S0 : (gq ? L.p.pts.map(function (q, i) { return q.g === gq ? i : -1; }).filter(function (i) { return i >= 0; }) : []);
+          if (!T.some(function (i) { return L.p.pts[i] && L.p.pts[i].g; })) return;
+          e.preventDefault(); e.stopImmediatePropagation();
+          edFlush(); edBefore(); T.forEach(function (i) { if (L.p.pts[i]) delete L.p.pts[i].g; }); edFlush(); edDraw();
+          try { edToast('Puntos desagrupados.'); } catch (x) {} return;
+        }
+        if (S0.length < 2) return;   // sin puntos elegidos: Ctrl+G sigue haciendo carpetas de capas
+        e.preventDefault(); e.stopImmediatePropagation();
+        var nid = 1; L.p.pts.forEach(function (q) { if (q.g >= nid) nid = q.g + 1; });
+        edFlush(); edBefore(); S0.forEach(function (i) { if (L.p.pts[i]) L.p.pts[i].g = nid; }); edFlush(); edDraw();
+        try { edToast('Puntos agrupados: un clic en cualquiera de ellos los elige todos. Ctrl+Mayús+G los desagrupa.'); } catch (x) {} return;
+      }
       if (e.key === 'Escape' && psVale(L)) { e.preventDefault(); e.stopImmediatePropagation(); psLimpiar(); edDraw(); return; }
       if (e.key.indexOf('Arrow') === 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         var S = psVale(L) ? Array.from(ps.set) : (ED.pIdx >= 0 && ED.pIdx < L.p.pts.length ? [ED.pIdx] : []); if (!S.length) return;
@@ -13144,12 +13164,25 @@ function ksExtras169Init() {
         edPathNorm(L); edFlush(); edSyncProps(); edDraw();
       }
     }, true);
+    var AZUL = '#29b6ff';
     function psPintar() {
-      var L = edSelL(); if (!psVale(L) || $('pageEd').hidden) return;
-      var g = edG, dpr = window.devicePixelRatio || 1; g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ps.set.forEach(function (i) { var q = L.p.pts[i]; if (!q) return; var A = scr(L, q.x, q.y);
-        g.fillStyle = COL; g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.fillRect(A.x - 5, A.y - 5, 10, 10); g.strokeRect(A.x - 5, A.y - 5, 10, 10); });
-      if (ps.set.size > 1) { var q0 = L.p.pts[Array.from(ps.set)[0]]; if (q0) { var A0 = scr(L, q0.x, q0.y); etiqueta(g, A0.x + 40, A0.y - 16, ps.set.size + ' puntos', null); } }
+      var L = edSelL(); if (!L || L.type !== 'path' || ED.tool !== 'pen' || $('pageEd').hidden) return;
+      var g = edG, dpr = window.devicePixelRatio || 1, sel = psVale(L) ? ps.set : null, grp = false;
+      g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      L.p.pts.forEach(function (q, i) { if (!q.g || (sel && sel.has(i))) return; grp = true;   // agrupados (sin elegir): aro azul
+        var A = scr(L, q.x, q.y); g.strokeStyle = AZUL; g.lineWidth = 1.5; g.beginPath(); g.arc(A.x, A.y, 6.5, 0, Math.PI * 2); g.stroke(); });
+      if (sel) {
+        var varios = sel.size > 1;
+        if (varios) { g.shadowColor = AZUL; g.shadowBlur = 9; }
+        sel.forEach(function (i) { var q = L.p.pts[i]; if (!q) return; var A = scr(L, q.x, q.y);
+          g.fillStyle = varios ? AZUL : '#9aa0a6'; g.strokeStyle = '#ffffff'; g.lineWidth = 1.5;
+          g.fillRect(A.x - 5, A.y - 5, 10, 10); g.shadowBlur = 0; g.strokeRect(A.x - 5, A.y - 5, 10, 10); if (varios) g.shadowBlur = 9; });
+        g.shadowBlur = 0;
+        if (varios) { var arr = Array.from(sel), q0 = L.p.pts[arr[0]], todos = arr.every(function (i) { return L.p.pts[i] && L.p.pts[i].g && L.p.pts[i].g === q0.g; });
+          if (q0) { var bx0 = Infinity, bx1 = -Infinity, by1 = -Infinity;   // debajo de los puntos elegidos
+            arr.forEach(function (i) { var q = L.p.pts[i]; if (!q) return; var A = scr(L, q.x, q.y); if (A.x < bx0) bx0 = A.x; if (A.x > bx1) bx1 = A.x; if (A.y > by1) by1 = A.y; });
+            etiqueta(g, (bx0 + bx1) / 2, by1 + 20, todos ? 'Grupo · ' + sel.size + ' puntos' : sel.size + ' puntos · Ctrl+G agrupa', null); } }
+      }
       g.restore();
     }
     var _p2 = edPaint;
@@ -13431,10 +13464,11 @@ ksExtras169Init();
       {el:'#edPapel', go:['#edPTabs [data-pane=layer]'], miss:'Elige antes una capa.', tx:'<b>Papel de la capa</b>: «Pieza» (se corta y se levanta en 3D: lleva cotas) o «Pegatina» (solo se imprime encima con la UV: sin cotas). Las imágenes son pegatinas.'},
       {el:'#edD3On', miss:'Elige antes una forma, un trazo o un texto.', tx:'Cuando tengas la pieza a medida, márcala como <b>🧊 Pieza 3D</b> con su grosor y mírala en la <b>Vista previa 3D</b>: así haces en Krafsti lo que otros hacen con Photoshop + una web + Tinkercad.'},
       {el:'#edCotasBtn', tx:'Las cotas son solo para mirar: <b>nunca salen</b> en el corte, en la impresión ni en ningún archivo exportado.'}]},
-    {t:'Mover varios puntos a la vez', d:'Componer: elegir varios puntos de un trazo (Ctrl+clic o Ctrl+A) y moverlos juntos arrastrando o con las flechas', s:[
+    {t:'Mover varios puntos a la vez', d:'Componer: elegir varios puntos de un trazo (Ctrl+clic o Ctrl+A), hacer con ellos un grupo fijo (Ctrl+G) y moverlos juntos arrastrando o con las flechas', s:[
       {el:'#edPenBtn', go:['#tabEd'], tx:'Elige el trazo y pulsa <b>Editar puntos</b> (o la herramienta <b>Pluma</b>). Si es una forma, se convierte en trazo.'},
       {el:'#edBed', tx:'<b>Ctrl+clic</b> (en Mac, Cmd+clic) sobre los puntos que quieras mover: se marcan en color. Otro Ctrl+clic en uno lo quita. <b>Ctrl+A</b> elige todos los puntos de ese contorno (por ejemplo, un agujero entero: tócalo antes para editarlo).'},
-      {el:'#edBed', tx:'<b>Arrastra</b> uno de los puntos marcados y se mueven todos juntos. Con las <b>flechas</b> se mueven de 1 en 1 píxel (con Mayúsculas, de 10 en 10). Esc o un clic fuera los suelta. Se deshace con Ctrl+Z.'}]},
+      {el:'#edBed', tx:'<b>Arrastra</b> uno de los puntos marcados y se mueven todos juntos. Con las <b>flechas</b> se mueven de 1 en 1 píxel (con Mayúsculas, de 10 en 10). Esc o un clic fuera los suelta. Se deshace con Ctrl+Z. Los puntos elegidos se ven en <b>azul</b> (uno solo, en gris).'},
+      {el:'#edBed', tx:'<b>Grupos de puntos</b>: con varios elegidos, <b>Ctrl+G</b> los agrupa (llevan un aro azul y se guardan con el proyecto). Después, <b>un clic en cualquiera</b> de ellos elige el grupo entero para arrastrarlo. <b>Ctrl+Mayús+G</b> los desagrupa; Alt+clic toca un solo punto del grupo.'}]},
     {t:'Relieve automático de una foto', d:'Vectorizar: la IA calcula el volumen (qué está cerca y qué lejos) para la eufyMake', s:[
       {el:'#drop', go:['#tabVec','#pageVec .ptabs [data-pane=img]'], tx:'Trae la foto. Si quieres solo la figura, quítale antes el fondo en <b>Retocar</b> y tráela de allí.'},
       {el:'label[for=m-rel]', go:['#pageVec .ptabs [data-pane=mode]'], tx:'Elige el modo <b>Relieve</b>.'},
