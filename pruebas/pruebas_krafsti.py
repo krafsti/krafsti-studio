@@ -961,6 +961,7 @@ async def main():
         pid = await ev("""()=>{ const P=__T.edPt; __T.edAddShape('rect'); const L=__T.edSelL(); L.type='path'; delete L.sh;
             L.p={pts:[P(-100,50),P(-60,-30),P(0,-60),P(60,-30),P(80,50)],closed:true,fill:{t:'solid',c1:'#2b6cb0',c2:'#000',c3:'#000',three:false,ang:0},sw:0,sc:'#000'};
             __T.edSyncProps(); __T.renderEdLayers(); __T.edDraw(); return L.id; }""")
+        await pg.wait_for_timeout(150)   # las cotas se calculan al pintar (requestAnimationFrame)
         k4 = await ev("()=>window.__krCotas.etiquetas().filter(l=>l.k==='lado').length")
         m2 = await MM('cambiar_capa', {'id': pid, 'lado': 5, 'largo_mm': 20})
         k5 = await ev("(i)=>{ const L=__T.edById(i); return Math.round(__T.pxMm(__T.cotaLados(L.p.pts,true,L.s)[4].largo)*10)/10; }", pid)
