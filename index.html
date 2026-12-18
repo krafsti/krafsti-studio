@@ -11556,7 +11556,7 @@ window.krAsk=function(msg,o){ o=o||{};
     if(L.type==='shape'){ o.forma=MCP_KIND[L.sh.kind]; if(L.sh.kind!=='line') o.relleno=mcpFill(L.sh); if(L.sh.sw) { o.contorno_mm=pxMm(L.sh.sw); o.color_contorno=L.sh.sc; } }
     if(L.type==='path'){ o.cerrado=!!L.p.closed; o.contornos=1+(L.p.more||[]).length; o.relleno=mcpFill(L.p); if(L.p.sw){ o.contorno_mm=pxMm(L.p.sw); o.color_contorno=L.p.sc; } }
     if(edBlendOf(L)) o.modo_fusion=ED_BLEND_NAME[L.blend]; if(L.fondo) o.fondo='sigue al lienzo';
-    if(L.free) o.proporcion='libre'; if(edAR(L)!==1) o.deformada=true; if(L.cut) o.linea_de_corte=true; if(L.d3&&L.d3.on) o.pieza_3d={grosor_mm:d3T(L),altura_mm:typeof L.d3.z==='number'?L.d3.z:'encima de lo de debajo'}; if(L.mask) o.con_mascara=true; if(L.chain) o.encadenada=true; if(L.fold) o.carpeta=L.foldName||'Carpeta'; if(L.tpl) o.plantilla=L.tpl.k; if(L.base) o.base_para_cortar=true; if(L.fx && L.fx.tint) o.pintada_de=L.fx.tint;
+    if(L.free) o.proporcion='libre'; if(edAR(L)!==1) o.deformada=true; if(L.cut) o.linea_de_corte=true; if(!L.fondo && !L.tz && !L.pad){ o.papel=cotaPapel(L); if(o.papel==='pieza') mcpCotas(L,o); } if(L.d3&&L.d3.on) o.pieza_3d={grosor_mm:d3T(L),altura_mm:typeof L.d3.z==='number'?L.d3.z:'encima de lo de debajo'}; if(L.mask) o.con_mascara=true; if(L.chain) o.encadenada=true; if(L.fold) o.carpeta=L.foldName||'Carpeta'; if(L.tpl) o.plantilla=L.tpl.k; if(L.base) o.base_para_cortar=true; if(L.fx && L.fx.tint) o.pintada_de=L.fx.tint;
     return o;
   }
   const mcpShort=L=>{ const o=mcpInfo(L); return `id ${o.id} (${o.tipo}${o.texto!==undefined?' «'+o.texto.replace(/\n/g,' / ')+'»':o.forma?' '+o.forma:''}${L.lname?', nombre «'+L.lname+'»':''})`+(o.ancho_mm!==undefined?`, centro en ${o.x_mm} × ${o.y_mm} mm, mide ${o.ancho_mm} × ${o.alto_mm} mm`:''); };
@@ -11708,6 +11708,11 @@ window.krAsk=function(msg,o){ o=o||{};
       mcpPlace(L,a); edFlush(); edSelChanged(); }
     return 'Imagen añadida: '+mcpShort(L)+'.'+(firstRect && a.lienzo_como_la_imagen ? ` El lienzo tomó su tamaño: ${mcpCanvasTx()}.` : '');
   };
+  function mcpCotas(L,o){   // (1.69) las cotas que ve el usuario con «Cotas», en mm
+    const N={w:'ancho_mm',h:'alto_mm',d:'diametro_mm',r:'radio_esquina_mm'};
+    if(L.type==='shape'){ const c={}; cotaForma(L.sh,L.s).forEach(q=>{ c[q.k==='w'&&L.sh.kind==='line'?'largo_mm':N[q.k]]=pxMm(q.largo); }); o.cotas=c; }
+    else if(L.type==='path' && L.p.pts.length<=40) o.cotas={lados:cotaLados(L.p.pts,L.p.closed,L.s).map(q=>({lado:q.i+1,largo_mm:pxMm(q.largo),...(q.curva?{curvo:true}:{})}))};
+  }
   MCP.cambiar_capa=async a=>{
     const L=mcpLayer(a.id); edFlush(); edBefore();
     if(a.nombre!==undefined){ if(L.fondo) throw mcpErr('El fondo se llama siempre «Fondo».'); const v=String(a.nombre||'').trim().slice(0,60); if(v && v!==edAutoName(L)) L.lname=v; else delete L.lname; }   // (1.66)
@@ -11716,6 +11721,14 @@ window.krAsk=function(msg,o){ o=o||{};
     const g=mcpNum(a,'giro'); if(g!==undefined && !edPinned(L) && !L.fondo) L.rot=g;
     if(a.modo_fusion!==undefined){ const k=mcpBlend(a.modo_fusion); if(k==='normal') delete L.blend; else L.blend=k; }
     if(a.linea_de_corte!==undefined){ if(!(L.type==='shape'||L.type==='path') || L.tz || L.pad) throw mcpErr('Solo una forma o un trazo puede ser la línea de corte.'); if(a.linea_de_corte) L.cut=true; else delete L.cut; }
+    if(a.papel!==undefined){ if(a.papel!=='pieza' && a.papel!=='pegatina') throw mcpErr('papel: «pieza» o «pegatina».'); if(L.fondo||L.tz||L.pad) throw mcpErr('Esta capa no tiene papel.');   // (1.69)
+      if(a.papel===cotaPapel({type:L.type})) delete L.papel; else L.papel=a.papel; }
+    if(a.lado!==undefined || a.largo_mm!==undefined){ if(L.type!=='path') throw mcpErr('lado y largo_mm son para los trazos (pluma); en las formas usa ancho_mm, alto_mm, diametro_mm o radio_esquina_mm.');
+      const n=+a.lado, v=mcpNum(a,'largo_mm',0.01,5000); if(!(n>=1) || v===undefined) throw mcpErr('Pasa lado (desde 1; mira «cotas» en ver_diseno) y largo_mm.');
+      const P=cotaFijarLado(L.p.pts,L.p.closed,Math.round(n)-1,mmPx(v),L.s); if(!P) throw mcpErr('Ese lado no existe o mide 0.'); L.p.pts=P; edPathNorm(L); }
+    for(const [k,f] of [['diametro_mm','d'],['radio_esquina_mm','r']]) if(a[k]!==undefined){
+      if(L.type!=='shape' || (f==='d' && L.sh.kind!=='ellipse') || (f==='r' && L.sh.kind!=='rect')) throw mcpErr(k+' es para '+(f==='d'?'los círculos':'los rectángulos')+'.');
+      const v=mcpNum(a,k,f==='r'?0:0.01,5000); if(f==='r' && v===0){ L.sh.rad=0; continue; } const S2=cotaFijarForma(L.sh,f,mmPx(v),L.s); if(!S2) throw mcpErr(k+' no válido.'); L.sh=S2; }
     if(a.pieza_3d!==undefined || a.grosor_mm!==undefined || a.altura_mm!==undefined){   // (1.65) capa 3D
       if(L.tz || L.pad || L.ref || L.fondo || edIsMask(L)) throw mcpErr('Esta capa no puede ser una pieza 3D (es un trazado, una referencia, el fondo o una máscara).');
       L.d3=Object.assign({on:true,t:3},L.d3||{});
@@ -12128,7 +12141,7 @@ window.krAsk=function(msg,o){ o=o||{};
       if(!W.length) throw mcpErr('Di qué buscar con alguna palabra más concreta (por ejemplo «fondo», «llavero», «láser»).');
       const stem=w=>w.length>5 ? w.slice(0,-2) : w.length>4 ? w.slice(0,-1) : w;
       // cómo lo dice la gente → cómo lo dice la Guía
-      const SIN={recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
+      const SIN={medid:['cotas','medidas','exactas'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
         laser:['corte','lightburn','vectoriz'],cort:['laser','corte'],grab:['laser','lineas','vectoriz'],dibuj:['lineas','vectoriz'],lapiz:['lineas'],
         impres:['eufymake','imprimir'],eufy:['eufymake','imprimir'],uv:['eufymake','imprimir'],'3d':['stl','3mf','impresora'],filament:['3mf','colores'],bambu:['3mf'],
         letra:['texto','fuente'],nombr:['texto','nombres'],tarta:['topper'],pastel:['topper'],boda:['topper','tema'],navidad:['adorno','tema'],
@@ -12692,6 +12705,334 @@ window.krAsk=function(msg,o){ o=o||{};
 })();
 ksExtras168Init();
 // <<< ks168
+// >>> ks169
+/* krafsti-studio 1.69 — cotas tipo Fusion 360 y papel de cada capa */
+
+function cotaLados(pts, closed, s) {
+  var out = [];
+  if (!Array.isArray(pts) || pts.length < 2) return out;
+  var n = pts.length;
+  var limite = closed ? n : n - 1;
+  for (var i = 0; i < limite; i++) {
+    var j = (i + 1) % n;
+    var a = pts[i];
+    var b = pts[j];
+    if (!a || !b) continue;
+    var dx = (b.x || 0) - (a.x || 0);
+    var dy = (b.y || 0) - (a.y || 0);
+    var largo = Math.sqrt(dx * dx + dy * dy) * (s || 1);
+    if (largo === 0) continue;
+    var curva = !!(a.ox || a.oy || b.ix || b.iy);
+    out.push({ i: i, j: j, largo: largo, curva: curva });
+  }
+  return out;
+}
+
+function cotaFijarLado(pts, closed, i, largo, s) {
+  if (!Array.isArray(pts) || pts.length < 2) return null;
+  if (!(largo > 0) || !(s > 0)) return null;
+  var n = pts.length;
+  var valido = closed ? (i >= 0 && i < n) : (i >= 0 && i < n - 1);
+  if (!valido) return null;
+  var j = (i + 1) % n;
+  var a = pts[i];
+  var b = pts[j];
+  if (!a || !b) return null;
+  var dx = (b.x || 0) - (a.x || 0);
+  var dy = (b.y || 0) - (a.y || 0);
+  var dist = Math.sqrt(dx * dx + dy * dy);
+  if (dist === 0) return null;
+  var factor = (largo / s) / dist;
+  var newB = Object.assign({}, b);
+  newB.x = a.x + dx * factor;
+  newB.y = a.y + dy * factor;
+  var copia = pts.slice();
+  copia[j] = newB;
+  return copia;
+}
+
+function cotaForma(sh, s) {
+  var out = [];
+  if (!sh || typeof sh !== 'object') return out;
+  var tipo = sh.kind || sh.type || '';
+  var w = sh.w || 0;
+  var h = sh.h || 0;
+  var rad = sh.rad || 0;
+
+  if (tipo === 'rect' || tipo === 'rectangle') {
+    out.push({ k: 'w', largo: w * s });
+    out.push({ k: 'h', largo: h * s });
+    if (rad > 0 && w > 0 && h > 0) {
+      var minWH = w < h ? w : h;
+      var rLargo = (minWH / 2) * (rad / 100) * s;
+      if (rLargo > 0) out.push({ k: 'r', largo: rLargo });
+    }
+  } else if (tipo === 'ellipse' || tipo === 'circle') {
+    if (Math.abs(w - h) < 0.5) {
+      out.push({ k: 'd', largo: ((w + h) / 2) * s });
+    } else {
+      out.push({ k: 'w', largo: w * s });
+      out.push({ k: 'h', largo: h * s });
+    }
+  } else if (tipo === 'poly' || tipo === 'polygon' || tipo === 'star' || tipo === 'estrella') {
+    out.push({ k: 'w', largo: w * s });
+    out.push({ k: 'h', largo: h * s });
+  } else if (tipo === 'line') {
+    out.push({ k: 'w', largo: w * s });
+  }
+  return out;
+}
+
+function cotaFijarForma(sh, k, largo, s) {
+  if (!sh || typeof sh !== 'object' || !(largo > 0) || !(s > 0)) return null;
+  var copy = Object.assign({}, sh);
+  if (copy.w == null) copy.w = 0;
+  if (copy.h == null) copy.h = 0;
+  if (copy.rad == null) copy.rad = 0;
+
+  if (k === 'w') {
+    copy.w = largo / s;
+  } else if (k === 'h') {
+    copy.h = largo / s;
+  } else if (k === 'd') {
+    copy.w = copy.h = largo / s;
+  } else if (k === 'r') {
+    var minWH = copy.w < copy.h ? copy.w : copy.h;
+    if (minWH <= 0) return null;
+    var percent = (largo / s) / (minWH / 2) * 100;
+    percent = percent > 100 ? 100 : (percent < 0 ? 0 : percent);
+    copy.rad = percent;
+  } else {
+    return null;
+  }
+  return copy;
+}
+
+function cotaPapel(L) {
+  if (!L || typeof L !== 'object') return 'pieza';
+  if (L.papel === 'pieza' || L.papel === 'pegatina') return L.papel;
+  if (L.type === 'img') return 'pegatina';
+  return 'pieza';
+}
+
+function cotaHueco(a, b) {
+  function separacion(v1_inicio, v1_fin, v2_inicio, v2_fin) {
+    if (v1_fin <= v2_inicio) return v2_inicio - v1_fin;
+    if (v2_fin <= v1_inicio) return v1_inicio - v2_fin;
+    return 0;
+  }
+  var h = separacion(a.x0, a.x1, b.x0, b.x1);
+  var v = separacion(a.y0, a.y1, b.y0, b.y1);
+  return { h: h, v: v };
+}
+
+function cotaLeer(texto) {
+  if (texto == null) return null;
+  var s = String(texto).trim();
+  if (!s) return null;
+  var sinEspacios = s.replace(/\s+/g, '');
+  var conPunto = sinEspacios.replace(',', '.');
+  var val = parseFloat(conPunto);
+  if (!isFinite(val) || !(val > 0)) return null;
+  return val;
+}
+
+// ---------- (1.69) parte visual: dibujo de las cotas, edición con un clic y papel de cada capa (Claude) ----------
+function ksExtras169Init() {
+  try {
+    if (typeof document === 'undefined') return;
+    var on = false, labs = [], box = null;
+    var COL = '#3fb3ac', BGC = '#1b1a17', TXC = '#ece7dc';
+    try { on = localStorage.getItem('krafsti-cotas') === '1'; } catch (e) {}
+
+    // --- botón «Cotas», en la fila de herramientas ---
+    var pv = document.getElementById('edPalBtn') || document.getElementById('edPv3d');   // arriba, junto a «Colores» (abajo ya no cabe)
+    if (pv && !document.getElementById('edCotasBtn')) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'edCotasBtn'; if (pv.id === 'edPv3d') b.className = 'pv3dbtn';
+      b.title = 'Ver y escribir las medidas de la capa elegida (como en Fusion 360). Un clic en una medida para cambiarla.';
+      b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8v8M21 8v8M3 12h18M6 9.5 3 12l3 2.5M18 9.5l3 2.5-3 2.5"/></svg>Cotas';
+      pv.parentNode.insertBefore(b, pv.nextSibling);
+    }
+    var btn = document.getElementById('edCotasBtn');
+    function syncBtn() { if (btn) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.classList.toggle('on', on); } }
+    syncBtn();
+    if (btn) btn.addEventListener('click', function () {
+      on = !on; syncBtn(); cerrarEditor();
+      try { localStorage.setItem('krafsti-cotas', on ? '1' : '0'); } catch (e) {}
+      edDraw();
+    });
+    window.__krCotas = { on: function (v) { if (v !== undefined) { on = !!v; syncBtn(); edDraw(); } return on; }, etiquetas: function () { return labs; }, abrir: function (i) { if (labs[i]) abrirEditor(labs[i]); } };
+
+    // --- medidas ---
+    var fmt = function (px) { return edFmtU(px) + ' ' + edUName(); };
+    function scr(L, x, y) { return edScr(edL2D(L, x, y)); }
+
+    // una cota entre dos puntos de pantalla, separada «off» px hacia fuera de c (centro)
+    function cota(g, A, B, c, off, txt, ed) {
+      var dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy); if (l < 4) return;
+      var nx = -dy / l, ny = dx / l, mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+      if ((mx - c.x) * nx + (my - c.y) * ny < 0) { nx = -nx; ny = -ny; }
+      var a = { x: A.x + nx * off, y: A.y + ny * off }, bb = { x: B.x + nx * off, y: B.y + ny * off }, ux = dx / l, uy = dy / l;
+      g.strokeStyle = COL; g.lineWidth = 1; g.beginPath();
+      g.moveTo(A.x + nx * 3, A.y + ny * 3); g.lineTo(a.x + nx * 4, a.y + ny * 4);
+      g.moveTo(B.x + nx * 3, B.y + ny * 3); g.lineTo(bb.x + nx * 4, bb.y + ny * 4);
+      g.moveTo(a.x, a.y); g.lineTo(bb.x, bb.y); g.stroke();
+      g.fillStyle = COL;   // flechas
+      [[a, 1], [bb, -1]].forEach(function (q) { var p = q[0], s = q[1]; g.beginPath(); g.moveTo(p.x, p.y);
+        g.lineTo(p.x + s * ux * 7 + nx * 3, p.y + s * uy * 7 + ny * 3); g.lineTo(p.x + s * ux * 7 - nx * 3, p.y + s * uy * 7 - ny * 3); g.closePath(); g.fill(); });
+      etiqueta(g, (a.x + bb.x) / 2, (a.y + bb.y) / 2, txt, ed);
+    }
+    function etiqueta(g, x, y, txt, ed) {
+      g.font = '600 11px system-ui, sans-serif';
+      var w = Math.ceil(g.measureText(txt).width) + 10, h = 17, r = { x: x - w / 2, y: y - h / 2, w: w, h: h };
+      g.fillStyle = BGC; g.strokeStyle = ed ? COL : '#77736b'; g.lineWidth = 1;
+      g.beginPath(); if (g.roundRect) g.roundRect(r.x, r.y, w, h, 4); else g.rect(r.x, r.y, w, h); g.fill(); g.stroke();
+      g.fillStyle = TXC; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, x, y + 0.5);
+      if (ed) { ed.r = r; ed.txt = txt; labs.push(ed); }
+    }
+    function cajaPant(bx) { var a = edScr({ x: bx.x0, y: bx.y0 }), c = edScr({ x: bx.x1, y: bx.y1 }); return { x0: a.x, y0: a.y, x1: c.x, y1: c.y }; }
+    function cotasCaja(g, L, off) {   // ancho arriba y alto a la izquierda de lo que se ve (sin girar)
+      var bx = edInkBox(L); if (!bx) return; var s = cajaPant(bx), c = { x: (s.x0 + s.x1) / 2, y: (s.y0 + s.y1) / 2 };
+      cota(g, { x: s.x0, y: s.y0 }, { x: s.x1, y: s.y0 }, c, off, fmt(bx.x1 - bx.x0), { L: L.id, k: 'caja', ax: 'w', px: bx.x1 - bx.x0 });
+      cota(g, { x: s.x0, y: s.y1 }, { x: s.x0, y: s.y0 }, c, off, fmt(bx.y1 - bx.y0), { L: L.id, k: 'caja', ax: 'h', px: bx.y1 - bx.y0 });
+    }
+
+    function pintar() {
+      labs = [];
+      if (!on || $('pageEd').hidden || ED.drawing !== null && ED.drawing !== undefined) return;
+      var SS = edSelSet(); if (!SS.length) return;
+      var g = edG, dpr = window.devicePixelRatio || 1;
+      g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      try {
+        if (SS.length === 2) {   // separación entre dos capas
+          var A = edInkBox(SS[0]), B = edInkBox(SS[1]);
+          if (A && B) { var hu = cotaHueco(A, B), a = cajaPant(A), bq = cajaPant(B);
+            if (hu.h > 0) { var l = a.x1 <= bq.x0 ? a : bq, r = l === a ? bq : a, y = (Math.max(a.y0, bq.y0) + Math.min(a.y1, bq.y1)) / 2;
+              if (Math.max(a.y0, bq.y0) > Math.min(a.y1, bq.y1)) y = (l.y0 + l.y1) / 2;
+              cota(g, { x: l.x1, y: y }, { x: r.x0, y: y }, { x: (l.x1 + r.x0) / 2, y: y - 1 }, 0, fmt(hu.h), null); }
+            if (hu.v > 0) { var t = a.y1 <= bq.y0 ? a : bq, d = t === a ? bq : a, x = (Math.max(a.x0, bq.x0) + Math.min(a.x1, bq.x1)) / 2;
+              if (Math.max(a.x0, bq.x0) > Math.min(a.x1, bq.x1)) x = (t.x0 + t.x1) / 2;
+              cota(g, { x: x, y: t.y1 }, { x: x, y: d.y0 }, { x: x - 1, y: (t.y1 + d.y0) / 2 }, 0, fmt(hu.v), null); } }
+        } else if (SS.length === 1) {
+          var L = SS[0];
+          if (L.vis && !L.tz && !L.pad && !L.fondo) {
+            if (L.type === 'img' || cotaPapel(L) === 'pegatina') {
+              var bx = edInkBox(L); if (bx) { var s = cajaPant(bx); etiqueta(g, s.x0 + 64, s.y0 - 14, 'Pegatina: sin cotas', null); }
+            } else if (L.type === 'shape') {
+              var sh = L.sh, w = sh.w / 2, h = sh.h / 2, C = scr(L, 0, 0), D = cotaForma(sh, L.s);
+              D.forEach(function (q) {
+                var ed = { L: L.id, k: 'forma', f: q.k, px: q.largo };
+                if (q.k === 'w') { if (sh.kind === 'line') cota(g, scr(L, -w, 0), scr(L, w, 0), { x: C.x, y: C.y + 50 }, 16, fmt(q.largo), ed);
+                                   else cota(g, scr(L, -w, -h), scr(L, w, -h), C, 16, fmt(q.largo), ed); }
+                else if (q.k === 'h') cota(g, scr(L, -w, h), scr(L, -w, -h), C, 16, fmt(q.largo), ed);
+                else if (q.k === 'd') cota(g, scr(L, -w, -h), scr(L, w, -h), C, 16, 'Ø ' + fmt(q.largo), ed);
+                else if (q.k === 'r') { var rl = Math.min(sh.w, sh.h) / 2 * (sh.rad || 0) / 100, P = scr(L, w - rl * 0.3, -h + rl * 0.3);
+                  etiqueta(g, P.x - 26, P.y + 18, 'R ' + fmt(q.largo), ed); }
+              });
+            } else if (L.type === 'path') {
+              var pts = L.p.pts || [];
+              if (pts.length <= 40) {
+                var C2 = scr(L, 0, 0);
+                cotaLados(pts, L.p.closed, L.s).forEach(function (q) {
+                  cota(g, scr(L, pts[q.i].x, pts[q.i].y), scr(L, pts[q.j].x, pts[q.j].y), C2, 14, (q.curva ? '≈ ' : '') + fmt(q.largo), { L: L.id, k: 'lado', i: q.i, px: q.largo });
+                });
+              }
+              cotasCaja(g, L, pts.length <= 40 ? 46 : 16);
+            } else if (L.type === 'text') cotasCaja(g, L, 16);
+          }
+        }
+      } catch (e) { console.error(e); }
+      g.restore();
+    }
+    var _p = edPaint;
+    edPaint = function () { _p.apply(this, arguments); try { pintar(); } catch (e) { console.error(e); } };
+
+    // --- escribir la medida exacta: un clic (o doble clic) en una medida ---
+    function labAt(e) {
+      if (!on || !labs.length) return null;
+      var r = edBed.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      for (var i = labs.length - 1; i >= 0; i--) { var q = labs[i].r; if (x >= q.x - 2 && x <= q.x + q.w + 2 && y >= q.y - 2 && y <= q.y + q.h + 2) return labs[i]; }
+      return null;
+    }
+    function cerrarEditor() { if (box) { var b0 = box; box = null; b0.remove(); } }
+    function abrirEditor(lab) {
+      cerrarEditor();
+      var r = edBed.getBoundingClientRect(), inp = document.createElement('input');
+      inp.type = 'text'; inp.id = 'edCotaIn'; inp.inputMode = 'decimal'; inp.setAttribute('aria-label', 'Medida exacta en ' + edUName());
+      inp.value = edFmtU(lab.px); inp.title = 'Escribe la medida (' + edUName() + ') y pulsa Intro. Esc para cancelar.';
+      inp.style.cssText = 'position:fixed;z-index:60;width:' + Math.max(70, lab.r.w + 16) + 'px;left:' + (r.left + lab.r.x + lab.r.w / 2 - Math.max(70, lab.r.w + 16) / 2) + 'px;top:' + (r.top + lab.r.y - 3) +
+        'px;height:23px;font:600 12px system-ui,sans-serif;text-align:center;background:' + BGC + ';color:' + TXC + ';border:2px solid ' + COL + ';border-radius:5px;padding:0 4px;box-sizing:border-box';
+      document.body.appendChild(inp); box = inp; inp.focus(); inp.select();
+      inp.addEventListener('keydown', function (e) {
+        e.stopPropagation();
+        if (e.key === 'Escape') { e.preventDefault(); cerrarEditor(); edBedFocusSafe(); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (aplicar(lab, inp.value)) { cerrarEditor(); edBedFocusSafe(); } else inp.style.borderColor = '#ff6b55'; }
+      });
+      inp.addEventListener('input', function () { inp.style.borderColor = COL; });
+      inp.addEventListener('blur', function () { setTimeout(function () { if (box === inp) cerrarEditor(); }, 0); });
+    }
+    function edBedFocusSafe() { try { if (typeof edBedFocus === 'function') edBedFocus(); } catch (e) {} }
+    function aplicar(lab, txt) {
+      var v = cotaLeer(txt); if (v === null) return false;
+      var px = v * edUpx(), L = edById(lab.L); if (!L || !(px > 0) || px > 1e6) return false;
+      var nuevo = null;
+      if (lab.k === 'lado') { nuevo = cotaFijarLado(L.p.pts, L.p.closed, lab.i, px, L.s); if (!nuevo) return false; }
+      else if (lab.k === 'forma') { nuevo = cotaFijarForma(L.sh, lab.f, px, L.s); if (!nuevo) return false;
+        if (nuevo.w > 8000 || nuevo.h > 8000) return false; }
+      edFlush(); edBefore();
+      if (lab.k === 'lado') { L.p.pts = nuevo; edPathNorm(L); }
+      else if (lab.k === 'forma') L.sh = nuevo;
+      else if (lab.k === 'caja') { if (edIsFree(L)) edSetSize1(L, lab.ax, px); else edSetSize(L, lab.ax, px); }
+      edFlush(); edSyncProps(); renderEdLayers(); edDraw();
+      return true;
+    }
+    edBed.addEventListener('pointerdown', function (e) {
+      var lab = labAt(e); if (!lab || e.button !== 0) return;
+      e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault();
+      abrirEditor(lab);
+    }, true);
+    edBed.addEventListener('dblclick', function (e) { if (labAt(e) || box) { e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault(); } }, true);
+    edBed.addEventListener('pointermove', function (e) { if (!ED.drag) edBed.style.cursor = labAt(e) ? 'text' : ''; });
+
+    // --- papel de cada capa (pestaña Capa, antes de «Pieza 3D») ---
+    var d3 = document.getElementById('edD3Wrap');
+    if (d3 && !document.getElementById('edPapelWrap')) {
+      var wr = document.createElement('div'); wr.className = 'field'; wr.id = 'edPapelWrap'; wr.hidden = true;
+      wr.innerHTML = '<label for="edPapel">Papel de la capa</label><select id="edPapel"><option value="pieza">Pieza: se corta y se levanta en 3D (lleva cotas)</option>' +
+        '<option value="pegatina">Pegatina: solo se imprime con la UV (sin cotas)</option></select>';
+      d3.parentNode.insertBefore(wr, d3);
+    }
+    var selP = document.getElementById('edPapel');
+    if (selP) selP.addEventListener('change', function () {
+      var L = edSelL(); if (!L) return;
+      edFlush(); edBefore();
+      if (selP.value === cotaPapel({ type: L.type })) delete L.papel; else L.papel = selP.value;
+      edFlush(); renderEdLayers(); edDraw();
+    });
+    var _s = edSyncProps;
+    edSyncProps = function () {
+      _s.apply(this, arguments);
+      try { var w = document.getElementById('edPapelWrap'); if (!w) return;
+        var SS = edSelSet(), L = SS.length === 1 ? SS[0] : null, ok = !!L && !L.fondo && !L.tz && !L.pad;
+        w.hidden = !ok; if (ok) selP.value = cotaPapel(L); } catch (e) {}
+    };
+    var _r = renderEdLayers;
+    renderEdLayers = function () {
+      _r.apply(this, arguments);
+      try { document.querySelectorAll('#edLayerList .edl2[data-id]').forEach(function (row) {
+        var L = edById(+row.dataset.id); if (!L || L.type === 'img' || cotaPapel(L) !== 'pegatina') return;
+        var k = row.querySelector('.kind'); if (k && k.textContent.indexOf('· Pegatina') < 0) k.textContent += ' · Pegatina'; }); } catch (e) {}
+    };
+  } catch (e) { console.error('ks169', e); }
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { cotaLados: cotaLados, cotaFijarLado: cotaFijarLado, cotaForma: cotaForma, cotaFijarForma: cotaFijarForma,
+    cotaPapel: cotaPapel, cotaHueco: cotaHueco, cotaLeer: cotaLeer };
+}
+ksExtras169Init();
+// <<< ks169
 })();
 </script>
 <script>
@@ -12921,6 +13262,13 @@ ksExtras168Init();
       {el:'#edBed', tx:'<b>Arrastra los tiradores</b> hasta donde quieras: mientras arrastras ves la medida en mm. Puedes encoger o también agrandar el lienzo; arrastrando por dentro del recuadro lo mueves entero. Se pega solo a los bordes de ahora (Alt para que no se pegue).'},
       {el:'#edCropFit', miss:'Pulsa antes «Recortar lienzo».', tx:'<b>A lo dibujado</b> ajusta el recuadro justo a todo lo que se ve. Así quitas el espacio sobrante de alrededor.'},
       {el:'#edCropOk', miss:'Pulsa antes «Recortar lienzo».', tx:'<b>Aceptar</b> (o Intro) recorta; <b>Cancelar</b> (o Esc) lo deja como estaba. Las capas no se mueven de su sitio: solo cambia el borde del lienzo. Se deshace con Ctrl+Z.'}]},
+    {t:'Medidas exactas con cotas (como en Fusion 360)', d:'Componer: ver y escribir las medidas de una forma, un trazo o un texto (lados, ancho, alto, diámetro) para dibujar a medida y luego levantarlo en 3D', s:[
+      {el:'#edCotasBtn', go:['#tabEd'], tx:'Arriba del lienzo, junto a «Colores», pulsa <b>Cotas</b>. Se queda encendido (también la próxima vez que abras la app); vuelve a pulsarlo para apagarlas.'},
+      {el:'#edBed', tx:'<b>Elige una capa</b>. En un rectángulo ves el ancho, el alto y el radio de las esquinas (R); en un círculo, el diámetro (Ø); en un trazo hecho con la pluma, <b>cada lado de punto a punto</b> y, más afuera, el ancho y el alto; en un texto, su ancho y alto. Las medidas van en la unidad de las reglas (mm, cm…). Si eliges dos capas, ves la distancia entre ellas.'},
+      {el:'#edBed', tx:'<b>Un clic en una medida</b> abre una casilla: escribe la medida exacta y pulsa Intro (Esc para cancelar). En un lado de un trazo, se mueve el punto del final de ese lado, en la misma dirección; el resto del dibujo no cambia. Se deshace con Ctrl+Z.'},
+      {el:'#edPapel', go:['#edPTabs [data-pane=layer]'], miss:'Elige antes una capa.', tx:'<b>Papel de la capa</b>: «Pieza» (se corta y se levanta en 3D: lleva cotas) o «Pegatina» (solo se imprime encima con la UV: sin cotas). Las imágenes son pegatinas.'},
+      {el:'#edD3On', miss:'Elige antes una forma, un trazo o un texto.', tx:'Cuando tengas la pieza a medida, márcala como <b>🧊 Pieza 3D</b> con su grosor y mírala en la <b>Vista previa 3D</b>: así haces en Krafsti lo que otros hacen con Photoshop + una web + Tinkercad.'},
+      {el:'#edCotasBtn', tx:'Las cotas son solo para mirar: <b>nunca salen</b> en el corte, en la impresión ni en ningún archivo exportado.'}]},
     {t:'Relieve automático de una foto', d:'Vectorizar: la IA calcula el volumen (qué está cerca y qué lejos) para la eufyMake', s:[
       {el:'#drop', go:['#tabVec','#pageVec .ptabs [data-pane=img]'], tx:'Trae la foto. Si quieres solo la figura, quítale antes el fondo en <b>Retocar</b> y tráela de allí.'},
       {el:'label[for=m-rel]', go:['#pageVec .ptabs [data-pane=mode]'], tx:'Elige el modo <b>Relieve</b>.'},

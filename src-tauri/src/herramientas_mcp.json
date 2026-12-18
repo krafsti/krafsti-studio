@@ -2,7 +2,7 @@
  {
   "name": "ver_diseno",
   "title": "Ver el diseño",
-  "description": "Describe dónde está el usuario y lo que hay abierto: la pestaña que tiene abierta (Componer, Vectorizar, Retocar o Convertir) y qué imagen tiene en Vectorizar o en Retocar; el lienzo de Componer (medidas en mm, rectangular o circular, fondo, resolución), el proyecto (nombre, si está guardado y dónde), las capas elegidas y la lista de capas de abajo arriba, con su id, tipo, posición y medida en mm, giro, color y, si es texto, lo que dice. Úsala al empezar, cuando el usuario diga «esta imagen» o «lo que tengo puesto», y siempre que necesites los id.",
+  "description": "Describe dónde está el usuario y lo que hay abierto: la pestaña que tiene abierta (Componer, Vectorizar, Retocar o Convertir) y qué imagen tiene en Vectorizar o en Retocar; el lienzo de Componer (medidas en mm, rectangular o circular, fondo, resolución), el proyecto (nombre, si está guardado y dónde), las capas elegidas y la lista de capas de abajo arriba, con su id, tipo, posición y medida en mm, giro, color y, si es texto, lo que dice. Úsala al empezar, cuando el usuario diga «esta imagen» o «lo que tengo puesto», y siempre que necesites los id. Cada capa dice su papel (pieza o pegatina) y, en formas y trazos, sus cotas en mm (lados de punto a punto, ancho, alto, diámetro, radio de esquina).",
   "inputSchema": {
    "type": "object",
    "properties": {}
@@ -341,7 +341,7 @@
  {
   "name": "cambiar_capa",
   "title": "Cambiar una capa",
-  "description": "Cambia una capa por su id: nombre, posición, medida, giro, opacidad, visible, bloqueada, color; en los textos, lo escrito, la fuente, el alto de letra o ponerlo alrededor del círculo; en las formas, relleno y contorno. También el modo de fusión. Solo cambia lo que se pasa. También marcar una forma o un trazo como ✂ línea de corte. Para estirar o aplastar (deformar), mantener_proporcion: false con ancho_mm y alto_mm.",
+  "description": "Cambia una capa por su id: nombre, posición, medida, giro, opacidad, visible, bloqueada, color; en los textos, lo escrito, la fuente, el alto de letra o ponerlo alrededor del círculo; en las formas, relleno y contorno. También el modo de fusión. Solo cambia lo que se pasa. También marcar una forma o un trazo como ✂ línea de corte. Para estirar o aplastar (deformar), mantener_proporcion: false con ancho_mm y alto_mm. Cotas (1.69): papel pieza/pegatina, el largo exacto de un lado de un trazo (lado + largo_mm), diametro_mm de un círculo y radio_esquina_mm de un rectángulo.",
   "inputSchema": {
    "type": "object",
    "required": [
@@ -463,6 +463,31 @@
       "string"
      ],
      "description": "A qué altura empieza la pieza 3D, en mm (0 = en la cama; negativo = hundida). «encima» = apoyada sobre lo que tiene debajo (lo normal: se apilan solas)."
+    },
+    "papel": {
+     "type": "string",
+     "enum": [
+      "pieza",
+      "pegatina"
+     ],
+     "description": "Papel de la capa: pieza (se corta y se levanta en 3D; lleva cotas) o pegatina (solo se imprime con la UV). Las imágenes son pegatinas por defecto."
+    },
+    "lado": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "En un trazo (pluma): número del lado a cambiar (desde 1, como en «cotas» de ver_diseno), con largo_mm. Se mueve el punto del final de ese lado en su misma dirección."
+    },
+    "largo_mm": {
+     "type": "number",
+     "description": "Largo exacto del lado indicado con lado."
+    },
+    "diametro_mm": {
+     "type": "number",
+     "description": "Diámetro exacto de un círculo."
+    },
+    "radio_esquina_mm": {
+     "type": "number",
+     "description": "Radio de las esquinas de un rectángulo (0 = esquinas vivas)."
     }
    }
   }

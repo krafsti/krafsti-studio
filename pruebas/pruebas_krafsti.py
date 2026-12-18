@@ -944,6 +944,36 @@ async def main():
               and fv[5] == [[0, 3], [3, 5]] and not f3['e'] and 'boca abajo' in f3['t'] and not f4['e'] and 'boca arriba' in f4['t']
               and cura == [False, True] and '3D' in gf['t'].split('\n')[0],
               [fui, fv, f3['t'][:90], f4['t'][:90], cura, gf['t'][:80]])
+        # (1.69) cotas: ver y escribir medidas (rectángulo, lado de un trazo), papel de cada capa, MCP y Guía
+        await MM('nuevo_diseno', {'ancho_mm': 150, 'alto_mm': 150, 'descartar_cambios': True})
+        await MM('anadir_forma', {'tipo': 'rectangulo', 'ancho_mm': 60, 'alto_mm': 30, 'x_mm': 75, 'y_mm': 75, 'color': '#d94f30'})
+        await pg.click('#tabEd'); rid = await ev("()=>__T.ED.layers[0].id")
+        await ev("(i)=>{ __T.ED.sel=i; __T.edSelChanged(); }", rid)
+        wmm = "(i)=>{ const L=__T.edById(i); return Math.round(__T.pxMm(L.sh.w*L.s)*10)/10; }"
+        k0 = await ev(wmm, rid)
+        await pg.click('#edCotasBtn'); await pg.wait_for_timeout(150)
+        k1 = await ev("()=>[document.getElementById('edCotasBtn').getAttribute('aria-pressed'), window.__krCotas.etiquetas().map(l=>l.f)]")
+        xy = await ev("()=>{ const l=window.__krCotas.etiquetas().find(x=>x.f==='w'), r=document.getElementById('edBed').getBoundingClientRect(); return [r.left+l.r.x+l.r.w/2, r.top+l.r.y+l.r.h/2]; }")
+        await pg.mouse.click(xy[0], xy[1]); await pg.fill('#edCotaIn', '45'); await pg.press('#edCotaIn', 'Enter'); await pg.wait_for_timeout(150)
+        k2 = await ev("(i)=>[__T.ED.sel===i, !document.getElementById('edCotaIn')]", rid); k2.append(await ev(wmm, rid))
+        await ev("()=>__T.edUndo()"); k3 = await ev(wmm, rid)
+        m1 = await MM('cambiar_capa', {'id': rid, 'radio_esquina_mm': 5})
+        pid = await ev("""()=>{ const P=__T.edPt; __T.edAddShape('rect'); const L=__T.edSelL(); L.type='path'; delete L.sh;
+            L.p={pts:[P(-100,50),P(-60,-30),P(0,-60),P(60,-30),P(80,50)],closed:true,fill:{t:'solid',c1:'#2b6cb0',c2:'#000',c3:'#000',three:false,ang:0},sw:0,sc:'#000'};
+            __T.edSyncProps(); __T.renderEdLayers(); __T.edDraw(); return L.id; }""")
+        k4 = await ev("()=>window.__krCotas.etiquetas().filter(l=>l.k==='lado').length")
+        m2 = await MM('cambiar_capa', {'id': pid, 'lado': 5, 'largo_mm': 20})
+        k5 = await ev("(i)=>{ const L=__T.edById(i); return Math.round(__T.pxMm(__T.cotaLados(L.p.pts,true,L.s)[4].largo)*10)/10; }", pid)
+        v1 = await MM('ver_diseno', {})
+        await pg.click('#edPTabs [data-pane=layer]'); await pg.select_option('#edPapel', 'pegatina'); await pg.wait_for_timeout(100)
+        k6 = await ev("(i)=>[__T.edById(i).papel, window.__krCotas.etiquetas().length, document.querySelector('#edLayerList .edl2.sel .kind').textContent.includes('Pegatina')]", pid)
+        gq = await MM('guia', {'buscar': 'poner medidas exactas como en fusion'})
+        await pg.click('#edCotasBtn')
+        check('(1.69) cotas: medidas de la forma y de cada lado de un trazo, un clic para escribir la medida (deshacer), papel pieza/pegatina, MCP (lado, radio, ver_diseno) y receta',
+              k1[0] == 'true' and k1[1] == ['w', 'h'] and k2 == [True, True, 45.0] and k3 == k0 and not m1['e'] and k4 == 5 and not m2['e'] and k5 == 20.0
+              and 'radio_esquina_mm' in v1['t'] and 'pegatina' not in v1['t'].split('radio_esquina_mm')[0][-400:] and k6 == ['pegatina', 0, True]
+              and 'Medidas exactas con cotas' in gq['t'].split('\n')[0],
+              [k0, k1, k2, k3, m1['t'][:80], k4, m2['t'][:80], k5, v1['t'][:200], k6, gq['t'][:60]])
         # (1.67) recortar el lienzo a mano y pegatina con borde liso
         await MM('nuevo_diseno', {'ancho_mm': 200, 'alto_mm': 150, 'descartar_cambios': True})
         await MM('anadir_forma', {'tipo': 'rectangulo', 'ancho_mm': 60, 'alto_mm': 30, 'x_mm': 120, 'y_mm': 90, 'color': '#d94f30'})
