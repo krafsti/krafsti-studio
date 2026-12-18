@@ -341,7 +341,7 @@
  {
   "name": "cambiar_capa",
   "title": "Cambiar una capa",
-  "description": "Cambia una capa por su id: nombre, posición, medida, giro, opacidad, visible, bloqueada, color; en los textos, lo escrito, la fuente, el alto de letra o ponerlo alrededor del círculo; en las formas, relleno y contorno. También el modo de fusión. Solo cambia lo que se pasa. También marcar una forma o un trazo como ✂ línea de corte. Para estirar o aplastar (deformar), mantener_proporcion: false con ancho_mm y alto_mm. Cotas (1.69): papel pieza/pegatina, el largo exacto de un lado de un trazo (lado + largo_mm), diametro_mm de un círculo y radio_esquina_mm de un rectángulo.",
+  "description": "Cambia una capa por su id: nombre, posición, medida, giro, opacidad, visible, bloqueada, color; en los textos, lo escrito, la fuente, el alto de letra o ponerlo alrededor del círculo; en las formas, relleno y contorno. También el modo de fusión. Solo cambia lo que se pasa. También marcar una forma o un trazo como ✂ línea de corte. Para estirar o aplastar (deformar), mantener_proporcion: false con ancho_mm y alto_mm. Cotas (1.69): papel pieza/pegatina, el largo exacto de un lado de un trazo (lado + largo_mm), diametro_mm de un círculo y radio_esquina_mm de un rectángulo; mover un agujero (agujero + distancias a las paredes o centrar).",
   "inputSchema": {
    "type": "object",
    "required": [
@@ -366,11 +366,11 @@
     "centrar": {
      "type": "string",
      "enum": [
-      "ambos",
       "horizontal",
-      "vertical"
+      "vertical",
+      "los_dos"
      ],
-     "description": "Centrarla en el lienzo."
+     "description": "Centrar el agujero en la pieza."
     },
     "ancho_mm": {
      "type": "number",
@@ -488,6 +488,31 @@
     "radio_esquina_mm": {
      "type": "number",
      "description": "Radio de las esquinas de un rectángulo (0 = esquinas vivas)."
+    },
+    "agujero": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "En un trazo con agujeros (tras «Restar»): número del agujero (desde 1, como en «cotas.agujeros» de ver_diseno) para moverlo con a_la_izquierda_mm, a_la_derecha_mm, arriba_mm, abajo_mm (distancia a la pared de fuera) o centrar."
+    },
+    "a_la_izquierda_mm": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Distancia del agujero a la pared izquierda."
+    },
+    "a_la_derecha_mm": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Distancia del agujero a la pared derecha."
+    },
+    "arriba_mm": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Distancia del agujero a la pared de arriba."
+    },
+    "abajo_mm": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Distancia del agujero a la pared de abajo."
     }
    }
   }

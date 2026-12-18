@@ -11711,7 +11711,11 @@ window.krAsk=function(msg,o){ o=o||{};
   function mcpCotas(L,o){   // (1.69) las cotas que ve el usuario con «Cotas», en mm
     const N={w:'ancho_mm',h:'alto_mm',d:'diametro_mm',r:'radio_esquina_mm'};
     if(L.type==='shape'){ const c={}; cotaForma(L.sh,L.s).forEach(q=>{ c[q.k==='w'&&L.sh.kind==='line'?'largo_mm':N[q.k]]=pxMm(q.largo); }); o.cotas=c; }
-    else if(L.type==='path' && L.p.pts.length<=40) o.cotas={lados:cotaLados(L.p.pts,L.p.closed,L.s).map(q=>({lado:q.i+1,largo_mm:pxMm(q.largo),...(q.curva?{curvo:true}:{})}))};
+    else if(L.type==='path'){ const AN=cotaAnillos(L.p.pts,L.p.more), rg=k=>k<0?L.p.pts:L.p.more[k], fo=rg(AN.fuera); o.cotas={};
+      if(fo && fo.length<=40) o.cotas.lados=cotaLados(fo,AN.fuera<0?L.p.closed:true,L.s).map(q=>({lado:q.i+1,largo_mm:pxMm(q.largo),...(q.curva?{curvo:true}:{})}));
+      if(fo && AN.agujeros.length){ const ob=cotaCaja(fo); o.cotas.agujeros=AN.agujeros.slice(0,30).map((k,n)=>{ const b=cotaCaja(rg(k)), w=(b.x1-b.x0)*L.s, h=(b.y1-b.y0)*L.s;
+        return {agujero:n+1, ...(cotaRedondo(rg(k))?{diametro_mm:pxMm((w+h)/2)}:{ancho_mm:pxMm(w),alto_mm:pxMm(h)}),
+          a_la_izquierda_mm:pxMm((b.x0-ob.x0)*L.s), a_la_derecha_mm:pxMm((ob.x1-b.x1)*L.s), arriba_mm:pxMm((b.y0-ob.y0)*L.s), abajo_mm:pxMm((ob.y1-b.y1)*L.s)}; }); } }
   }
   MCP.cambiar_capa=async a=>{
     const L=mcpLayer(a.id); edFlush(); edBefore();
@@ -11725,7 +11729,17 @@ window.krAsk=function(msg,o){ o=o||{};
       if(a.papel===cotaPapel({type:L.type})) delete L.papel; else L.papel=a.papel; }
     if(a.lado!==undefined || a.largo_mm!==undefined){ if(L.type!=='path') throw mcpErr('lado y largo_mm son para los trazos (pluma); en las formas usa ancho_mm, alto_mm, diametro_mm o radio_esquina_mm.');
       const n=+a.lado, v=mcpNum(a,'largo_mm',0.01,5000); if(!(n>=1) || v===undefined) throw mcpErr('Pasa lado (desde 1; mira «cotas» en ver_diseno) y largo_mm.');
-      const P=cotaFijarLadoRecto(L.p.pts,L.p.closed,Math.round(n)-1,mmPx(v),L.s); if(!P) throw mcpErr('Ese lado no existe o mide 0.'); L.p.pts=P; edPathNorm(L); }
+      const AN=cotaAnillos(L.p.pts,L.p.more), k=AN.fuera, P=cotaFijarLadoRecto(k<0?L.p.pts:L.p.more[k],k<0?L.p.closed:true,Math.round(n)-1,mmPx(v),L.s);
+      if(!P) throw mcpErr('Ese lado no existe o mide 0.'); if(k<0) L.p.pts=P; else L.p.more[k]=P; edPathNorm(L); }
+    if(a.agujero!==undefined){   // (1.69) mover un agujero: distancia a las paredes o centrado
+      if(L.type!=='path') throw mcpErr('agujero es para los trazos con agujeros (por ejemplo, tras «Restar»).');
+      const AN=cotaAnillos(L.p.pts,L.p.more), k=AN.agujeros[Math.round(+a.agujero)-1]; if(k===undefined) throw mcpErr('Ese agujero no existe: mira «cotas.agujeros» en ver_diseno.');
+      const fo=AN.fuera<0?L.p.pts:L.p.more[AN.fuera], o=cotaCaja(fo), R=k<0?L.p.pts:L.p.more[k], b=cotaCaja(R); let dx=0, dy=0;
+      const mm=key=>{ const v=mcpNum(a,key,0,5000); return v===undefined?undefined:mmPx(v)/L.s; };
+      const iz=mm('a_la_izquierda_mm'), de=mm('a_la_derecha_mm'), ar=mm('arriba_mm'), ab=mm('abajo_mm');
+      if(a.centrar==='horizontal'||a.centrar==='los_dos'||a.centrar===true) dx=(o.x0+o.x1)/2-(b.x0+b.x1)/2; else if(iz!==undefined) dx=o.x0+iz-b.x0; else if(de!==undefined) dx=o.x1-de-b.x1;
+      if(a.centrar==='vertical'||a.centrar==='los_dos'||a.centrar===true) dy=(o.y0+o.y1)/2-(b.y0+b.y1)/2; else if(ar!==undefined) dy=o.y0+ar-b.y0; else if(ab!==undefined) dy=o.y1-ab-b.y1;
+      const N=cotaMoverAnillo(R,dx,dy); if(k<0) L.p.pts=N; else L.p.more[k]=N; edPathNorm(L); }
     for(const [k,f] of [['diametro_mm','d'],['radio_esquina_mm','r']]) if(a[k]!==undefined){
       if(L.type!=='shape' || (f==='d' && L.sh.kind!=='ellipse') || (f==='r' && L.sh.kind!=='rect')) throw mcpErr(k+' es para '+(f==='d'?'los círculos':'los rectángulos')+'.');
       const v=mcpNum(a,k,f==='r'?0:0.01,5000); if(f==='r' && v===0){ L.sh.rad=0; continue; } const S2=cotaFijarForma(L.sh,f,mmPx(v),L.s); if(!S2) throw mcpErr(k+' no válido.'); L.sh=S2; }
@@ -12141,11 +12155,11 @@ window.krAsk=function(msg,o){ o=o||{};
       if(!W.length) throw mcpErr('Di qué buscar con alguna palabra más concreta (por ejemplo «fondo», «llavero», «láser»).');
       const stem=w=>w.length>5 ? w.slice(0,-2) : w.length>4 ? w.slice(0,-1) : w;
       // cómo lo dice la gente → cómo lo dice la Guía
-      const SIN={medid:['cotas','medidas','exactas'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
+      const SIN={medid:['cotas','medidas','exactas'],agujer:['cotas','agujeros'],centr:['cotas','centrar'],punt:['puntos','varios'],vari:['varios','puntos'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
         laser:['corte','lightburn','vectoriz'],cort:['laser','corte'],grab:['laser','lineas','vectoriz'],dibuj:['lineas','vectoriz'],lapiz:['lineas'],
         impres:['eufymake','imprimir'],eufy:['eufymake','imprimir'],uv:['eufymake','imprimir'],'3d':['stl','3mf','impresora'],filament:['3mf','colores'],bambu:['3mf'],
         letra:['texto','fuente'],nombr:['texto','nombres'],tarta:['topper'],pastel:['topper'],boda:['topper','tema'],navidad:['adorno','tema'],
-        pegatin:['pegatina'],sticker:['pegatina'],agrand:['ampliar'],borros:['ampliar'],pequen:['ampliar'],relieve:['relieve'],grosor:['3d','grosor'],extru:['3d','grosor'],levant:['3d','grosor'],apil:['3d'],tinkercad:['3d'],sombr:['sombras'],volum:['relieve','profundidad','sombras'],volte:['boca','abajo'],reves:['boca','abajo'],cama:['boca','abajo'],lisa:['boca','abajo'],orca:['3d','stl','3mf'],lamin:['3d','stl','3mf'],slicer:['3d','stl','3mf'],encuadr:['lienzo'],sobrant:['lienzo'],margen:['lienzo'],agrup:['carpeta'],grupo:['carpeta'],renombr:['nombre'],etiquet:['nombre'],llam:['nombre'],orden:['nombre','carpeta'],organiz:['nombre','carpeta'],deform:['proporcion'],estir:['proporcion'],aplast:['proporcion'],proporci:['proporcion'],candad:['proporcion'],ensanch:['proporcion'],alarg:['proporcion'],junt:['carpeta','encadenar'],tematic:['tema'],navidad:['tema'],boda:['tema'],cumple:['tema'],profund:['relieve','automatico'],automat:['automatico'],spray:['plantillas'],stencil:['plantillas'],
+        pegatin:['pegatina'],sticker:['pegatina'],agrand:['ampliar'],borros:['ampliar'],pequen:['ampliar'],relieve:['relieve'],grosor:['3d','grosor'],extru:['3d','grosor'],levant:['3d','grosor'],apil:['3d'],tinkercad:['3d'],sombr:['sombras'],volum:['relieve','profundidad','sombras'],volte:['boca','abajo'],reves:['boca','abajo'],cama:['boca','abajo'],lisa:['boca','abajo'],orca:['3d','stl','3mf'],lamin:['3d','stl','3mf'],slicer:['3d','stl','3mf'],encuadr:['lienzo'],sobrant:['lienzo'],margen:['lienzo'],agrup:['carpeta'],grupo:['carpeta'],renombr:['nombre'],etiquet:['nombre'],llam:['nombre'],orden:['nombre','carpeta'],organiz:['nombre','carpeta'],deform:['proporcion'],estir:['proporcion'],aplast:['proporcion'],proporci:['proporcion'],candad:['proporcion'],ensanch:['proporcion'],alarg:['proporcion'],junt:['carpeta','encadenar','varios','puntos'],tematic:['tema'],navidad:['tema'],boda:['tema'],cumple:['tema'],profund:['relieve','automatico'],automat:['automatico'],spray:['plantillas'],stencil:['plantillas'],
         guard:['guardar'],abrir:['guardar'],imprent:['cmyk'],pdf:['cmyk','importar'],illustrator:['importar'],svg:['importar','vectoriz']};
       const sc=G.map((g,i)=>{ const T=mcpNorm(g.t+' '+g.d), S=mcpNorm(g.s.map(s=>mcpPlain(s.tx)).join(' ')); let n=0;
         W.forEach(w=>{ const st=stem(w); if(T.includes(st)) n+=3; if(S.includes(st)) n+=1;
@@ -12766,6 +12780,29 @@ function cotaFijarLadoRecto(pts, closed, i, largo, s) {
   return r;
 }
 
+// (Claude) contornos de un trazo: el más grande es la pared de fuera; los demás, agujeros.
+function cotaCaja(r) {
+  var b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  for (var i = 0; i < r.length; i++) { var q = r[i]; if (q.x < b.x0) b.x0 = q.x; if (q.x > b.x1) b.x1 = q.x; if (q.y < b.y0) b.y0 = q.y; if (q.y > b.y1) b.y1 = q.y; }
+  return b;
+}
+// devuelve {fuera, agujeros}: -1 = L.p.pts, 0.. = L.p.more[i]
+function cotaAnillos(pts, more) {
+  var R = [-1].concat((more || []).map(function (_, i) { return i; })), best = -1, ba = -1;
+  R.forEach(function (k) { var r = k < 0 ? pts : more[k]; if (!r || r.length < 3) return; var b = cotaCaja(r), a = (b.x1 - b.x0) * (b.y1 - b.y0); if (a > ba) { ba = a; best = k; } });
+  return { fuera: best, agujeros: R.filter(function (k) { var r = k < 0 ? pts : more[k]; return k !== best && r && r.length >= 3; }) };
+}
+// ¿el contorno es un círculo? (todos sus puntos a la misma distancia del centro, ±4 %)
+function cotaRedondo(r) {
+  if (!r || r.length < 8) return false; var b = cotaCaja(r), w = b.x1 - b.x0, h = b.y1 - b.y0;
+  if (!(w > 0) || Math.abs(w - h) / Math.max(w, h) >= 0.03) return false;
+  var cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2, rr = (w + h) / 4;
+  for (var i = 0; i < r.length; i++) if (Math.abs(Math.hypot(r[i].x - cx, r[i].y - cy) - rr) > rr * 0.04) return false;
+  return true;
+}
+// copia del contorno r movido dx, dy (los tiradores son relativos: no cambian)
+function cotaMoverAnillo(r, dx, dy) { return r.map(function (q) { var n = Object.assign({}, q); n.x = q.x + dx; n.y = q.y + dy; return n; }); }
+
 function cotaForma(sh, s) {
   var out = [];
   if (!sh || typeof sh !== 'object') return out;
@@ -12916,8 +12953,7 @@ function ksExtras169Init() {
     function anilloInfo(L, r) {
       var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       r.forEach(function (q) { if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; });
-      var w = (x1 - x0) * L.s, h = (y1 - y0) * L.s, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, red = r.length >= 8 && w > 0 && Math.abs(w - h) / Math.max(w, h) < 0.03;
-      if (red) { var rr = (w + h) / 4 / L.s; r.forEach(function (q) { if (Math.abs(Math.hypot(q.x - cx, q.y - cy) - rr) > rr * 0.04) red = false; }); }
+      var w = (x1 - x0) * L.s, h = (y1 - y0) * L.s, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, red = cotaRedondo(r);
       return { cx: cx, cy: cy, w: w, h: h, x0: x0, x1: x1, y0: y0, y1: y1, red: red };
     }
 
@@ -12954,24 +12990,34 @@ function ksExtras169Init() {
                   etiqueta(g, P.x - 26, P.y + 18, 'R ' + fmt(q.largo), ed); }
               });
             } else if (L.type === 'path') {
-              var pts = L.p.pts || [], ib = edInkBox(L), sinW = false, sinH = false;
-              if (pts.length <= 40) {
-                var C2 = scr(L, 0, 0);
-                cotaLados(pts, L.p.closed, L.s).forEach(function (q) {
-                  var A = edL2D(L, pts[q.i].x, pts[q.i].y), B = edL2D(L, pts[q.j].x, pts[q.j].y);
-                  if (ib && !q.curva) {   // un lado recto que ya mide todo el ancho o todo el alto: no se repite fuera
+              var AN = cotaAnillos(L.p.pts, L.p.more), anillo = function (k) { return k < 0 ? L.p.pts : L.p.more[k]; };
+              var ib = edInkBox(L), sinW = false, sinH = false, fo = AN.fuera < 0 ? L.p.pts : L.p.more[AN.fuera];
+              var lados = function (k, off, c, mira) {   // cotas de cada lado del contorno k
+                var r = anillo(k), cer = k < 0 ? L.p.closed : true; if (!r || r.length > 40) return false;
+                cotaLados(r, cer, L.s).forEach(function (q) {
+                  var A = edL2D(L, r[q.i].x, r[q.i].y), B = edL2D(L, r[q.j].x, r[q.j].y);
+                  if (mira && ib && !q.curva) {   // un lado recto que ya mide todo el ancho o todo el alto: no se repite fuera
                     if (Math.abs(A.y - B.y) < 0.5 && Math.abs(q.largo - (ib.x1 - ib.x0)) <= Math.max(3, q.largo * 0.01)) sinW = true;
                     if (Math.abs(A.x - B.x) < 0.5 && Math.abs(q.largo - (ib.y1 - ib.y0)) <= Math.max(3, q.largo * 0.01)) sinH = true;
                   }
-                  cota(g, edScr(A), edScr(B), C2, 14, (q.curva ? '≈ ' : '') + fmt(q.largo), { L: L.id, k: 'lado', i: q.i, px: q.largo });
+                  cota(g, edScr(A), edScr(B), c, off, (q.curva ? '≈ ' : '') + fmt(q.largo), { L: L.id, k: 'lado', ring: k, i: q.i, px: q.largo });
                 });
-              }
-              (L.p.more || []).slice(0, 30).forEach(function (r, ri) {
-                if (r.length < 3) return; var a = anilloInfo(L, r), P = scr(L, a.cx, a.cy);
-                if (a.red) cota(g, scr(L, a.x0, a.cy), scr(L, a.x1, a.cy), { x: P.x, y: P.y + 1 }, 0, 'Ø ' + fmt((a.w + a.h) / 2), { L: L.id, k: 'agujero', ri: ri, px: (a.w + a.h) / 2 });
+                return true;
+              };
+              var hayLados = fo && lados(AN.fuera, 14, scr(L, 0, 0), true), ob = fo ? cotaCaja(fo) : null;
+              AN.agujeros.slice(0, 30).forEach(function (k) {
+                var r = anillo(k), a = anilloInfo(L, r), P = scr(L, a.cx, a.cy);
+                if (k < 0 && ED.tool === 'pen' && !a.red) lados(k, 10, P, false);   // el agujero que se está editando: sus lados
+                else if (a.red) cota(g, scr(L, a.x0, a.cy), scr(L, a.x1, a.cy), { x: P.x, y: P.y + 1 }, 0, 'Ø ' + fmt((a.w + a.h) / 2), { L: L.id, k: 'agujero', ring: k, px: (a.w + a.h) / 2 });
                 else etiqueta(g, P.x, P.y, fmt(a.w) + ' × ' + fmt(a.h), null);
+                if (!ob) return;   // posición: desde la pared más cercana, en horizontal y en vertical
+                var gi = a.x0 - ob.x0, gd = ob.x1 - a.x1, ga = a.y0 - ob.y0, gb = ob.y1 - a.y1;
+                if (Math.min(gi, gd) > 0.01) { var izq = gi <= gd + 0.01, x0 = izq ? ob.x0 : a.x1, x1 = izq ? a.x0 : ob.x1, yy = a.y0 + (a.y1 - a.y0) * 0.22;   // en la parte de arriba del agujero: no pisa su medida ni la del lado
+                  cota(g, scr(L, x0, yy), scr(L, x1, yy), scr(L, (x0 + x1) / 2, yy + 1), 0, fmt((izq ? gi : gd) * L.s), { L: L.id, k: 'pos', ring: k, ax: 'x', lado: izq ? 'ini' : 'fin', px: (izq ? gi : gd) * L.s }); }
+                if (Math.min(ga, gb) > 0.01) { var arr = ga <= gb + 0.01, y0 = arr ? ob.y0 : a.y1, y1 = arr ? a.y0 : ob.y1, xx = a.x0 + (a.x1 - a.x0) * 0.78;
+                  cota(g, scr(L, xx, y0), scr(L, xx, y1), scr(L, xx + 1, (y0 + y1) / 2), 0, fmt((arr ? ga : gb) * L.s), { L: L.id, k: 'pos', ring: k, ax: 'y', lado: arr ? 'ini' : 'fin', px: (arr ? ga : gb) * L.s }); }
               });
-              cotasCaja(g, L, pts.length <= 40 ? 46 : 16, sinW, sinH);
+              cotasCaja(g, L, hayLados ? 46 : 16, sinW, sinH);
             } else if (L.type === 'text') cotasCaja(g, L, 16);
           }
         }
@@ -12988,7 +13034,7 @@ function ksExtras169Init() {
       for (var i = labs.length - 1; i >= 0; i--) { var q = labs[i].r; if (x >= q.x - 2 && x <= q.x + q.w + 2 && y >= q.y - 2 && y <= q.y + q.h + 2) return labs[i]; }
       return null;
     }
-    function cerrarEditor() { if (box) { var b0 = box; box = null; b0.remove(); } }
+    function cerrarEditor() { if (box) { var b0 = box; box = null; if (b0._extra) b0._extra.remove(); b0.remove(); } }
     function abrirEditor(lab) {
       cerrarEditor();
       var r = edBed.getBoundingClientRect(), inp = document.createElement('input');
@@ -12996,7 +13042,16 @@ function ksExtras169Init() {
       inp.value = edFmtU(lab.px); inp.title = 'Escribe la medida (' + edUName() + ') y pulsa Intro. Esc para cancelar.';
       inp.style.cssText = 'position:fixed;z-index:60;width:' + Math.max(70, lab.r.w + 16) + 'px;left:' + (r.left + lab.r.x + lab.r.w / 2 - Math.max(70, lab.r.w + 16) / 2) + 'px;top:' + (r.top + lab.r.y - 3) +
         'px;height:23px;font:600 12px system-ui,sans-serif;text-align:center;background:' + BGC + ';color:' + TXC + ';border:2px solid ' + COL + ';border-radius:5px;padding:0 4px;box-sizing:border-box';
-      document.body.appendChild(inp); box = inp; inp.focus(); inp.select();
+      document.body.appendChild(inp); box = inp;
+      if (lab.k === 'pos') {   // botón «Centrar» al lado
+        var cb = document.createElement('button'); cb.type = 'button'; cb.id = 'edCotaCentro'; cb.textContent = 'Centrar';
+        cb.title = 'Centrar el agujero en la pieza en esta dirección';
+        cb.style.cssText = 'position:fixed;z-index:60;left:' + (parseFloat(inp.style.left) + parseFloat(inp.style.width) + 4) + 'px;top:' + inp.style.top +
+          ';height:23px;font:600 12px system-ui,sans-serif;background:' + COL + ';color:#10201f;border:0;border-radius:5px;padding:0 8px;cursor:pointer';
+        cb.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); aplicar(lab, '__centro'); cerrarEditor(); edBedFocusSafe(); });
+        document.body.appendChild(cb); inp._extra = cb;
+      }
+      inp.focus(); inp.select();
       inp.addEventListener('keydown', function (e) {
         e.stopPropagation();
         if (e.key === 'Escape') { e.preventDefault(); cerrarEditor(); edBedFocusSafe(); }
@@ -13007,20 +13062,30 @@ function ksExtras169Init() {
     }
     function edBedFocusSafe() { try { if (typeof edBedFocus === 'function') edBedFocus(); } catch (e) {} }
     function aplicar(lab, txt) {
-      var v = cotaLeer(txt); if (v === null) return false;
-      var px = v * edUpx(), L = edById(lab.L); if (!L || !(px > 0) || px > 1e6) return false;
-      var nuevo = null;
-      if (lab.k === 'lado') { nuevo = cotaFijarLadoRecto(L.p.pts, L.p.closed, lab.i, px, L.s); if (!nuevo) return false; }
+      var L = edById(lab.L); if (!L) return false;
+      var centro = txt === '__centro', v = centro ? 1 : cotaLeer(txt); if (v === null) return false;
+      var px = v * edUpx(); if (!(px > 0) || px > 1e6) return false;
+      var R = lab.ring === undefined ? null : (lab.ring < 0 ? L.p.pts : (L.p.more || [])[lab.ring]), nuevo = null;
+      if (lab.ring !== undefined && !R) return false;
+      if (lab.k === 'lado') { nuevo = cotaFijarLadoRecto(R, lab.ring < 0 ? L.p.closed : true, lab.i, px, L.s); if (!nuevo) return false; }
       else if (lab.k === 'forma') { nuevo = cotaFijarForma(L.sh, lab.f, px, L.s); if (!nuevo) return false;
         if (nuevo.w > 8000 || nuevo.h > 8000) return false; }
-      else if (lab.k === 'agujero') { var R = (L.p.more || [])[lab.ri]; if (!R || !(lab.px > 0)) return false; }
+      else if (lab.k === 'agujero') { if (!(lab.px > 0)) return false; var ai = anilloInfo(L, R), f = px / lab.px;
+        nuevo = R.map(function (q) { var n = Object.assign({}, q); n.x = ai.cx + (q.x - ai.cx) * f; n.y = ai.cy + (q.y - ai.cy) * f;
+          n.ix = q.ix * f; n.iy = q.iy * f; n.ox = q.ox * f; n.oy = q.oy * f; return n; }); }   // se agranda o encoge desde su centro
+      else if (lab.k === 'pos') {   // mover el agujero: distancia a la pared, o centrado en ese eje
+        var AN = cotaAnillos(L.p.pts, L.p.more), fo = AN.fuera < 0 ? L.p.pts : L.p.more[AN.fuera]; if (!fo || fo === R) return false;
+        var o = cotaCaja(fo), b = cotaCaja(R), gl = px / L.s, x = lab.ax === 'x', d;
+        if (centro) d = x ? (o.x0 + o.x1) / 2 - (b.x0 + b.x1) / 2 : (o.y0 + o.y1) / 2 - (b.y0 + b.y1) / 2;
+        else if (x) d = lab.lado === 'ini' ? o.x0 + gl - b.x0 : o.x1 - gl - b.x1;
+        else d = lab.lado === 'ini' ? o.y0 + gl - b.y0 : o.y1 - gl - b.y1;
+        nuevo = cotaMoverAnillo(R, x ? d : 0, x ? 0 : d); }
       edFlush(); edBefore();
-      if (lab.k === 'lado') { L.p.pts = nuevo; edPathNorm(L); }
-      else if (lab.k === 'forma') L.sh = nuevo;
-      else if (lab.k === 'agujero') {   // se agranda o encoge desde su centro
-        var R2 = L.p.more[lab.ri], ai = anilloInfo(L, R2), f = px / lab.px;
-        R2.forEach(function (q) { q.x = ai.cx + (q.x - ai.cx) * f; q.y = ai.cy + (q.y - ai.cy) * f; q.ix *= f; q.iy *= f; q.ox *= f; q.oy *= f; });
+      if (lab.k === 'lado' || lab.k === 'agujero' || lab.k === 'pos') {
+        if (lab.ring < 0) L.p.pts = nuevo; else L.p.more[lab.ring] = nuevo;
+        psLimpiar(); edPathNorm(L);
       }
+      else if (lab.k === 'forma') L.sh = nuevo;
       else if (lab.k === 'caja') { if (edIsFree(L)) edSetSize1(L, lab.ax, px); else edSetSize(L, lab.ax, px); }
       edFlush(); edSyncProps(); renderEdLayers(); edDraw();
       return true;
@@ -13032,6 +13097,63 @@ function ksExtras169Init() {
     }, true);
     edBed.addEventListener('dblclick', function (e) { if (labAt(e) || box) { e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault(); } }, true);
     edBed.addEventListener('pointermove', function (e) { if (!ED.drag) edBed.style.cursor = labAt(e) ? 'text' : ''; });
+
+    // --- varios puntos a la vez (Editar puntos): Ctrl+clic los elige, Ctrl+A todos; se arrastran juntos o con las flechas ---
+    var ps = { id: null, ring: null, set: new Set() }, psAviso = false;
+    function psLimpiar() { ps = { id: null, ring: null, set: new Set() }; }
+    function psVale(L) { return !!L && L.type === 'path' && ED.tool === 'pen' && ED.drawing === null && ps.id === L.id && ps.ring === L.p.pts && ps.set.size > 0; }
+    function psEmpezar(L) { if (ps.id !== L.id || ps.ring !== L.p.pts) ps = { id: L.id, ring: L.p.pts, set: new Set(ED.pIdx >= 0 && ED.pIdx < L.p.pts.length ? [ED.pIdx] : []) }; }
+    function psAvisar() { if (psAviso) return; psAviso = true;
+      try { edToast('Varios puntos: Ctrl+clic añade o quita, Ctrl+A los elige todos; arrastra uno o usa las flechas (Mayús: 10) para moverlos juntos.'); } catch (e) {} }
+    window.__krCotas.puntos = function () { var L = edSelL(); return psVale(L) ? Array.from(ps.set).sort(function (a, b) { return a - b; }) : []; };
+    edBed.addEventListener('pointerdown', function (e) {
+      if (ED.tool !== 'pen' || ED.drawing !== null || e.button !== 0) return;
+      var L = edSelL(); if (!L || L.type !== 'path' || !L.vis || L.lock) { psLimpiar(); return; }
+      var r = edBed.getBoundingClientRect(), h = edPenHit(L, e.clientX - r.left, e.clientY - r.top);
+      if (e.ctrlKey || e.metaKey) {
+        if (!h || h.kind !== 'anchor') return;
+        e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault();
+        psEmpezar(L); if (ps.set.has(h.i)) ps.set.delete(h.i); else ps.set.add(h.i);
+        ED.pIdx = h.i; psAvisar(); edDraw(); return;
+      }
+      if (!(h && h.kind === 'anchor' && psVale(L) && ps.set.has(h.i))) psLimpiar();   // un clic normal fuera de los elegidos: se sueltan
+    }, true);
+    var _pm = edPenMove;
+    edPenMove = function (d, p, e) {
+      var L = edById(d.id), grp = d.k === 'penPt' && psVale(L) && ps.set.has(d.idx) && ps.set.size > 1, o = grp ? { x: L.p.pts[d.idx].x, y: L.p.pts[d.idx].y } : null;
+      _pm.apply(this, arguments);
+      if (grp) { var q0 = L.p.pts[d.idx], dx = q0.x - o.x, dy = q0.y - o.y;
+        ps.set.forEach(function (i) { if (i !== d.idx && L.p.pts[i]) { L.p.pts[i].x += dx; L.p.pts[i].y += dy; } }); edDraw(); }
+    };
+    window.addEventListener('keydown', function (e) {
+      if (ED.tool !== 'pen' || ED.drawing !== null || $('pageEd').hidden) return;
+      var tg = e.target, tn = tg && tg.tagName; if (tn === 'INPUT' || tn === 'TEXTAREA' || tn === 'SELECT' || (tg && tg.isContentEditable)) return;
+      var L = edSelL(); if (!L || L.type !== 'path' || L.lock) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'a' || e.key === 'A')) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        ps = { id: L.id, ring: L.p.pts, set: new Set(L.p.pts.map(function (_, i) { return i; })) }; psAvisar(); edDraw(); return;
+      }
+      if (e.key === 'Escape' && psVale(L)) { e.preventDefault(); e.stopImmediatePropagation(); psLimpiar(); edDraw(); return; }
+      if (e.key.indexOf('Arrow') === 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        var S = psVale(L) ? Array.from(ps.set) : (ED.pIdx >= 0 && ED.pIdx < L.p.pts.length ? [ED.pIdx] : []); if (!S.length) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        var st = (e.shiftKey ? 10 : 1) / (L.s || 1), dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0;
+        var c = Math.cos(-(L.rot || 0) * Math.PI / 180), sn = Math.sin(-(L.rot || 0) * Math.PI / 180), lx = dx * c - dy * sn, ly = dx * sn + dy * c;   // la flecha va en la pantalla aunque la capa esté girada
+        if (L.fh) lx = -lx; if (L.fv) ly = -ly;
+        edFlush(); edBefore(); S.forEach(function (i) { var q = L.p.pts[i]; if (q) { q.x += lx; q.y += ly; } });
+        edPathNorm(L); edFlush(); edSyncProps(); edDraw();
+      }
+    }, true);
+    function psPintar() {
+      var L = edSelL(); if (!psVale(L) || $('pageEd').hidden) return;
+      var g = edG, dpr = window.devicePixelRatio || 1; g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ps.set.forEach(function (i) { var q = L.p.pts[i]; if (!q) return; var A = scr(L, q.x, q.y);
+        g.fillStyle = COL; g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.fillRect(A.x - 5, A.y - 5, 10, 10); g.strokeRect(A.x - 5, A.y - 5, 10, 10); });
+      if (ps.set.size > 1) { var q0 = L.p.pts[Array.from(ps.set)[0]]; if (q0) { var A0 = scr(L, q0.x, q0.y); etiqueta(g, A0.x + 40, A0.y - 16, ps.set.size + ' puntos', null); } }
+      g.restore();
+    }
+    var _p2 = edPaint;
+    edPaint = function () { _p2.apply(this, arguments); try { psPintar(); } catch (e) { console.error(e); } };
 
     // --- papel de cada capa (pestaña Capa, antes de «Pieza 3D») ---
     var d3 = document.getElementById('edD3Wrap');
@@ -13067,7 +13189,8 @@ function ksExtras169Init() {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { cotaLados: cotaLados, cotaFijarLado: cotaFijarLado, cotaForma: cotaForma, cotaFijarForma: cotaFijarForma,
-    cotaPapel: cotaPapel, cotaHueco: cotaHueco, cotaLeer: cotaLeer, cotaFijarLadoRecto: cotaFijarLadoRecto };
+    cotaPapel: cotaPapel, cotaHueco: cotaHueco, cotaLeer: cotaLeer, cotaFijarLadoRecto: cotaFijarLadoRecto,
+    cotaCaja: cotaCaja, cotaAnillos: cotaAnillos, cotaRedondo: cotaRedondo, cotaMoverAnillo: cotaMoverAnillo };
 }
 ksExtras169Init();
 // <<< ks169
@@ -13304,9 +13427,14 @@ ksExtras169Init();
       {el:'#edCotasBtn', go:['#tabEd'], tx:'Arriba del lienzo, junto a «Colores», pulsa <b>Cotas</b>. Se queda encendido (también la próxima vez que abras la app); vuelve a pulsarlo para apagarlas.'},
       {el:'#edBed', tx:'<b>Elige una capa</b>. En un rectángulo ves el ancho, el alto y el radio de las esquinas (R); en un círculo, el diámetro (Ø); en un trazo hecho con la pluma, <b>cada lado de punto a punto</b> y, más afuera, el ancho y el alto; en un texto, su ancho y alto. Las medidas van en la unidad de las reglas (mm, cm…). Si eliges dos capas, ves la distancia entre ellas.'},
       {el:'#edBed', tx:'<b>Un clic en una medida</b> abre una casilla: escribe la medida exacta y pulsa Intro (Esc para cancelar). En un lado de un trazo, se mueve el punto del final de ese lado, en la misma dirección; el resto del dibujo no cambia. Se deshace con Ctrl+Z.'},
+      {el:'#edBed', tx:'<b>Agujeros</b> (después de «Restar»): un agujero redondo lleva su <b>Ø</b>, y cada agujero, su <b>distancia a la pared</b> más cercana en horizontal y en vertical. Un clic en esa distancia para escribirla, o el botón <b>Centrar</b> para ponerlo en medio de la pieza en esa dirección.'},
       {el:'#edPapel', go:['#edPTabs [data-pane=layer]'], miss:'Elige antes una capa.', tx:'<b>Papel de la capa</b>: «Pieza» (se corta y se levanta en 3D: lleva cotas) o «Pegatina» (solo se imprime encima con la UV: sin cotas). Las imágenes son pegatinas.'},
       {el:'#edD3On', miss:'Elige antes una forma, un trazo o un texto.', tx:'Cuando tengas la pieza a medida, márcala como <b>🧊 Pieza 3D</b> con su grosor y mírala en la <b>Vista previa 3D</b>: así haces en Krafsti lo que otros hacen con Photoshop + una web + Tinkercad.'},
       {el:'#edCotasBtn', tx:'Las cotas son solo para mirar: <b>nunca salen</b> en el corte, en la impresión ni en ningún archivo exportado.'}]},
+    {t:'Mover varios puntos a la vez', d:'Componer: elegir varios puntos de un trazo (Ctrl+clic o Ctrl+A) y moverlos juntos arrastrando o con las flechas', s:[
+      {el:'#edPenBtn', go:['#tabEd'], tx:'Elige el trazo y pulsa <b>Editar puntos</b> (o la herramienta <b>Pluma</b>). Si es una forma, se convierte en trazo.'},
+      {el:'#edBed', tx:'<b>Ctrl+clic</b> (en Mac, Cmd+clic) sobre los puntos que quieras mover: se marcan en color. Otro Ctrl+clic en uno lo quita. <b>Ctrl+A</b> elige todos los puntos de ese contorno (por ejemplo, un agujero entero: tócalo antes para editarlo).'},
+      {el:'#edBed', tx:'<b>Arrastra</b> uno de los puntos marcados y se mueven todos juntos. Con las <b>flechas</b> se mueven de 1 en 1 píxel (con Mayúsculas, de 10 en 10). Esc o un clic fuera los suelta. Se deshace con Ctrl+Z.'}]},
     {t:'Relieve automático de una foto', d:'Vectorizar: la IA calcula el volumen (qué está cerca y qué lejos) para la eufyMake', s:[
       {el:'#drop', go:['#tabVec','#pageVec .ptabs [data-pane=img]'], tx:'Trae la foto. Si quieres solo la figura, quítale antes el fondo en <b>Retocar</b> y tráela de allí.'},
       {el:'label[for=m-rel]', go:['#pageVec .ptabs [data-pane=mode]'], tx:'Elige el modo <b>Relieve</b>.'},

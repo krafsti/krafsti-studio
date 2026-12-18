@@ -975,6 +975,41 @@ async def main():
               and 'radio_esquina_mm' in v1['t'] and 'pegatina' not in v1['t'].split('radio_esquina_mm')[0][-400:] and k6 == ['pegatina', 0, True]
               and 'Medidas exactas con cotas' in gq['t'].split('\n')[0],
               [k0, k1, k2, k3, m1['t'][:80], k4, m2['t'][:80], k5, v1['t'][:200], k6, gq['t'][:60]])
+        # (1.69) agujeros: posición (distancia a la pared, Centrar), MCP agujero; varios puntos (Ctrl+A, Ctrl+clic, flechas)
+        await MM('nuevo_diseno', {'ancho_mm': 150, 'alto_mm': 150, 'descartar_cambios': True})
+        await pg.click('#tabEd')
+        await ev("""()=>{ __T.edAddShape('rect'); const L=__T.edSelL(); L.sh.w=__T.mmPx(100)/L.s; L.sh.h=__T.mmPx(70)/L.s; L.x=900; L.y=900; }""")
+        ra = await ev("()=>__T.ED.sel")
+        await ev("""()=>{ __T.edAddShape('ellipse'); const L=__T.edSelL(); L.sh.w=L.sh.h=__T.mmPx(15)/L.s; L.x=1050; L.y=850; }""")
+        await ev("(i)=>__T.edToggleMulti(__T.edById(i))", ra); await ev("()=>__T.edBoolDo('minus')"); await pg.wait_for_timeout(900)
+        if not await ev("()=>window.__krCotas.on()"): await pg.click('#edCotasBtn')
+        await pg.wait_for_timeout(150)
+        h1 = await ev("()=>window.__krCotas.etiquetas().filter(l=>l.k!=='lado').map(l=>l.k+(l.ax||''))")
+        ix = await ev("()=>window.__krCotas.etiquetas().findIndex(l=>l.k==='pos'&&l.ax==='y')")
+        await ev("(i)=>window.__krCotas.abrir(i)", ix); await pg.click('#edCotaCentro'); await pg.wait_for_timeout(150)
+        v2 = json.loads((await MM('ver_diseno', {}))['t'])
+        ag = [c for c in v2['capas_de_abajo_arriba'] if c.get('cotas', {}).get('agujeros')][0]['cotas']['agujeros'][0]
+        m3 = await MM('cambiar_capa', {'id': await ev("()=>__T.ED.sel"), 'agujero': 1, 'a_la_izquierda_mm': 12})
+        v3 = json.loads((await MM('ver_diseno', {}))['t'])
+        ag3 = [c for c in v3['capas_de_abajo_arriba'] if c.get('cotas', {}).get('agujeros')][0]['cotas']['agujeros'][0]
+        await ev("()=>__T.edEditPoints(__T.edSelL())"); await pg.wait_for_timeout(100)
+        await pg.keyboard.press('Control+a'); p1 = await ev("()=>window.__krCotas.puntos().length")
+        n0 = await ev("()=>__T.edSelL().p.pts.length")
+        await pg.keyboard.press('Escape'); p2 = await ev("()=>window.__krCotas.puntos().length")
+        pp = await ev("""()=>{ const L=__T.edSelL(), r=document.getElementById('edBed').getBoundingClientRect();
+            return L.p.pts.map((q,i)=>{ const s=__T.edScr(__T.edL2D(L,q.x,q.y)); return [q.x, r.left+s.x, r.top+s.y]; }); }""")
+        pp = sorted(pp, key=lambda q: -q[0])[:2]
+        for q in pp:
+            await pg.keyboard.down('Control'); await pg.mouse.click(q[1], q[2]); await pg.keyboard.up('Control')
+        p3 = await ev("()=>window.__krCotas.puntos().length")
+        w0 = await ev("()=>Math.round(__T.pxMm(__T.edInkBox(__T.edSelL()).x1-__T.edInkBox(__T.edSelL()).x0))")
+        for _ in range(6): await pg.keyboard.press('Shift+ArrowRight')
+        w1 = await ev("()=>Math.round(__T.pxMm(__T.edInkBox(__T.edSelL()).x1-__T.edInkBox(__T.edSelL()).x0))")
+        await ev("()=>__T.edSetTool('move')")
+        check('(1.69) agujeros: Ø y distancia a las paredes, Centrar y por MCP; varios puntos con Ctrl+A / Ctrl+clic y flechas',
+              sorted(h1) == ['agujero', 'posx', 'posy'] and ag.get('diametro_mm') == 15 and ag['arriba_mm'] == ag['abajo_mm'] and not m3['e']
+              and ag3['a_la_izquierda_mm'] == 12 and p1 == n0 == 4 and p2 == 0 and p3 == 2 and w1 - w0 == 5,
+              [h1, ag, m3['t'][:60], ag3, p1, n0, p2, p3, w0, w1])
         # (1.67) recortar el lienzo a mano y pegatina con borde liso
         await MM('nuevo_diseno', {'ancho_mm': 200, 'alto_mm': 150, 'descartar_cambios': True})
         await MM('anadir_forma', {'tipo': 'rectangulo', 'ancho_mm': 60, 'alto_mm': 30, 'x_mm': 120, 'y_mm': 90, 'color': '#d94f30'})
