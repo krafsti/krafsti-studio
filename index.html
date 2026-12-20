@@ -7197,6 +7197,8 @@ window.krAsk=function(msg,o){ o=o||{};
     edBoolBusy=true; document.querySelectorAll('[data-bool],#edBoolShape,#edToTz').forEach(b=>b.disabled=true);
     edToast('Preparando la forma…'); await new Promise(r=>setTimeout(r,30));
     try{
+      const gOld=[];   // puntos agrupados (Ctrl+G), en coordenadas del lienzo, para pasarlos a la forma nueva
+      SS.forEach(A=>{ if(A.type!=='path'||!A.p) return; [A.p.pts].concat(A.p.more||[]).forEach(r=>(r||[]).forEach(q=>{ if(q&&q.g){ const w=edL2D(A,q.x,q.y); gOld.push({x:w.x,y:w.y,k:A.id+':'+q.g}); } })); });
       const notes=new Set(), regs=[];
       for(const A of SS) regs.push(await bqRegion(A,notes));
       const C=CL(), CT=C.ClipType, ct={union:CT.ctUnion,minus:CT.ctDifference,inter:CT.ctIntersection,xor:CT.ctXor}[op];
@@ -7233,6 +7235,10 @@ window.krAsk=function(msg,o){ o=o||{};
                p:{pts:P(rings[0]),closed:true,fill:st.fill,sw:st.sw,sc:st.sc}};
       if(rings.length>1) N.p.more=rings.slice(1).map(P);
       if(src.so) N.so=JSON.parse(JSON.stringify(src.so));
+      if(gOld.length){ const all=[N.p.pts].concat(N.p.more||[]), ids=new Map(), cnt=new Map();
+        gOld.forEach(o=>{ let best=null,bd=Infinity; all.forEach(r=>r.forEach(q=>{ const d=Math.hypot(q.x+N.x-o.x,q.y+N.y-o.y); if(d<bd){bd=d;best=q;} }));
+          if(best && bd<=1 && !best.g){ if(!ids.has(o.k)) ids.set(o.k,ids.size+1); best.g=ids.get(o.k); cnt.set(best.g,(cnt.get(best.g)||0)+1); } });
+        all.forEach(r=>r.forEach(q=>{ if(q.g && (cnt.get(q.g)||0)<2) delete q.g; })); }
       if(op==='tz'){   // un trazado: la capa se queda como estaba
         edFlush(); edBefore(); edTzFrom(N,src); edFlush(); edSelChanged(); edRPane('paths');
         edToast(`Guardado como «${N.name}» en Trazados (${rings.length===1?'un contorno':rings.length+' contornos'}). La capa sigue igual.`); return; }
@@ -12786,6 +12792,25 @@ function cotaCaja(r) {
   for (var i = 0; i < r.length; i++) { var q = r[i]; if (q.x < b.x0) b.x0 = q.x; if (q.x > b.x1) b.x1 = q.x; if (q.y < b.y0) b.y0 = q.y; if (q.y > b.y1) b.y1 = q.y; }
   return b;
 }
+// distancia desde (x,y) hasta el contorno r siguiendo un eje ('x'|'y') en un sentido (+1|-1); Infinity si no lo cruza.
+// Los lados curvos se parten en 16 tramos (bez(a,b,t) -> [x,y]; si no se da, se toman rectos).
+function cotaRayo(r, x, y, ax, sg, bez) {
+  var best = Infinity, n = r.length;
+  function tramo(ax0, ay0, bx0, by0) {
+    var u0 = ax === 'x' ? ay0 : ax0, u1 = ax === 'x' ? by0 : bx0, c = ax === 'x' ? y : x;
+    if ((u0 - c) * (u1 - c) > 0 || u0 === u1) return;
+    var t = (c - u0) / (u1 - u0), v = ax === 'x' ? ax0 + (bx0 - ax0) * t : ay0 + (by0 - ay0) * t;
+    var d = (v - (ax === 'x' ? x : y)) * sg;
+    if (d >= -1e-6 && d < best) best = Math.max(0, d);
+  }
+  for (var i = 0; i < n; i++) {
+    var a = r[i], b = r[(i + 1) % n];
+    if (bez && (a.ox || a.oy || b.ix || b.iy)) { var pr = [a.x, a.y];
+      for (var k = 1; k <= 16; k++) { var q = k === 16 ? [b.x, b.y] : bez(a, b, k / 16); tramo(pr[0], pr[1], q[0], q[1]); pr = q; } }
+    else tramo(a.x, a.y, b.x, b.y);
+  }
+  return best;
+}
 // devuelve {fuera, agujeros}: -1 = L.p.pts, 0.. = L.p.more[i]
 function cotaAnillos(pts, more) {
   var R = [-1].concat((more || []).map(function (_, i) { return i; })), best = -1, ba = -1;
@@ -12917,6 +12942,7 @@ function ksExtras169Init() {
     window.__krCotas = { on: function (v) { if (v !== undefined) { on = !!v; syncBtn(); edDraw(); } return on; }, etiquetas: function () { return labs; }, abrir: function (i) { if (labs[i]) abrirEditor(labs[i]); } };
 
     // --- medidas ---
+    window.__krCotas.rayo = cotaRayo;
     var fmt = function (px) { return edFmtU(px) + ' ' + edUName(); };
     function scr(L, x, y) { return edScr(edL2D(L, x, y)); }
 
@@ -13011,11 +13037,13 @@ function ksExtras169Init() {
                 else if (a.red) cota(g, scr(L, a.x0, a.cy), scr(L, a.x1, a.cy), { x: P.x, y: P.y + 1 }, 0, 'Ø ' + fmt((a.w + a.h) / 2), { L: L.id, k: 'agujero', ring: k, px: (a.w + a.h) / 2 });
                 else etiqueta(g, P.x, P.y, fmt(a.w) + ' × ' + fmt(a.h), null);
                 if (!ob) return;   // posición: desde la pared más cercana, en horizontal y en vertical
+                var BZ = typeof edBez === 'function' ? edBez : null, tol = 0.5 / Math.max(L.s || 1, 1e-6);
+                var aprox = function (x, y, ax, sg, caja) { var d = cotaRayo(fo, x, y, ax, sg, BZ); return !(Math.abs(d - caja) <= tol) ? '≈ ' : ''; };
                 var gi = a.x0 - ob.x0, gd = ob.x1 - a.x1, ga = a.y0 - ob.y0, gb = ob.y1 - a.y1;
                 if (Math.min(gi, gd) > 0.01) { var izq = gi <= gd + 0.01, x0 = izq ? ob.x0 : a.x1, x1 = izq ? a.x0 : ob.x1, yy = a.y0 + (a.y1 - a.y0) * 0.22;   // en la parte de arriba del agujero: no pisa su medida ni la del lado
-                  cota(g, scr(L, x0, yy), scr(L, x1, yy), scr(L, (x0 + x1) / 2, yy + 1), 0, fmt((izq ? gi : gd) * L.s), { L: L.id, k: 'pos', ring: k, ax: 'x', lado: izq ? 'ini' : 'fin', px: (izq ? gi : gd) * L.s }); }
+                  cota(g, scr(L, x0, yy), scr(L, x1, yy), scr(L, (x0 + x1) / 2, yy + 1), 0, aprox(izq ? a.x0 : a.x1, yy, 'x', izq ? -1 : 1, izq ? gi : gd) + fmt((izq ? gi : gd) * L.s), { L: L.id, k: 'pos', ring: k, ax: 'x', lado: izq ? 'ini' : 'fin', px: (izq ? gi : gd) * L.s }); }
                 if (Math.min(ga, gb) > 0.01) { var arr = ga <= gb + 0.01, y0 = arr ? ob.y0 : a.y1, y1 = arr ? a.y0 : ob.y1, xx = a.x0 + (a.x1 - a.x0) * 0.78;
-                  cota(g, scr(L, xx, y0), scr(L, xx, y1), scr(L, xx + 1, (y0 + y1) / 2), 0, fmt((arr ? ga : gb) * L.s), { L: L.id, k: 'pos', ring: k, ax: 'y', lado: arr ? 'ini' : 'fin', px: (arr ? ga : gb) * L.s }); }
+                  cota(g, scr(L, xx, y0), scr(L, xx, y1), scr(L, xx + 1, (y0 + y1) / 2), 0, aprox(xx, arr ? a.y0 : a.y1, 'y', arr ? -1 : 1, arr ? ga : gb) + fmt((arr ? ga : gb) * L.s), { L: L.id, k: 'pos', ring: k, ax: 'y', lado: arr ? 'ini' : 'fin', px: (arr ? ga : gb) * L.s }); }
               });
               cotasCaja(g, L, hayLados ? 46 : 16, sinW, sinH);
             } else if (L.type === 'text') cotasCaja(g, L, 16);
