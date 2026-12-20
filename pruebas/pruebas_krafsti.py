@@ -1029,6 +1029,21 @@ async def main():
         gw = await ev("()=>{ const L=__T.edSelL(), G=window.__krCotas.grupos(L.p.pts)[0]; return [Math.round(__T.pxMm((G.x1-G.x0)*L.s)*10)/10, Math.round(__T.pxMm((G.y1-G.y0)*L.s)*10)/10]; }")
         await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(100)
         gz = await ev("()=>{ const L=__T.edSelL(), G=window.__krCotas.grupos(L.p.pts)[0]; return Math.round(__T.pxMm((G.x1-G.x0)*L.s)*10)/10; }")
+        # redondear una esquina (como el redondeo de croquis de SolidWorks): «⌒ Redondear», luego «R …» editable; 0 la deja viva
+        await ev("()=>__T.edSetTool('move')")
+        await ev("""()=>{ const P=__T.edPt; __T.edAddShape('rect'); const L=__T.edSelL(); L.type='path'; delete L.sh; L.x=1500; L.y=1500;
+            L.p={pts:[P(-200,-120),P(200,-120),P(200,120),P(-200,120)],closed:true,fill:{t:'solid',c1:'#2b6cb0',c2:'#000',c3:'#000',three:false,ang:0},sw:0,sc:'#000'};
+            __T.edSyncProps(); __T.renderEdLayers(); __T.edEditPoints(L); __T.ED.pIdx=1; __T.edDraw(); }""")
+        await pg.wait_for_timeout(150)
+        ir = await ev("()=>window.__krCotas.etiquetas().findIndex(l=>l.k==='redondear')")
+        await ev("(i)=>window.__krCotas.abrir(i)", ir); await pg.fill('#edCotaIn', '5'); await pg.press('#edCotaIn', 'Enter'); await pg.wait_for_timeout(150)
+        f1 = await ev("()=>{ const L=__T.edSelL(); return [L.p.pts.length, L.p.pts.filter(q=>q.fr).length]; }")
+        rl = await ev("()=>window.__krCotas.etiquetas().filter(l=>l.k==='radio').map(l=>l.txt)")
+        ia = await ev("()=>window.__krCotas.etiquetas().findIndex(l=>l.k==='radio')")
+        await ev("(i)=>window.__krCotas.abrir(i)", ia); await pg.fill('#edCotaIn', '0'); await pg.press('#edCotaIn', 'Enter'); await pg.wait_for_timeout(150)
+        f2 = await ev("()=>__T.edSelL().p.pts.length")
+        await ev("()=>__T.edSetTool('move')")
+        check('(1.69) redondear una esquina: «⌒ Redondear», cota «R» editable y 0 la deja viva', ir >= 0 and f1 == [5, 2] and len(rl) == 1 and rl[0].startswith('R 5') and f2 == 4, [ir, f1, rl, f2])
         check('(1.69) grupo de puntos acotado como una caja: ancho y alto editables, sin los lados de dentro', gk == ['grupoh', 'grupow'] and gw == [80, 70] and gz == g0, [gk, gw, gz, g0])
         await ev("()=>__T.edSetTool('move')")
         check('(1.69) grupos de puntos: Ctrl+G agrupa, un clic elige el grupo, Ctrl+Mayús+G desagrupa', g1[0] == g1[1] == 4 and g2 == 4 and g3 == 0, [g1, g2, g3])

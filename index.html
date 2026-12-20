@@ -12830,6 +12830,57 @@ function cotaEstirarGrupo(r, gid, ax, largo) {
     else { n.y = c + (q.y - c) * f; n.iy = (q.iy || 0) * f; n.oy = (q.oy || 0) * f; }
     return n; });
 }
+// ¿se puede redondear la esquina i? (tiene un punto antes y otro después, y sus dos lados son rectos)
+function cotaEsquinaOk(pts, closed, i) {
+  var n = pts.length; if (n < 3 || (!closed && (i === 0 || i === n - 1))) return false;
+  var a = pts[(i - 1 + n) % n], q = pts[i], b = pts[(i + 1) % n];
+  if (q.fr || a.ox || a.oy || q.ix || q.iy || q.ox || q.oy || b.ix || b.iy) return false;
+  var ux = a.x - q.x, uy = a.y - q.y, vx = b.x - q.x, vy = b.y - q.y, la = Math.hypot(ux, uy), lb = Math.hypot(vx, vy);
+  if (la < 1e-6 || lb < 1e-6) return false;
+  var c = (ux * vx + uy * vy) / (la * lb); return c > -0.9999 && c < 0.9999;   // ni recta ni vuelta atrás
+}
+// redondea las esquinas idx con radio R (unidades de la capa): cada esquina pasa a dos puntos unidos por un arco tangente.
+// Devuelve {pts, hechos, nocaben}. Los dos puntos del arco llevan fr (el mismo número) y fR (el radio).
+function cotaRedondear(pts, closed, idx, R) {
+  var out = pts.map(function (q) { return Object.assign({}, q); }), hechos = 0, nocaben = 0, nid = 1;
+  out.forEach(function (q) { if (q.fr >= nid) nid = q.fr + 1; });
+  idx.slice().sort(function (a, b) { return b - a; }).forEach(function (i) {
+    if (!cotaEsquinaOk(out, closed, i)) return;
+    var n = out.length, a = out[(i - 1 + n) % n], q = out[i], b = out[(i + 1) % n];
+    var la = Math.hypot(a.x - q.x, a.y - q.y), lb = Math.hypot(b.x - q.x, b.y - q.y);
+    var ux = (a.x - q.x) / la, uy = (a.y - q.y) / la, vx = (b.x - q.x) / lb, vy = (b.y - q.y) / lb;
+    var th = Math.acos(Math.max(-1, Math.min(1, ux * vx + uy * vy))), d = R / Math.tan(th / 2);
+    if (!(d > 0) || d > Math.min(la, lb) + 1e-6) { nocaben++; return; }
+    var k = 4 / 3 * Math.tan((Math.PI - th) / 4) * R, id = nid++;
+    var p1 = Object.assign({}, q, { x: q.x + ux * d, y: q.y + uy * d, ix: 0, iy: 0, ox: -ux * k, oy: -uy * k, smooth: false, fr: id, fR: R });
+    var p2 = Object.assign({}, q, { x: q.x + vx * d, y: q.y + vy * d, ix: -vx * k, iy: -vy * k, ox: 0, oy: 0, smooth: false, fr: id, fR: R });
+    out.splice(i, 1, p1, p2); hechos++;
+  });
+  return { pts: out, hechos: hechos, nocaben: nocaben };
+}
+// arcos de redondeo de un contorno: [{i, j, R}] (i = primer punto del arco, j = el siguiente)
+function cotaRedondeos(pts, closed) {
+  var out = [], n = (pts || []).length;
+  for (var i = 0; i < n; i++) { var j = (i + 1) % n; if (!closed && j === 0) break;
+    if (pts[i].fr && pts[j].fr === pts[i].fr && i !== j) out.push({ i: i, j: j, R: pts[i].fR }); }
+  return out;
+}
+// cambia el radio del arco que empieza en i (R = 0: vuelve a ser esquina viva). Devuelve {pts, ok}
+function cotaCambiarRadio(pts, closed, i, R) {
+  var n = pts.length, j = (i + 1) % n, p1 = pts[i], p2 = pts[j];
+  if (!p1 || !p2 || !p1.fr || p1.fr !== p2.fr) return { pts: pts, ok: false };
+  var a = pts[(i - 1 + n) % n], b = pts[(j + 1) % n];
+  var d1x = p1.x - a.x, d1y = p1.y - a.y, d2x = p2.x - b.x, d2y = p2.y - b.y, den = d1x * d2y - d1y * d2x;
+  if (Math.abs(den) < 1e-9) return { pts: pts, ok: false };
+  var t = ((b.x - a.x) * d2y - (b.y - a.y) * d2x) / den;   // esquina = cruce de las dos rectas
+  var c = Object.assign({}, p1, { x: a.x + d1x * t, y: a.y + d1y * t, ix: 0, iy: 0, ox: 0, oy: 0, smooth: false });
+  delete c.fr; delete c.fR;
+  var out = pts.map(function (q) { return Object.assign({}, q); }), at;
+  if (j === 0) { out.splice(i, 1, c); out.splice(0, 1); at = i - 1; } else { out.splice(i, 2, c); at = i; }
+  if (!(R > 0)) return { pts: out, ok: true };
+  var r = cotaRedondear(out, closed, [at], R);
+  return { pts: r.hechos ? r.pts : pts, ok: r.hechos > 0 };
+}
 // devuelve {fuera, agujeros}: -1 = L.p.pts, 0.. = L.p.more[i]
 function cotaAnillos(pts, more) {
   var R = [-1].concat((more || []).map(function (_, i) { return i; })), best = -1, ba = -1;
@@ -12961,7 +13012,8 @@ function ksExtras169Init() {
     window.__krCotas = { on: function (v) { if (v !== undefined) { on = !!v; syncBtn(); edDraw(); } return on; }, etiquetas: function () { return labs; }, abrir: function (i) { if (labs[i]) abrirEditor(labs[i]); } };
 
     // --- medidas ---
-    window.__krCotas.rayo = cotaRayo; window.__krCotas.grupos = cotaGrupos;
+    var ultimoR = 0;
+    window.__krCotas.rayo = cotaRayo; window.__krCotas.redondear = cotaRedondear; window.__krCotas.cambiarRadio = cotaCambiarRadio; window.__krCotas.grupos = cotaGrupos;
     var fmt = function (px) { return edFmtU(px) + ' ' + edUName(); };
     function scr(L, x, y) { return edScr(edL2D(L, x, y)); }
 
@@ -13040,6 +13092,9 @@ function ksExtras169Init() {
               var lados = function (k, off, c, mira) {   // cotas de cada lado del contorno k
                 var r = anillo(k), cer = k < 0 ? L.p.closed : true; if (!r || r.length > 40) return false;
                 cotaLados(r, cer, L.s).forEach(function (q) {
+                  if (r[q.i].fr && r[q.i].fr === r[q.j].fr) {   // arco de un redondeo: su radio, editable
+                    var M = edBez(r[q.i], r[q.j], 0.5), Pm = scr(L, M[0], M[1]), Cm = scr(L, (r[q.i].x + r[q.j].x) / 2, (r[q.i].y + r[q.j].y) / 2), dx = Pm.x - Cm.x, dy = Pm.y - Cm.y, dl = Math.hypot(dx, dy) || 1;
+                    etiqueta(g, Pm.x + dx / dl * 18, Pm.y + dy / dl * 18, 'R ' + fmt((r[q.i].fR || 0) * L.s), { L: L.id, k: 'radio', ring: k, i: q.i, px: (r[q.i].fR || 0) * L.s }); return; }
                   if (r[q.i].g && r[q.i].g === r[q.j].g) return;   // dentro de un grupo: lo mide el ancho/alto del grupo
                   var A = edL2D(L, r[q.i].x, r[q.i].y), B = edL2D(L, r[q.j].x, r[q.j].y);
                   if (mira && ib && !q.curva) {   // un lado recto que ya mide todo el ancho o todo el alto: no se repite fuera
@@ -13057,6 +13112,11 @@ function ksExtras169Init() {
                   if (G.y1 - G.y0 > 0.01) cota(g, scr(L, G.x1, G.y0), scr(L, G.x1, G.y1), C, 14, fmt((G.y1 - G.y0) * L.s), { L: L.id, k: 'grupo', ring: k, gid: G.g, ax: 'h', px: (G.y1 - G.y0) * L.s });
                 });
               };
+              if (ED.tool === 'pen' && (ED.drawing === null || ED.drawing === undefined) && ED.sel === L.id) {
+                var esq = (psVale(L) ? Array.from(ps.set) : (ED.pIdx >= 0 ? [ED.pIdx] : [])).filter(function (i) { return L.p.pts[i] && cotaEsquinaOk(L.p.pts, L.p.closed, i); });
+                if (esq.length) { var q0 = L.p.pts[esq[0]], P0 = scr(L, q0.x, q0.y), bc = cotaCaja(L.p.pts), Cc = scr(L, (bc.x0 + bc.x1) / 2, (bc.y0 + bc.y1) / 2), ex = P0.x - Cc.x, ey = P0.y - Cc.y, el = Math.hypot(ex, ey) || 1;
+                  etiqueta(g, P0.x + ex / el * 34, P0.y + ey / el * 34, '⌒ Redondear' + (esq.length > 1 ? ' (' + esq.length + ')' : ''), { L: L.id, k: 'redondear', ring: -1, idx: esq, px: ultimoR || 3 * ED.ppi / 25.4 }); }
+              }
               var hayLados = fo && lados(AN.fuera, 14, scr(L, 0, 0), true), ob = fo ? cotaCaja(fo) : null;
               AN.agujeros.slice(0, 30).forEach(function (k) {
                 var r = anillo(k), a = anilloInfo(L, r), P = scr(L, a.cx, a.cy);
@@ -13119,11 +13179,17 @@ function ksExtras169Init() {
     function edBedFocusSafe() { try { if (typeof edBedFocus === 'function') edBedFocus(); } catch (e) {} }
     function aplicar(lab, txt) {
       var L = edById(lab.L); if (!L) return false;
-      var centro = txt === '__centro', v = centro ? 1 : cotaLeer(txt); if (v === null) return false;
-      var px = v * edUpx(); if (!(px > 0) || px > 1e6) return false;
+      var centro = txt === '__centro', v = centro ? 1 : (lab.k === 'radio' && /^\s*0+([.,]0*)?\s*$/.test(txt) ? 0 : cotaLeer(txt)); if (v === null) return false;
+      var px = v * edUpx(); if (!(px > 0 || (px === 0 && lab.k === 'radio')) || px > 1e6) return false;
       var R = lab.ring === undefined ? null : (lab.ring < 0 ? L.p.pts : (L.p.more || [])[lab.ring]), nuevo = null;
       if (lab.ring !== undefined && !R) return false;
-      if (lab.k === 'grupo') { nuevo = cotaEstirarGrupo(R, lab.gid, lab.ax, px / L.s); if (!nuevo) return false; }
+      if (lab.k === 'redondear') { var rr = cotaRedondear(R, lab.ring < 0 ? L.p.closed : true, lab.idx, px / L.s);
+        if (!rr.hechos) { edToast('Ese radio no cabe en esa esquina: prueba con uno más pequeño.'); return false; }
+        if (rr.nocaben) edToast(rr.nocaben === 1 ? 'Una esquina no se redondeó: el radio no cabe.' : rr.nocaben + ' esquinas no se redondearon: el radio no cabe.');
+        nuevo = rr.pts; ultimoR = px; }
+      else if (lab.k === 'radio') { var cr = cotaCambiarRadio(R, lab.ring < 0 ? L.p.closed : true, lab.i, px / L.s);
+        if (!cr.ok) { edToast('Ese radio no cabe: prueba con uno más pequeño.'); return false; } nuevo = cr.pts; if (px > 0) ultimoR = px; }
+      else if (lab.k === 'grupo') { nuevo = cotaEstirarGrupo(R, lab.gid, lab.ax, px / L.s); if (!nuevo) return false; }
       else if (lab.k === 'lado') { nuevo = cotaFijarLadoRecto(R, lab.ring < 0 ? L.p.closed : true, lab.i, px, L.s); if (!nuevo) return false; }
       else if (lab.k === 'forma') { nuevo = cotaFijarForma(L.sh, lab.f, px, L.s); if (!nuevo) return false;
         if (nuevo.w > 8000 || nuevo.h > 8000) return false; }
@@ -13138,7 +13204,7 @@ function ksExtras169Init() {
         else d = lab.lado === 'ini' ? o.y0 + gl - b.y0 : o.y1 - gl - b.y1;
         nuevo = cotaMoverAnillo(R, x ? d : 0, x ? 0 : d); }
       edFlush(); edBefore();
-      if (lab.k === 'lado' || lab.k === 'agujero' || lab.k === 'pos' || lab.k === 'grupo') {
+      if (lab.k === 'lado' || lab.k === 'agujero' || lab.k === 'pos' || lab.k === 'grupo' || lab.k === 'redondear' || lab.k === 'radio') {
         if (lab.ring < 0) L.p.pts = nuevo; else L.p.more[lab.ring] = nuevo;
         psLimpiar(); edPathNorm(L);
       }
