@@ -12811,6 +12811,25 @@ function cotaRayo(r, x, y, ax, sg, bez) {
   }
   return best;
 }
+// grupos de puntos (q.g) de un contorno con 2 o más puntos: [{g, idx:[...], x0,y0,x1,y1}]
+function cotaGrupos(r) {
+  var m = {}, out = [];
+  (r || []).forEach(function (q, i) { if (!q || !q.g) return; var o = m[q.g] || (m[q.g] = { g: q.g, idx: [], x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
+    o.idx.push(i); if (q.x < o.x0) o.x0 = q.x; if (q.x > o.x1) o.x1 = q.x; if (q.y < o.y0) o.y0 = q.y; if (q.y > o.y1) o.y1 = q.y; });
+  Object.keys(m).forEach(function (k) { if (m[k].idx.length >= 2) out.push(m[k]); });
+  return out;
+}
+// estira un grupo a lo ancho ('w') o a lo alto ('h') hasta «largo» (en unidades de la capa), desde el centro de su caja; null si no se puede
+function cotaEstirarGrupo(r, gid, ax, largo) {
+  var G = cotaGrupos(r).filter(function (o) { return o.g === gid; })[0]; if (!G || !(largo > 0)) return null;
+  var w = ax === 'w', t = w ? G.x1 - G.x0 : G.y1 - G.y0; if (!(t > 1e-6)) return null;
+  var f = largo / t, c = w ? (G.x0 + G.x1) / 2 : (G.y0 + G.y1) / 2, en = {};
+  G.idx.forEach(function (i) { en[i] = 1; });
+  return r.map(function (q, i) { var n = Object.assign({}, q); if (!en[i]) return n;
+    if (w) { n.x = c + (q.x - c) * f; n.ix = (q.ix || 0) * f; n.ox = (q.ox || 0) * f; }
+    else { n.y = c + (q.y - c) * f; n.iy = (q.iy || 0) * f; n.oy = (q.oy || 0) * f; }
+    return n; });
+}
 // devuelve {fuera, agujeros}: -1 = L.p.pts, 0.. = L.p.more[i]
 function cotaAnillos(pts, more) {
   var R = [-1].concat((more || []).map(function (_, i) { return i; })), best = -1, ba = -1;
@@ -12942,7 +12961,7 @@ function ksExtras169Init() {
     window.__krCotas = { on: function (v) { if (v !== undefined) { on = !!v; syncBtn(); edDraw(); } return on; }, etiquetas: function () { return labs; }, abrir: function (i) { if (labs[i]) abrirEditor(labs[i]); } };
 
     // --- medidas ---
-    window.__krCotas.rayo = cotaRayo;
+    window.__krCotas.rayo = cotaRayo; window.__krCotas.grupos = cotaGrupos;
     var fmt = function (px) { return edFmtU(px) + ' ' + edUName(); };
     function scr(L, x, y) { return edScr(edL2D(L, x, y)); }
 
@@ -13021,6 +13040,7 @@ function ksExtras169Init() {
               var lados = function (k, off, c, mira) {   // cotas de cada lado del contorno k
                 var r = anillo(k), cer = k < 0 ? L.p.closed : true; if (!r || r.length > 40) return false;
                 cotaLados(r, cer, L.s).forEach(function (q) {
+                  if (r[q.i].g && r[q.i].g === r[q.j].g) return;   // dentro de un grupo: lo mide el ancho/alto del grupo
                   var A = edL2D(L, r[q.i].x, r[q.i].y), B = edL2D(L, r[q.j].x, r[q.j].y);
                   if (mira && ib && !q.curva) {   // un lado recto que ya mide todo el ancho o todo el alto: no se repite fuera
                     if (Math.abs(A.y - B.y) < 0.5 && Math.abs(q.largo - (ib.x1 - ib.x0)) <= Math.max(3, q.largo * 0.01)) sinW = true;
@@ -13028,14 +13048,22 @@ function ksExtras169Init() {
                   }
                   cota(g, edScr(A), edScr(B), c, off, (q.curva ? '≈ ' : '') + fmt(q.largo), { L: L.id, k: 'lado', ring: k, i: q.i, px: q.largo });
                 });
+                grupos(k);
                 return true;
+              };
+              var grupos = function (k) {   // cada grupo de puntos: su ancho (abajo) y su alto (a la derecha), editables
+                cotaGrupos(anillo(k)).forEach(function (G) { var C = scr(L, (G.x0 + G.x1) / 2, (G.y0 + G.y1) / 2);
+                  if (G.x1 - G.x0 > 0.01) cota(g, scr(L, G.x0, G.y1), scr(L, G.x1, G.y1), C, 14, fmt((G.x1 - G.x0) * L.s), { L: L.id, k: 'grupo', ring: k, gid: G.g, ax: 'w', px: (G.x1 - G.x0) * L.s });
+                  if (G.y1 - G.y0 > 0.01) cota(g, scr(L, G.x1, G.y0), scr(L, G.x1, G.y1), C, 14, fmt((G.y1 - G.y0) * L.s), { L: L.id, k: 'grupo', ring: k, gid: G.g, ax: 'h', px: (G.y1 - G.y0) * L.s });
+                });
               };
               var hayLados = fo && lados(AN.fuera, 14, scr(L, 0, 0), true), ob = fo ? cotaCaja(fo) : null;
               AN.agujeros.slice(0, 30).forEach(function (k) {
                 var r = anillo(k), a = anilloInfo(L, r), P = scr(L, a.cx, a.cy);
                 if (k < 0 && ED.tool === 'pen' && !a.red) lados(k, 10, P, false);   // el agujero que se está editando: sus lados
                 else if (a.red) cota(g, scr(L, a.x0, a.cy), scr(L, a.x1, a.cy), { x: P.x, y: P.y + 1 }, 0, 'Ø ' + fmt((a.w + a.h) / 2), { L: L.id, k: 'agujero', ring: k, px: (a.w + a.h) / 2 });
-                else etiqueta(g, P.x, P.y, fmt(a.w) + ' × ' + fmt(a.h), null);
+                else { var GG = cotaGrupos(r); if (GG.length) grupos(k);
+                  if (!(GG.length === 1 && GG[0].idx.length === r.length)) etiqueta(g, P.x, P.y, fmt(a.w) + ' × ' + fmt(a.h), null); }
                 if (!ob) return;   // posición: desde la pared más cercana, en horizontal y en vertical
                 var BZ = typeof edBez === 'function' ? edBez : null, tol = 0.5 / Math.max(L.s || 1, 1e-6);
                 var aprox = function (x, y, ax, sg, caja) { var d = cotaRayo(fo, x, y, ax, sg, BZ); return !(Math.abs(d - caja) <= tol) ? '≈ ' : ''; };
@@ -13095,7 +13123,8 @@ function ksExtras169Init() {
       var px = v * edUpx(); if (!(px > 0) || px > 1e6) return false;
       var R = lab.ring === undefined ? null : (lab.ring < 0 ? L.p.pts : (L.p.more || [])[lab.ring]), nuevo = null;
       if (lab.ring !== undefined && !R) return false;
-      if (lab.k === 'lado') { nuevo = cotaFijarLadoRecto(R, lab.ring < 0 ? L.p.closed : true, lab.i, px, L.s); if (!nuevo) return false; }
+      if (lab.k === 'grupo') { nuevo = cotaEstirarGrupo(R, lab.gid, lab.ax, px / L.s); if (!nuevo) return false; }
+      else if (lab.k === 'lado') { nuevo = cotaFijarLadoRecto(R, lab.ring < 0 ? L.p.closed : true, lab.i, px, L.s); if (!nuevo) return false; }
       else if (lab.k === 'forma') { nuevo = cotaFijarForma(L.sh, lab.f, px, L.s); if (!nuevo) return false;
         if (nuevo.w > 8000 || nuevo.h > 8000) return false; }
       else if (lab.k === 'agujero') { if (!(lab.px > 0)) return false; var ai = anilloInfo(L, R), f = px / lab.px;
@@ -13109,7 +13138,7 @@ function ksExtras169Init() {
         else d = lab.lado === 'ini' ? o.y0 + gl - b.y0 : o.y1 - gl - b.y1;
         nuevo = cotaMoverAnillo(R, x ? d : 0, x ? 0 : d); }
       edFlush(); edBefore();
-      if (lab.k === 'lado' || lab.k === 'agujero' || lab.k === 'pos') {
+      if (lab.k === 'lado' || lab.k === 'agujero' || lab.k === 'pos' || lab.k === 'grupo') {
         if (lab.ring < 0) L.p.pts = nuevo; else L.p.more[lab.ring] = nuevo;
         psLimpiar(); edPathNorm(L);
       }
@@ -13209,7 +13238,7 @@ function ksExtras169Init() {
         if (varios) { var arr = Array.from(sel), q0 = L.p.pts[arr[0]], todos = arr.every(function (i) { return L.p.pts[i] && L.p.pts[i].g && L.p.pts[i].g === q0.g; });
           if (q0) { var bx0 = Infinity, bx1 = -Infinity, by1 = -Infinity;   // debajo de los puntos elegidos
             arr.forEach(function (i) { var q = L.p.pts[i]; if (!q) return; var A = scr(L, q.x, q.y); if (A.x < bx0) bx0 = A.x; if (A.x > bx1) bx1 = A.x; if (A.y > by1) by1 = A.y; });
-            etiqueta(g, (bx0 + bx1) / 2, by1 + 20, todos ? 'Grupo · ' + sel.size + ' puntos' : sel.size + ' puntos · Ctrl+G agrupa', null); } }
+            etiqueta(g, (bx0 + bx1) / 2, by1 + (todos ? 46 : 20), todos ? 'Grupo · ' + sel.size + ' puntos' : sel.size + ' puntos · Ctrl+G agrupa', null); } }
       }
       g.restore();
     }

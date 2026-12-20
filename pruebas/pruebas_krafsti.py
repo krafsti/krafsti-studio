@@ -1021,6 +1021,15 @@ async def main():
         ap = await ev("()=>window.__krCotas.etiquetas().filter(l=>l.k==='pos').map(l=>l.txt.startsWith('≈'))")
         ry = await ev("()=>[window.__krCotas.rayo([{x:0,y:0},{x:10,y:0},{x:0,y:10}],1,1,'x',1), window.__krCotas.rayo([{x:0,y:0},{x:10,y:0},{x:0,y:10}],1,1,'x',-1)]")
         check('(1.69) Restar no pierde los grupos de puntos; «≈» solo si la pared no es recta', gb == [4, 2] and ap and not any(ap) and ry == [8, 1], [gb, ap, ry])
+        # un grupo se acota como una caja: solo ancho y alto (sin sus lados de dentro); escribir el ancho lo estira desde el centro
+        gk = await ev("()=>window.__krCotas.etiquetas().filter(l=>l.ring===-1).map(l=>l.k+(l.ax||'')).sort()")
+        g0 = await ev("()=>{ const L=__T.edSelL(), G=window.__krCotas.grupos(L.p.pts)[0]; return Math.round(__T.pxMm((G.x1-G.x0)*L.s)*10)/10; }")
+        iw = await ev("()=>window.__krCotas.etiquetas().findIndex(l=>l.k==='grupo'&&l.ax==='w')")
+        await ev("(i)=>window.__krCotas.abrir(i)", iw); await pg.fill('#edCotaIn', '80'); await pg.press('#edCotaIn', 'Enter'); await pg.wait_for_timeout(150)
+        gw = await ev("()=>{ const L=__T.edSelL(), G=window.__krCotas.grupos(L.p.pts)[0]; return [Math.round(__T.pxMm((G.x1-G.x0)*L.s)*10)/10, Math.round(__T.pxMm((G.y1-G.y0)*L.s)*10)/10]; }")
+        await pg.keyboard.press('Control+z'); await pg.wait_for_timeout(100)
+        gz = await ev("()=>{ const L=__T.edSelL(), G=window.__krCotas.grupos(L.p.pts)[0]; return Math.round(__T.pxMm((G.x1-G.x0)*L.s)*10)/10; }")
+        check('(1.69) grupo de puntos acotado como una caja: ancho y alto editables, sin los lados de dentro', gk == ['grupoh', 'grupow'] and gw == [80, 70] and gz == g0, [gk, gw, gz, g0])
         await ev("()=>__T.edSetTool('move')")
         check('(1.69) grupos de puntos: Ctrl+G agrupa, un clic elige el grupo, Ctrl+Mayús+G desagrupa', g1[0] == g1[1] == 4 and g2 == 4 and g3 == 0, [g1, g2, g3])
         check('(1.69) agujeros: Ø y distancia a las paredes, Centrar y por MCP; varios puntos con Ctrl+A / Ctrl+clic y flechas',
