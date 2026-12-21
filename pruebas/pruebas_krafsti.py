@@ -1089,6 +1089,27 @@ async def main():
         check('(1.69) MCP: ver_diseno con redondeos y grupos; cambiar_capa con redondear_esquina, radio_mm y grupo',
               not m5['e'] and not m6['e'] and not m7['e'] and sorted(r['radio_mm'] for r in c5.get('redondeos', [])) == [4, 5] and len(c5.get('grupos', [])) == 1 and 'redondeos' not in c7,
               [m5['t'][:80], c5.get('redondeos'), c5.get('grupos'), m6['t'][:60], m7['t'][:60], c7.get('redondeos')])
+        # rectángulo (forma) con esquinas redondeadas: tras dos «Restar» conserva sus 4 redondeos con su R
+        rf = await ev("""async()=>{ __T.edAddShape('rect'); const L=__T.edSelL(); L.x=1000; L.y=1000; L.sh.w=1120; L.sh.h=800; L.sh.rad=30;
+            for(let v=0;v<2;v++){ const b=__T.edSelL(); __T.edAddShape('rect'); const E=__T.edSelL(); E.sh.w=34; E.sh.h=640; E.sh.rad=0; E.x=900+v*100; E.y=1000; __T.edToggleMulti(b); await __T.edBoolDo('minus'); }
+            const N=__T.edSelL(); return [N.p.pts.length, N.p.pts.filter(q=>q.fr).length, Math.round(N.p.pts.find(q=>q.fr)?.fR||0), (N.p.more||[]).length]; }""")
+        check('(1.69) Restar en un rectángulo con esquinas redondeadas conserva sus 4 redondeos', rf == [8, 8, 120, 2], rf)
+        # rejilla: con muchos agujeros solo se acota uno; un clic en otro lo cambia. Un polígono de 8 lados lo dice
+        await ev("()=>__T.edSetTool('move')")
+        await ev("""()=>{ const P=__T.edPt; __T.edAddShape('rect'); const L=__T.edSelL(); L.type='path'; delete L.sh; L.x=1000; L.y=1000;
+            const R=(x,y,w,h)=>[P(x,y),P(x+w,y),P(x+w,y+h),P(x,y+h)];
+            L.p={pts:R(-560,-400,1120,800),more:[...Array(13)].map((_,i)=>R(-440+i*68,-320,34,640)),closed:true,fill:{t:'solid',c1:'#d9532f',c2:'#000',c3:'#000',three:false,ang:0},sw:0,sc:'#000'};
+            __T.edSyncProps(); __T.renderEdLayers(); __T.edDraw(); }""")
+        await pg.wait_for_timeout(150)
+        EJ = "()=>{ const E=window.__krCotas.etiquetas(), p=E.filter(l=>l.k==='pos'); return [p.length, p.length?p[0].ring:null]; }"
+        rj1 = await ev(EJ)
+        xy = await ev("()=>{ const L=__T.edSelL(), r=document.getElementById('edBed').getBoundingClientRect(), s=__T.edScr(__T.edL2D(L,-440+5*68+17,250)); return [r.left+s.x, r.top+s.y]; }")
+        await pg.mouse.click(xy[0], xy[1]); await pg.wait_for_timeout(150)
+        rj2 = await ev(EJ)
+        await ev("""()=>{ const P=__T.edPt, L=__T.edSelL(); L.p.more=[[...Array(8)].map((_,i)=>P(118*Math.cos(i*Math.PI/4),118*Math.sin(i*Math.PI/4)))]; __T.edDraw(); }""")
+        await pg.wait_for_timeout(100)
+        oc = await ev("()=>window.__krCotas.etiquetas().filter(l=>l.k==='agujero').map(l=>l.txt)")
+        check('(1.69) rejilla: solo se acota un agujero y un clic en otro lo cambia; el polígono de 8 lados se distingue del círculo', rj1 == [2, 0] and rj2 == [2, 5] and len(oc) == 1 and oc[0].endswith('8 lados'), [rj1, rj2, oc])
         check('(1.69) grupo de puntos acotado como una caja: ancho y alto editables, sin los lados de dentro', gk == ['grupoh', 'grupow'] and gw == [80, 70] and gz == g0, [gk, gw, gz, g0])
         await ev("()=>__T.edSetTool('move')")
         check('(1.69) grupos de puntos: Ctrl+G agrupa, un clic elige el grupo, Ctrl+Mayús+G desagrupa', g1[0] == g1[1] == 4 and g2 == 4 and g3 == 0, [g1, g2, g3])

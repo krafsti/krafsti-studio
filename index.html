@@ -6286,6 +6286,7 @@ window.krAsk=function(msg,o){ o=o||{};
       if(r<0.5) pts=[edPt(-X,-Y),edPt(X,-Y),edPt(X,Y),edPt(-X,Y)];
       else pts=[{...edPt(-X+r,-Y),ix:-kr},{...edPt(X-r,-Y),ox:kr},{...edPt(X,-Y+r),iy:-kr},{...edPt(X,Y-r),oy:kr},
                 {...edPt(X-r,Y),ix:kr},{...edPt(-X+r,Y),ox:-kr},{...edPt(-X,Y-r),iy:kr},{...edPt(-X,-Y+r),oy:-kr}];
+      if(r>=0.5 && r<Math.min(w,h)/2-0.5) [[1,2],[3,4],[5,6],[7,0]].forEach(([i,j],n)=>{ pts[i].fr=pts[j].fr=n+1; pts[i].fR=pts[j].fR=r; });   // (1.69) sus esquinas siguen siendo redondeos con su R
     }else if(sh.kind==='line'){ pts=[edPt(-w/2,0),edPt(w/2,0)]; closed=false; }
     else pts=edPolyUnit(sh,w,h).map(([x,y])=>edPt(x,y));
     L.type='path'; L.p={pts,closed,fill:JSON.parse(JSON.stringify(sh.fill)),sw:sh.sw,sc:sh.sc}; delete L.sh;
@@ -7200,7 +7201,8 @@ window.krAsk=function(msg,o){ o=o||{};
       const gOld=[];   // puntos agrupados (Ctrl+G), en coordenadas del lienzo, para pasarlos a la forma nueva
       SS.forEach(A=>{ if(A.type!=='path'||!A.p) return; [A.p.pts].concat(A.p.more||[]).forEach(r=>(r||[]).forEach(q=>{ if(q&&q.g){ const w=edL2D(A,q.x,q.y); gOld.push({x:w.x,y:w.y,k:A.id+':'+q.g}); } })); });
       const aOld=[];   // arcos de redondeo (puntos con fr): se apuntan en el lienzo para devolverlos como arco con su R
-      SS.forEach(A=>{ if(A.type!=='path'||!A.p) return; [[A.p.pts,A.p.closed]].concat((A.p.more||[]).map(r=>[r,true])).forEach(([r,cer])=>{ if(!r) return; const n=r.length;
+      SS.forEach(A=>{ if(A.type==='shape'&&A.sh.kind==='rect'&&A.sh.rad){ A=JSON.parse(JSON.stringify(A)); edShapeToPath(A); }
+        if(A.type!=='path'||!A.p) return; [[A.p.pts,A.p.closed]].concat((A.p.more||[]).map(r=>[r,true])).forEach(([r,cer])=>{ if(!r) return; const n=r.length;
         for(let i=0;i<n;i++){ const j=(i+1)%n; if(!cer&&j===0) break; const a=r[i], b=r[j]; if(!a.fr||b.fr!==a.fr||i===j) continue;
           const W=(x,y)=>edL2D(A,x,y), pa=W(a.x,a.y), pb=W(b.x,b.y), ha=W(a.x+a.ox,a.y+a.oy), hb=W(b.x+b.ix,b.y+b.iy);
           aOld.push({a:pa,b:pb,ho:{x:ha.x-pa.x,y:ha.y-pa.y},hi:{x:hb.x-pb.x,y:hb.y-pb.y},R:(a.fR||0)*(A.s||1)}); } }); });
@@ -12952,6 +12954,12 @@ function cotaRedondo(r) {
   for (var i = 0; i < r.length; i++) if (Math.abs(Math.hypot(r[i].x - cx, r[i].y - cy) - rr) > rr * 0.04) return false;
   return true;
 }
+// número de lados si un contorno «redondo» es en realidad un polígono de lados rectos (8 a 16); 0 si es un círculo
+function cotaLadosPoligono(r) {
+  if (!cotaRedondo(r) || r.length > 16) return 0;
+  for (var i = 0; i < r.length; i++) { var a = r[i], b = r[(i + 1) % r.length]; if (a.ox || a.oy || b.ix || b.iy) return 0; }
+  return r.length;
+}
 // copia del contorno r movido dx, dy (los tiradores son relativos: no cambian)
 function cotaMoverAnillo(r, dx, dy) { return r.map(function (q) { var n = Object.assign({}, q); n.x = q.x + dx; n.y = q.y + dy; return n; }); }
 
@@ -13089,6 +13097,7 @@ function ksExtras169Init() {
         g.lineTo(p.x + s * ux * 7 + nx * 3, p.y + s * uy * 7 + ny * 3); g.lineTo(p.x + s * ux * 7 - nx * 3, p.y + s * uy * 7 - ny * 3); g.closePath(); g.fill(); });
       etiqueta(g, (a.x + bb.x) / 2, (a.y + bb.y) / 2, txt, ed, { x: ux, y: uy });
     }
+    var MUCHOS = 4, agAct = null;   // más de 4 agujeros: solo se acota uno (agAct = {L, k})
     var ocup = [];   // etiquetas ya puestas en este dibujo: las siguientes se apartan para no pisarlas
     function etiqueta(g, x, y, txt, ed, dir) {
       g.font = '600 11px system-ui, sans-serif';
@@ -13187,12 +13196,25 @@ function ksExtras169Init() {
                   etiqueta(g, P0.x + ex / el * 34, P0.y + ey / el * 34, '⌒ Redondear' + (esq.length > 1 ? ' (' + esq.length + ')' : ''), { L: L.id, k: 'redondear', ring: -1, idx: esq, px: ultimoR || 3 * ED.ppi / 25.4 }); }
               }
               var hayLados = fo && lados(AN.fuera, 14, scr(L, 0, 0), true), ob = fo ? cotaCaja(fo) : null;
-              AN.agujeros.slice(0, 30).forEach(function (k) {
-                var r = anillo(k), a = anilloInfo(L, r), P = scr(L, a.cx, a.cy);
+              // con muchos agujeros (una rejilla) solo se acota uno: el que se está editando o el último que se tocó
+              var verAg = AN.agujeros.slice(0, 30), igual = 0;
+              if (AN.agujeros.length > MUCHOS) {
+                if (ED.tool === 'pen' && AN.agujeros.indexOf(-1) >= 0) agAct = { L: L.id, k: -1 };
+                if (!agAct || agAct.L !== L.id || AN.agujeros.indexOf(agAct.k) < 0) {   // de entrada, el de más arriba a la izquierda
+                  var m0 = AN.agujeros.map(function (k) { var b = cotaCaja(anillo(k)); return { k: k, v: b.x0 + b.y0 }; }).sort(function (u, v) { return u.v - v.v; })[0]; agAct = { L: L.id, k: m0.k }; }
+                verAg = [agAct.k];
+                var b0 = cotaCaja(anillo(agAct.k)), tl = 0.05 * ED.ppi / 25.4 / Math.max(L.s || 1, 1e-6);
+                igual = AN.agujeros.filter(function (k) { var b = cotaCaja(anillo(k)); return Math.abs((b.x1 - b.x0) - (b0.x1 - b0.x0)) <= tl && Math.abs((b.y1 - b.y0) - (b0.y1 - b0.y0)) <= tl; }).length;
+                var e0 = scr(L, b0.x0, b0.y0), e1 = scr(L, b0.x1, b0.y0), e2 = scr(L, b0.x1, b0.y1), e3 = scr(L, b0.x0, b0.y1);
+                g.save(); g.strokeStyle = COL; g.lineWidth = 2; g.beginPath(); g.moveTo(e0.x, e0.y); g.lineTo(e1.x, e1.y); g.lineTo(e2.x, e2.y); g.lineTo(e3.x, e3.y); g.closePath(); g.stroke(); g.restore();
+              }
+              var pref = igual > 1 ? igual + ' iguales · ' : '';
+              verAg.forEach(function (k) {
+                var r = anillo(k), a = anilloInfo(L, r), P = scr(L, a.cx, a.cy), nl = a.red ? cotaLadosPoligono(r) : 0;
                 if (k < 0 && ED.tool === 'pen' && !a.red) lados(k, 10, P, false);   // el agujero que se está editando: sus lados
-                else if (a.red) cota(g, scr(L, a.x0, a.cy), scr(L, a.x1, a.cy), { x: P.x, y: P.y + 1 }, 0, 'Ø ' + fmt((a.w + a.h) / 2), { L: L.id, k: 'agujero', ring: k, px: (a.w + a.h) / 2 });
+                else if (a.red) cota(g, scr(L, a.x0, a.cy), scr(L, a.x1, a.cy), { x: P.x, y: P.y + 1 }, 0, pref + 'Ø ' + fmt((a.w + a.h) / 2) + (nl ? ' · ' + nl + ' lados' : ''), { L: L.id, k: 'agujero', ring: k, px: (a.w + a.h) / 2 });
                 else { var GG = cotaGrupos(r); if (GG.length) grupos(k);
-                  if (!(GG.length === 1 && GG[0].idx.length === r.length)) etiqueta(g, P.x, P.y, fmt(a.w) + ' × ' + fmt(a.h), null); }
+                  if (!(GG.length === 1 && GG[0].idx.length === r.length)) etiqueta(g, P.x, P.y, pref + fmt(a.w) + ' × ' + fmt(a.h), null); }
                 if (!ob) return;   // posición: desde la pared más cercana, en horizontal y en vertical
                 var BZ = typeof edBez === 'function' ? edBez : null, tol = 0.5 / Math.max(L.s || 1, 1e-6);
                 var aprox = function (x, y, ax, sg, caja) { var d = cotaRayo(fo, x, y, ax, sg, BZ); return !(Math.abs(d - caja) <= tol) ? '≈ ' : ''; };
@@ -13291,6 +13313,21 @@ function ksExtras169Init() {
     }, true);
     edBed.addEventListener('dblclick', function (e) { if (labAt(e) || box) { e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault(); } }, true);
     edBed.addEventListener('pointermove', function (e) { if (!ED.drag) edBed.style.cursor = labAt(e) ? 'text' : ''; });
+
+    // --- rejillas: un clic (sin arrastrar) en un agujero de la capa elegida enseña sus cotas ---
+    function agujeroEn(e) {
+      var L = edSelL(); if (!on || ED.tool !== 'move' || !L || L.type !== 'path' || !L.p.more || L.p.more.length < MUCHOS) return null;
+      var AN = cotaAnillos(L.p.pts, L.p.more); if (AN.agujeros.length <= MUCHOS) return null;
+      var b = edBed.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+      for (var n = 0; n < AN.agujeros.length; n++) { var k = AN.agujeros[n], P = (k < 0 ? L.p.pts : L.p.more[k]).map(function (q) { return scr(L, q.x, q.y); }), d = false;
+        for (var i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i].y > y) !== (P[j].y > y) && x < (P[j].x - P[i].x) * (y - P[i].y) / (P[j].y - P[i].y) + P[i].x) d = !d;
+        if (d) return { L: L.id, k: k }; }
+      return null;
+    }
+    var agTocado = null;
+    edBed.addEventListener('pointerdown', function (e) { var a = e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey ? agujeroEn(e) : null; agTocado = a ? { a: a, x: e.clientX, y: e.clientY } : null; }, true);
+    window.addEventListener('pointerup', function (e) { var t = agTocado; agTocado = null;
+      if (t && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 4 && ED.sel === t.a.L) { agAct = t.a; edDraw(); } });
 
     // --- varios puntos a la vez (Editar puntos): Ctrl+clic los elige, Ctrl+A todos; se arrastran juntos o con las flechas ---
     var ps = { id: null, ring: null, set: new Set() }, psAviso = false;
@@ -13440,7 +13477,7 @@ function ksExtras169Init() {
       B('redondear').disabled = !labs.some(function (l) { return l.k === 'redondear'; });
       B('varios').setAttribute('aria-pressed', varios ? 'true' : 'false'); B('varios').style.background = varios ? COL : '#25231f'; B('varios').style.color = varios ? '#10201f' : TXC;
       d.querySelectorAll('button[data-p]').forEach(function (b) { if (b.dataset.p !== 'min') b.style.opacity = b.disabled ? '.4' : '1'; });
-      B('ayuda').textContent = !pen ? 'Entra en «Editar puntos» para elegirlos.' : varios ? 'Toca los puntos que quieras; arrástralos con «Elegir varios» apagado.' : sel.length < 2 ? 'Elige varios para agruparlos (o Ctrl+clic).' : 'Arrastra uno o usa las flechas para moverlos juntos.';
+      B('ayuda').textContent = !pen ? (L.p.more && cotaAnillos(L.p.pts, L.p.more).agujeros.length > MUCHOS ? 'Toca un agujero del dibujo para ver sus medidas. Para los puntos, «Editar puntos».' : 'Entra en «Editar puntos» para elegirlos.') : varios ? 'Toca los puntos que quieras; arrástralos con «Elegir varios» apagado.' : sel.length < 2 ? 'Elige varios para agruparlos (o Ctrl+clic).' : 'Arrastra uno o usa las flechas para moverlos juntos.';
     }
     window.__krCotas.panel = function () { return panel; };
 
@@ -13714,7 +13751,7 @@ ksExtras169Init();
       {el:'#edCropOk', miss:'Pulsa antes «Recortar lienzo».', tx:'<b>Aceptar</b> (o Intro) recorta; <b>Cancelar</b> (o Esc) lo deja como estaba. Las capas no se mueven de su sitio: solo cambia el borde del lienzo. Se deshace con Ctrl+Z.'}]},
     {t:'Medidas exactas con cotas (como en Fusion 360)', d:'Componer: ver y escribir las medidas de una forma, un trazo o un texto (lados, ancho, alto, diámetro) para dibujar a medida y luego levantarlo en 3D', s:[
       {el:'#edCotasBtn', go:['#tabEd'], tx:'Arriba del lienzo, junto a «Colores», pulsa <b>Cotas</b>. Se queda encendido (también la próxima vez que abras la app); vuelve a pulsarlo para apagarlas.'},
-      {el:'#edBed', tx:'<b>Elige una capa</b>. En un rectángulo ves el ancho, el alto y el radio de las esquinas (R); en un círculo, el diámetro (Ø); en un trazo hecho con la pluma, <b>cada lado de punto a punto</b> y, más afuera, el ancho y el alto; en un texto, su ancho y alto. Las medidas van en la unidad de las reglas (mm, cm…). Si eliges dos capas, ves la distancia entre ellas.'},
+      {el:'#edBed', tx:'<b>Elige una capa</b>. En un rectángulo ves el ancho, el alto y el radio de las esquinas (R); en un círculo, el diámetro (Ø); en un trazo hecho con la pluma, <b>cada lado de punto a punto</b> y, más afuera, el ancho y el alto; en un texto, su ancho y alto. Las medidas van en la unidad de las reglas (mm, cm…). Si eliges dos capas, ves la distancia entre ellas. Si la pieza tiene muchos agujeros (una rejilla), se acota uno solo: <b>toca otro</b> para ver sus medidas.'},
       {el:'#edBed', tx:'<b>Un clic en una medida</b> abre una casilla: escribe la medida exacta y pulsa Intro (Esc para cancelar). En un lado de un trazo, se mueve el punto del final de ese lado, en la misma dirección; el resto del dibujo no cambia. Se deshace con Ctrl+Z.'},
       {el:'#edBed', tx:'<b>Agujeros</b> (después de «Restar»): un agujero redondo lleva su <b>Ø</b>, y cada agujero, su <b>distancia a la pared</b> más cercana en horizontal y en vertical. Un clic en esa distancia para escribirla, o el botón <b>Centrar</b> para ponerlo en medio de la pieza en esa dirección.'},
       {el:'#edBed', tx:'<b>Ventanita «Puntos»</b>: con las cotas encendidas y un trazo elegido, arriba a la izquierda del lienzo salen botones para todo lo de los puntos, sin atajos: Editar puntos, Todos, Ninguno, Elegir varios (cada clic añade o quita un punto), Agrupar, Desagrupar y Redondear. Se puede mover arrastrando su título y plegar con «–».'},
