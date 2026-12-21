@@ -7199,6 +7199,11 @@ window.krAsk=function(msg,o){ o=o||{};
     try{
       const gOld=[];   // puntos agrupados (Ctrl+G), en coordenadas del lienzo, para pasarlos a la forma nueva
       SS.forEach(A=>{ if(A.type!=='path'||!A.p) return; [A.p.pts].concat(A.p.more||[]).forEach(r=>(r||[]).forEach(q=>{ if(q&&q.g){ const w=edL2D(A,q.x,q.y); gOld.push({x:w.x,y:w.y,k:A.id+':'+q.g}); } })); });
+      const aOld=[];   // arcos de redondeo (puntos con fr): se apuntan en el lienzo para devolverlos como arco con su R
+      SS.forEach(A=>{ if(A.type!=='path'||!A.p) return; [[A.p.pts,A.p.closed]].concat((A.p.more||[]).map(r=>[r,true])).forEach(([r,cer])=>{ if(!r) return; const n=r.length;
+        for(let i=0;i<n;i++){ const j=(i+1)%n; if(!cer&&j===0) break; const a=r[i], b=r[j]; if(!a.fr||b.fr!==a.fr||i===j) continue;
+          const W=(x,y)=>edL2D(A,x,y), pa=W(a.x,a.y), pb=W(b.x,b.y), ha=W(a.x+a.ox,a.y+a.oy), hb=W(b.x+b.ix,b.y+b.iy);
+          aOld.push({a:pa,b:pb,ho:{x:ha.x-pa.x,y:ha.y-pa.y},hi:{x:hb.x-pb.x,y:hb.y-pb.y},R:(a.fR||0)*(A.s||1)}); } }); });
       const notes=new Set(), regs=[];
       for(const A of SS) regs.push(await bqRegion(A,notes));
       const C=CL(), CT=C.ClipType, ct={union:CT.ctUnion,minus:CT.ctDifference,inter:CT.ctIntersection,xor:CT.ctXor}[op];
@@ -7235,6 +7240,19 @@ window.krAsk=function(msg,o){ o=o||{};
                p:{pts:P(rings[0]),closed:true,fill:st.fill,sw:st.sw,sc:st.sc}};
       if(rings.length>1) N.p.more=rings.slice(1).map(P);
       if(src.so) N.so=JSON.parse(JSON.stringify(src.so));
+      if(aOld.length){ let fid=1; [N.p.pts].concat(N.p.more||[]).forEach((r,ri)=>{ const n=r.length, del=new Set();
+        const near=(o)=>{ let bi=-1,bd=Infinity; r.forEach((q,i)=>{ const d=Math.hypot(q.x+N.x-o.x,q.y+N.y-o.y); if(d<bd){bd=d;bi=i;} }); return bd<=1 ? bi : -1; };
+        aOld.forEach(o=>{ const ia=near(o.a), ib=near(o.b); if(ia<0||ib<0||ia===ib) return;
+          const A0={x:o.a.x,y:o.a.y,ox:o.ho.x,oy:o.ho.y}, B0={x:o.b.x,y:o.b.y,ix:o.hi.x,iy:o.hi.y}, S=[];   // el arco original, en 33 puntos
+          for(let k=0;k<=32;k++){ const t=k/32, u=1-t; S.push([u*u*u*A0.x+3*u*u*t*(A0.x+A0.ox)+3*u*t*t*(B0.x+B0.ix)+t*t*t*B0.x, u*u*u*A0.y+3*u*u*t*(A0.y+A0.oy)+3*u*t*t*(B0.y+B0.iy)+t*t*t*B0.y]); }
+          const dSeg=(px,py)=>{ let m=Infinity; for(let k=0;k<32;k++){ const [x1,y1]=S[k],[x2,y2]=S[k+1], dx=x2-x1, dy=y2-y1, L2=dx*dx+dy*dy||1, t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/L2)); m=Math.min(m,Math.hypot(px-x1-dx*t,py-y1-dy*t)); } return m; };
+          const tramo=(k0,steps)=>{ const m=[]; for(let k=1;k<steps;k++) m.push((k0+k)%n); return m; }, vale=m=>m.length<=200 && m.every(i=>dSeg(r[i].x+N.x,r[i].y+N.y)<=1.5);
+          const mf=tramo(ia,(ib-ia+n)%n), mb=tramo(ib,(ia-ib+n)%n), ida=vale(mf); if(!ida && !vale(mb)) return;   // lo de en medio no es el arco: no se toca
+          const mid= ida?mf:mb;
+          mid.forEach(i=>del.add(i)); const qa=r[ia], qb=r[ib], id=fid++;
+          if(ida){ qa.ox=o.ho.x; qa.oy=o.ho.y; qb.ix=o.hi.x; qb.iy=o.hi.y; } else { qb.ox=o.hi.x; qb.oy=o.hi.y; qa.ix=o.ho.x; qa.iy=o.ho.y; }
+          qa.fr=qb.fr=id; qa.fR=qb.fR=o.R; qa.smooth=qb.smooth=false; });
+        if(del.size){ const keep=r.filter((_,i)=>!del.has(i)); if(ri===0) N.p.pts=keep; else N.p.more[ri-1]=keep; } }); }
       if(gOld.length){ const all=[N.p.pts].concat(N.p.more||[]), ids=new Map(), cnt=new Map();
         gOld.forEach(o=>{ let best=null,bd=Infinity; all.forEach(r=>r.forEach(q=>{ const d=Math.hypot(q.x+N.x-o.x,q.y+N.y-o.y); if(d<bd){bd=d;best=q;} }));
           if(best && bd<=1 && !best.g){ if(!ids.has(o.k)) ids.set(o.k,ids.size+1); best.g=ids.get(o.k); cnt.set(best.g,(cnt.get(best.g)||0)+1); } });
