@@ -1106,6 +1106,17 @@ async def main():
         xy = await ev("()=>{ const L=__T.edSelL(), r=document.getElementById('edBed').getBoundingClientRect(), s=__T.edScr(__T.edL2D(L,-440+5*68+17,250)); return [r.left+s.x, r.top+s.y]; }")
         await pg.mouse.click(xy[0], xy[1]); await pg.wait_for_timeout(150)
         rj2 = await ev(EJ)
+        # misma separación entre agujeros: Repartir (primero y último fijos), escribir el hueco, demasiado grande (no cambia) y MCP
+        await ev("""()=>{ const L=__T.edSelL(); L.p.more.forEach((r,i)=>{ if(i>0&&i<12) r.forEach(q=>q.x+=(i%3)*9-9); }); __T.edDraw(); }"""); await pg.wait_for_timeout(100)
+        HU = "()=>{ const L=__T.edSelL(), b=L.p.more.map(r=>[Math.min(...r.map(q=>q.x)),Math.max(...r.map(q=>q.x))]).sort((a,c)=>a[0]-c[0]), g=b.slice(1).map((c,i)=>c[0]-b[i][1]); return [+__T.pxMm(Math.min(...g)*L.s).toFixed(2), +__T.pxMm(Math.max(...g)*L.s).toFixed(2), Math.round(b[12][1]-b[0][0]), Math.round((b[0][0]+b[12][1])/2)]; }"
+        hue_0 = await ev(HU); await pg.click('#edPuntos [data-p=repartir]'); await pg.wait_for_timeout(150); hue_1 = await ev(HU)
+        async def hueco(v):
+            i = await ev("()=>window.__krCotas.etiquetas().findIndex(l=>l.k==='hueco')"); await ev("(i)=>window.__krCotas.abrir(i)", i)
+            await pg.fill('#edCotaIn', v); await pg.press('#edCotaIn', 'Enter'); await pg.wait_for_timeout(150); return await ev(HU)
+        hue_2 = await hueco('3'); hue_3 = await hueco('50'); await pg.keyboard.press('Escape')
+        hue_t = await ev("()=>window.__krCotas.etiquetas().filter(l=>l.k==='hueco').map(l=>l.txt)")
+        hue_m = await MM('cambiar_capa', {'id': await ev("()=>__T.ED.sel"), 'hueco_agujeros': 2}); hue_4 = await ev(HU)
+        check('(1.69) misma separación entre agujeros: Repartir, cota «hueco» y MCP', hue_0[0] != hue_0[1] and hue_1[0] == hue_1[1] and hue_1[2] == hue_0[2] and hue_2[:2] == [3, 3] and hue_2[3] == hue_1[3] and hue_3 == hue_2 and hue_t == ['12 huecos · 3 mm'] and not hue_m['e'] and hue_4[:2] == [2, 2], [hue_0, hue_1, hue_2, hue_3, hue_t, hue_m['t'][:60], hue_4])
         await ev("""()=>{ const P=__T.edPt, L=__T.edSelL(); L.p.more=[[...Array(8)].map((_,i)=>P(118*Math.cos(i*Math.PI/4),118*Math.sin(i*Math.PI/4)))]; __T.edDraw(); }""")
         await pg.wait_for_timeout(100)
         oc = await ev("()=>window.__krCotas.etiquetas().filter(l=>l.k==='agujero').map(l=>l.txt)")

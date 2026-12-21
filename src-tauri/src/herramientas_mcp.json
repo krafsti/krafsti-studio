@@ -372,6 +372,21 @@
      ],
      "description": "Centrar el agujero en la pieza."
     },
+    "hueco_agujeros": {
+     "description": "En un trazo con agujeros: misma separación entre todos los agujeros de una fila (rejillas). Un número (mm) o \"repartir\" (iguala los huecos sin mover el primero ni el último). La fila es la del agujero indicado con agujero (por defecto, el 1).",
+     "anyOf": [
+      {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      {
+       "type": "string",
+       "enum": [
+        "repartir"
+       ]
+      }
+     ]
+    },
     "ancho_mm": {
      "type": "number",
      "description": "Ancho de lo que se ve. Sin deformar, salvo con mantener_proporcion: false (o si la capa ya tiene la proporción libre)."

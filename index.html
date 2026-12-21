@@ -11761,6 +11761,10 @@ window.krAsk=function(msg,o){ o=o||{};
       const AN=cotaAnillos(L.p.pts,L.p.more), k=AN.fuera, cer=k<0?L.p.closed:true, SV=cotaSinRedondeos(k<0?L.p.pts:L.p.more[k],cer);   // con redondeos: lados hasta la esquina virtual
       let P=cotaFijarLadoRecto(SV.pts,cer,Math.round(n)-1,mmPx(v),L.s); if(P) P=cotaPonerRedondeos(P,cer,SV.R);
       if(!P) throw mcpErr('Ese lado no existe o mide 0.'); if(k<0) L.p.pts=P; else L.p.more[k]=P; edPathNorm(L); }
+    if(a.hueco_agujeros!==undefined){   // (1.69) misma separación entre los agujeros de una fila
+      if(L.type!=='path' || !(L.p.more||[]).length) throw mcpErr('hueco_agujeros es para los trazos con agujeros (por ejemplo, tras «Restar»).');
+      const rp=a.hueco_agujeros==='repartir', v=rp?null:mcpNum(a,'hueco_agujeros',0.01,5000), k=cotaAnillos(L.p.pts,L.p.more).agujeros[a.agujero===undefined?0:Math.round(+a.agujero)-1]; if(k===undefined) throw mcpErr('Ese agujero no existe: mira «cotas.agujeros» en ver_diseno.');
+      const r=cotaIgualarHuecos(L.p,k,rp?null:mmPx(v)/L.s); if(!r.ok) throw mcpErr(r.max>0?'No cabe: el hueco puede ser de '+pxMm(r.max*L.s)+' mm como mucho.':'No se pueden repartir: hacen falta tres agujeros o más en fila (dos si pasas la medida) y sitio entre ellos.'); edPathNorm(L); }
     if(a.redondear_esquina!==undefined){   // (1.69) redondear una esquina del contorno de fuera (o todas); radio 0 = esquina viva
       if(L.type!=='path') throw mcpErr('redondear_esquina es para los trazos; en un rectángulo usa radio_esquina_mm.');
       const R0=mcpNum(a,'radio_mm',0,5000); if(R0===undefined) throw mcpErr('Pasa radio_mm (0 = esquina viva).');
@@ -12960,6 +12964,34 @@ function cotaLadosPoligono(r) {
   for (var i = 0; i < r.length; i++) { var a = r[i], b = r[(i + 1) % r.length]; if (a.ox || a.oy || b.ix || b.iy) return 0; }
   return r.length;
 }
+// fila de agujeros a la que pertenece el nº a: B = cajas [{x0,y0,x1,y1}]. Devuelve {ax:'x'|'y', idx:[en orden], huecos:[...]} o null si está solo
+function cotaFila(B, a) {
+  function fila(ax) { var p0 = ax === 'x' ? 'y0' : 'x0', p1 = ax === 'x' ? 'y1' : 'x1', q0 = ax === 'x' ? 'x0' : 'y0', q1 = ax === 'x' ? 'x1' : 'y1', A = B[a], out = [];
+    B.forEach(function (b, i) { var sol = Math.min(A[p1], b[p1]) - Math.max(A[p0], b[p0]); if (i === a || sol > 0.5 * Math.min(A[p1] - A[p0], b[p1] - b[p0])) out.push(i); });
+    out.sort(function (i, j) { return B[i][q0] - B[j][q0]; });
+    var h = []; for (var i = 1; i < out.length; i++) h.push(B[out[i]][q0] - B[out[i - 1]][q1]);
+    return { ax: ax, idx: out, huecos: h }; }
+  if (!B[a]) return null; var X = fila('x'), Y = fila('y'), F = Y.idx.length > X.idx.length ? Y : X;
+  return F.idx.length > 1 ? F : null;
+}
+// cuánto hay que mover cada agujero de la fila F para que todos los huecos midan lo mismo. g = null: se quedan fijos el primero y el último;
+// g = número: ese hueco exacto, sin mover el centro del conjunto (o centrado en la pieza [lo, hi] si así no cabe). Devuelve {d:[...], g} o {max} si no cabe
+function cotaRepartir(B, F, g, lo, hi) {
+  var q0 = F.ax + '0', q1 = F.ax + '1', n = F.idx.length, ini = B[F.idx[0]][q0], fin = B[F.idx[n - 1]][q1], suma = 0;
+  F.idx.forEach(function (i) { suma += B[i][q1] - B[i][q0]; });
+  if (g === null) { g = (fin - ini - suma) / (n - 1); if (!(g > 0)) return { max: 0 }; }
+  else { var T = suma + g * (n - 1), c = (ini + fin) / 2; if (T >= hi - lo) return { max: Math.max(0, (hi - lo - suma) / (n - 1)) };
+    ini = c - T / 2; if (ini <= lo || ini + T >= hi) ini = (lo + hi - T) / 2; }
+  var x = ini; return { g: g, d: F.idx.map(function (i) { var d = x - B[i][q0]; x += B[i][q1] - B[i][q0] + g; return d; }) };
+}
+// lo aplica a un trazo: agujero ag (-1 = L.p.pts, 0.. = more), hueco g en unidades de la capa o null (repartir). Devuelve {ok, max, n, g}
+function cotaIgualarHuecos(p, ag, g) {
+  var AN = cotaAnillos(p.pts, p.more), R = function (k) { return k < 0 ? p.pts : p.more[k]; }, B = AN.agujeros.map(function (k) { return cotaCaja(R(k)); });
+  var F = cotaFila(B, AN.agujeros.indexOf(ag)); if (!F || (g === null && F.idx.length < 3)) return { ok: false };
+  var o = cotaCaja(R(AN.fuera)), r = cotaRepartir(B, F, g, o[F.ax + '0'], o[F.ax + '1']); if (!r.d) return { ok: false, max: r.max };
+  F.idx.forEach(function (i, n) { var k = AN.agujeros[i], N = cotaMoverAnillo(R(k), F.ax === 'x' ? r.d[n] : 0, F.ax === 'x' ? 0 : r.d[n]); if (k < 0) p.pts = N; else p.more[k] = N; });
+  return { ok: true, n: F.idx.length, g: r.g };
+}
 // copia del contorno r movido dx, dy (los tiradores son relativos: no cambian)
 function cotaMoverAnillo(r, dx, dy) { return r.map(function (q) { var n = Object.assign({}, q); n.x = q.x + dx; n.y = q.y + dy; return n; }); }
 
@@ -13208,6 +13240,14 @@ function ksExtras169Init() {
                 var e0 = scr(L, b0.x0, b0.y0), e1 = scr(L, b0.x1, b0.y0), e2 = scr(L, b0.x1, b0.y1), e3 = scr(L, b0.x0, b0.y1);
                 g.save(); g.strokeStyle = COL; g.lineWidth = 2; g.beginPath(); g.moveTo(e0.x, e0.y); g.lineTo(e1.x, e1.y); g.lineTo(e2.x, e2.y); g.lineTo(e3.x, e3.y); g.closePath(); g.stroke(); g.restore();
               }
+              // hueco entre agujeros de la misma fila: se escribe una vez y vale para todos
+              if (AN.agujeros.length > 1) {
+                var BB = AN.agujeros.map(function (k) { return cotaCaja(anillo(k)); }), pos = Math.max(0, AN.agujeros.indexOf(verAg.length === 1 ? verAg[0] : AN.agujeros[0])), FL = cotaFila(BB, pos);
+                if (FL) { var nn = FL.idx.indexOf(pos), i0 = nn < FL.idx.length - 1 ? nn : nn - 1, A1 = BB[FL.idx[i0]], A2 = BB[FL.idx[i0 + 1]], hu = FL.huecos[i0], fx = FL.ax === 'x';
+                  var todosIg = FL.huecos.every(function (h) { return Math.abs(h - hu) * L.s < 0.05 * ED.ppi / 25.4; }), tt = FL.huecos.length > 1 ? (todosIg ? FL.huecos.length + ' huecos · ' : 'hueco ') : 'hueco ';
+                  if (hu > 0.01) { var c0 = fx ? A1.y0 + (A1.y1 - A1.y0) * 0.74 : A1.x0 + (A1.x1 - A1.x0) * 0.26;
+                    cota(g, fx ? scr(L, A1.x1, c0) : scr(L, c0, A1.y1), fx ? scr(L, A2.x0, c0) : scr(L, c0, A2.y0), fx ? scr(L, (A1.x1 + A2.x0) / 2, c0 + 1) : scr(L, c0 + 1, (A1.y1 + A2.y0) / 2), 0, tt + fmt(hu * L.s), { L: L.id, k: 'hueco', ring: AN.agujeros[pos], ax: FL.ax, n: FL.idx.length, px: hu * L.s }); } }
+              }
               var pref = igual > 1 ? igual + ' iguales · ' : '';
               verAg.forEach(function (k) {
                 var r = anillo(k), a = anilloInfo(L, r), P = scr(L, a.cx, a.cy), nl = a.red ? cotaLadosPoligono(r) : 0;
@@ -13268,12 +13308,19 @@ function ksExtras169Init() {
       inp.addEventListener('blur', function () { setTimeout(function () { if (box === inp) cerrarEditor(); }, 0); });
     }
     function edBedFocusSafe() { try { if (typeof edBedFocus === 'function') edBedFocus(); } catch (e) {} }
+    // pone la misma separación entre los agujeros de una fila (g = null: repartir entre el primero y el último)
+    function igualarHuecos(L, ring, g) {
+      var c = JSON.parse(JSON.stringify(L.p)), r = cotaIgualarHuecos(c, ring, g);
+      if (!r.ok) { edToast(r.max > 0 ? 'No cabe: con esta pieza, el hueco puede ser de ' + edFmtU(Math.floor(r.max * L.s / edUpx() * 10) / 10 * edUpx()) + ' ' + edUName() + ' como mucho.' : 'No se pueden repartir: no hay sitio entre el primero y el último.'); return false; }
+      edFlush(); edBefore(); L.p = c; psLimpiar(); edPathNorm(L); edFlush(); edSyncProps(); renderEdLayers(); edDraw(); return true;
+    }
     function aplicar(lab, txt) {
       var L = edById(lab.L); if (!L) return false;
       var centro = txt === '__centro', v = centro ? 1 : (lab.k === 'radio' && /^\s*0+([.,]0*)?\s*$/.test(txt) ? 0 : cotaLeer(txt)); if (v === null) return false;
       var px = v * edUpx(); if (!(px > 0 || (px === 0 && lab.k === 'radio')) || px > 1e6) return false;
       var R = lab.ring === undefined ? null : (lab.ring < 0 ? L.p.pts : (L.p.more || [])[lab.ring]), nuevo = null;
       if (lab.ring !== undefined && !R) return false;
+      if (lab.k === 'hueco') return igualarHuecos(L, lab.ring, px / L.s);
       if (lab.k === 'redondear') { var rr = cotaRedondear(R, lab.ring < 0 ? L.p.closed : true, lab.idx, px / L.s);
         if (!rr.hechos) { edToast('Ese radio no cabe en esa esquina: prueba con uno más pequeño.'); return false; }
         if (rr.nocaben) edToast(rr.nocaben === 1 ? 'Una esquina no se redondeó: el radio no cabe.' : rr.nocaben + ' esquinas no se redondearon: el radio no cabe.');
@@ -13431,7 +13478,7 @@ function ksExtras169Init() {
         '<div data-p="cuerpo" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:7px">' +
         ['editar|Editar puntos|Para elegir y mover los puntos de esta pieza|2', 'todos|Todos|Elegir todos los puntos (Ctrl+A)|1', 'ninguno|Ninguno|Soltar los elegidos (Esc)|1',
          'varios|Elegir varios|Cada clic en un punto lo añade o lo quita (como Ctrl+clic)|2', 'agrupar|Agrupar|Agrupar los elegidos: se acotan con ancho y alto (Ctrl+G)|1',
-         'desagrupar|Desagrupar|Deshacer el grupo (Ctrl+Mayús+G)|1', 'redondear|⌒ Redondear|Redondear las esquinas elegidas: escribe el radio|2'].map(function (t) { var a = t.split('|');
+         'desagrupar|Desagrupar|Deshacer el grupo (Ctrl+Mayús+G)|1', 'redondear|⌒ Redondear|Redondear las esquinas elegidas: escribe el radio|2', 'repartir|Repartir agujeros|Deja el mismo hueco entre los agujeros de la fila; el primero y el último no se mueven|2'].map(function (t) { var a = t.split('|');
           return '<button type="button" data-p="' + a[0] + '" title="' + a[2] + '" style="grid-column:span ' + a[3] + ';height:26px;padding:0 6px;line-height:24px;min-height:0;margin:0;box-sizing:border-box;border-radius:5px;border:1px solid #3fb3ac88;background:#25231f;color:inherit;font:600 12px system-ui,sans-serif;cursor:pointer">' + a[1] + '</button>'; }).join('') +
         '<div data-p="ayuda" style="grid-column:span 2;font-weight:400;opacity:.75;line-height:1.3"></div></div>';
       var cont = edBed.parentElement; if (getComputedStyle(cont).position === 'static') cont.style.position = 'relative';
@@ -13447,6 +13494,7 @@ function ksExtras169Init() {
         else if (k === 'varios') { varios = !varios; }
         else if (k === 'agrupar') { tecla('g'); }
         else if (k === 'desagrupar') { tecla('g', true); }
+        else if (k === 'repartir') { var hl = labs.filter(function (l) { return l.k === 'hueco'; })[0]; if (hl) igualarHuecos(L, hl.ring, null); return; }
         else if (k === 'redondear') { var i = labs.findIndex(function (l) { return l.k === 'redondear'; }); if (i >= 0) { abrirEditor(labs[i]); return; } }
         edDraw();
       });
@@ -13474,6 +13522,7 @@ function ksExtras169Init() {
       B('editar').style.display = pen ? 'none' : '';
       ['todos', 'ninguno', 'varios', 'agrupar', 'desagrupar', 'redondear'].forEach(function (k) { B(k).style.display = pen ? '' : 'none'; });
       B('ninguno').disabled = !sel.length; B('agrupar').disabled = sel.length < 2; B('desagrupar').disabled = !hayG;
+      B('repartir').style.display = labs.some(function (l) { return l.k === 'hueco' && l.n > 2; }) ? '' : 'none';
       B('redondear').disabled = !labs.some(function (l) { return l.k === 'redondear'; });
       B('varios').setAttribute('aria-pressed', varios ? 'true' : 'false'); B('varios').style.background = varios ? COL : '#25231f'; B('varios').style.color = varios ? '#10201f' : TXC;
       d.querySelectorAll('button[data-p]').forEach(function (b) { if (b.dataset.p !== 'min') b.style.opacity = b.disabled ? '.4' : '1'; });
@@ -13751,7 +13800,7 @@ ksExtras169Init();
       {el:'#edCropOk', miss:'Pulsa antes «Recortar lienzo».', tx:'<b>Aceptar</b> (o Intro) recorta; <b>Cancelar</b> (o Esc) lo deja como estaba. Las capas no se mueven de su sitio: solo cambia el borde del lienzo. Se deshace con Ctrl+Z.'}]},
     {t:'Medidas exactas con cotas (como en Fusion 360)', d:'Componer: ver y escribir las medidas de una forma, un trazo o un texto (lados, ancho, alto, diámetro) para dibujar a medida y luego levantarlo en 3D', s:[
       {el:'#edCotasBtn', go:['#tabEd'], tx:'Arriba del lienzo, junto a «Colores», pulsa <b>Cotas</b>. Se queda encendido (también la próxima vez que abras la app); vuelve a pulsarlo para apagarlas.'},
-      {el:'#edBed', tx:'<b>Elige una capa</b>. En un rectángulo ves el ancho, el alto y el radio de las esquinas (R); en un círculo, el diámetro (Ø); en un trazo hecho con la pluma, <b>cada lado de punto a punto</b> y, más afuera, el ancho y el alto; en un texto, su ancho y alto. Las medidas van en la unidad de las reglas (mm, cm…). Si eliges dos capas, ves la distancia entre ellas. Si la pieza tiene muchos agujeros (una rejilla), se acota uno solo: <b>toca otro</b> para ver sus medidas.'},
+      {el:'#edBed', tx:'<b>Elige una capa</b>. En un rectángulo ves el ancho, el alto y el radio de las esquinas (R); en un círculo, el diámetro (Ø); en un trazo hecho con la pluma, <b>cada lado de punto a punto</b> y, más afuera, el ancho y el alto; en un texto, su ancho y alto. Las medidas van en la unidad de las reglas (mm, cm…). Si eliges dos capas, ves la distancia entre ellas. Si la pieza tiene muchos agujeros (una rejilla), se acota uno solo: <b>toca otro</b> para ver sus medidas. La cota <b>hueco</b> es la separación entre agujeros de la misma fila: escríbela y queda <b>igual entre todos</b>; o pulsa <b>Repartir agujeros</b> en la ventanita para igualarlos sin mover el primero ni el último.'},
       {el:'#edBed', tx:'<b>Un clic en una medida</b> abre una casilla: escribe la medida exacta y pulsa Intro (Esc para cancelar). En un lado de un trazo, se mueve el punto del final de ese lado, en la misma dirección; el resto del dibujo no cambia. Se deshace con Ctrl+Z.'},
       {el:'#edBed', tx:'<b>Agujeros</b> (después de «Restar»): un agujero redondo lleva su <b>Ø</b>, y cada agujero, su <b>distancia a la pared</b> más cercana en horizontal y en vertical. Un clic en esa distancia para escribirla, o el botón <b>Centrar</b> para ponerlo en medio de la pieza en esa dirección.'},
       {el:'#edBed', tx:'<b>Ventanita «Puntos»</b>: con las cotas encendidas y un trazo elegido, arriba a la izquierda del lienzo salen botones para todo lo de los puntos, sin atajos: Editar puntos, Todos, Ninguno, Elegir varios (cada clic añade o quita un punto), Agrupar, Desagrupar y Redondear. Se puede mover arrastrando su título y plegar con «–».'},
