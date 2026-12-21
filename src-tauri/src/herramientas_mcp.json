@@ -489,6 +489,39 @@
      "type": "number",
      "description": "Radio de las esquinas de un rectángulo (0 = esquinas vivas)."
     },
+    "redondear_esquina": {
+     "description": "En un trazo (pluma): número de la esquina a redondear (desde 1; la esquina N es donde empieza el lado N de «cotas.lados» en ver_diseno), o \"todas\". Con radio_mm; 0 la deja viva. Como el redondeo de croquis de SolidWorks: el arco es tangente a los dos lados.",
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 1
+      },
+      {
+       "type": "string",
+       "enum": [
+        "todas"
+       ]
+      }
+     ]
+    },
+    "radio_mm": {
+     "type": "number",
+     "minimum": 0,
+     "description": "Radio del redondeo de redondear_esquina (0 = esquina viva)."
+    },
+    "grupo": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "En un trazo: número de un grupo de puntos (Ctrl+G; mira «cotas.grupos» en ver_diseno) para estirarlo con grupo_ancho_mm y/o grupo_alto_mm, desde su centro."
+    },
+    "grupo_ancho_mm": {
+     "type": "number",
+     "description": "Ancho exacto del grupo indicado con grupo."
+    },
+    "grupo_alto_mm": {
+     "type": "number",
+     "description": "Alto exacto del grupo indicado con grupo."
+    },
     "agujero": {
      "type": "integer",
      "minimum": 1,

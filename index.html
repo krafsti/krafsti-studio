@@ -11736,7 +11736,10 @@ window.krAsk=function(msg,o){ o=o||{};
     const N={w:'ancho_mm',h:'alto_mm',d:'diametro_mm',r:'radio_esquina_mm'};
     if(L.type==='shape'){ const c={}; cotaForma(L.sh,L.s).forEach(q=>{ c[q.k==='w'&&L.sh.kind==='line'?'largo_mm':N[q.k]]=pxMm(q.largo); }); o.cotas=c; }
     else if(L.type==='path'){ const AN=cotaAnillos(L.p.pts,L.p.more), rg=k=>k<0?L.p.pts:L.p.more[k], fo=rg(AN.fuera); o.cotas={};
-      if(fo && fo.length<=40) o.cotas.lados=cotaLados(fo,AN.fuera<0?L.p.closed:true,L.s).map(q=>({lado:q.i+1,largo_mm:pxMm(q.largo),...(q.curva?{curvo:true}:{})}));
+      const cer=AN.fuera<0?L.p.closed:true, SV=fo?cotaSinRedondeos(fo,cer):null, fv=SV&&SV.R.length===cotaRedondeos(fo,cer).length?SV.pts:fo;   // lados hasta la esquina virtual
+      if(fo && fo.length<=40) o.cotas.lados=cotaLados(fv,cer,L.s).map(q=>({lado:q.i+1,largo_mm:pxMm(q.largo),...(q.curva?{curvo:true}:{})}));
+      if(fv!==fo && SV.R.length) o.cotas.redondeos=SV.R.slice().sort((x,y)=>x.i-y.i).map(r=>({esquina:r.i+1,radio_mm:pxMm(r.R*L.s)}));
+      if(fo){ const G=cotaGrupos(fo); if(G.length) o.cotas.grupos=G.map(g=>({grupo:g.g,puntos:g.idx.length,ancho_mm:pxMm((g.x1-g.x0)*L.s),alto_mm:pxMm((g.y1-g.y0)*L.s)})); }
       if(fo && AN.agujeros.length){ const ob=cotaCaja(fo); o.cotas.agujeros=AN.agujeros.slice(0,30).map((k,n)=>{ const b=cotaCaja(rg(k)), w=(b.x1-b.x0)*L.s, h=(b.y1-b.y0)*L.s;
         return {agujero:n+1, ...(cotaRedondo(rg(k))?{diametro_mm:pxMm((w+h)/2)}:{ancho_mm:pxMm(w),alto_mm:pxMm(h)}),
           a_la_izquierda_mm:pxMm((b.x0-ob.x0)*L.s), a_la_derecha_mm:pxMm((ob.x1-b.x1)*L.s), arriba_mm:pxMm((b.y0-ob.y0)*L.s), abajo_mm:pxMm((ob.y1-b.y1)*L.s)}; }); } }
@@ -11753,8 +11756,26 @@ window.krAsk=function(msg,o){ o=o||{};
       if(a.papel===cotaPapel({type:L.type})) delete L.papel; else L.papel=a.papel; }
     if(a.lado!==undefined || a.largo_mm!==undefined){ if(L.type!=='path') throw mcpErr('lado y largo_mm son para los trazos (pluma); en las formas usa ancho_mm, alto_mm, diametro_mm o radio_esquina_mm.');
       const n=+a.lado, v=mcpNum(a,'largo_mm',0.01,5000); if(!(n>=1) || v===undefined) throw mcpErr('Pasa lado (desde 1; mira «cotas» en ver_diseno) y largo_mm.');
-      const AN=cotaAnillos(L.p.pts,L.p.more), k=AN.fuera, P=cotaFijarLadoRecto(k<0?L.p.pts:L.p.more[k],k<0?L.p.closed:true,Math.round(n)-1,mmPx(v),L.s);
+      const AN=cotaAnillos(L.p.pts,L.p.more), k=AN.fuera, cer=k<0?L.p.closed:true, SV=cotaSinRedondeos(k<0?L.p.pts:L.p.more[k],cer);   // con redondeos: lados hasta la esquina virtual
+      let P=cotaFijarLadoRecto(SV.pts,cer,Math.round(n)-1,mmPx(v),L.s); if(P) P=cotaPonerRedondeos(P,cer,SV.R);
       if(!P) throw mcpErr('Ese lado no existe o mide 0.'); if(k<0) L.p.pts=P; else L.p.more[k]=P; edPathNorm(L); }
+    if(a.redondear_esquina!==undefined){   // (1.69) redondear una esquina del contorno de fuera (o todas); radio 0 = esquina viva
+      if(L.type!=='path') throw mcpErr('redondear_esquina es para los trazos; en un rectángulo usa radio_esquina_mm.');
+      const R0=mcpNum(a,'radio_mm',0,5000); if(R0===undefined) throw mcpErr('Pasa radio_mm (0 = esquina viva).');
+      const AN=cotaAnillos(L.p.pts,L.p.more), k=AN.fuera, cer=k<0?L.p.closed:true, SV=cotaSinRedondeos(k<0?L.p.pts:L.p.more[k],cer), n=SV.pts.length;
+      const todas=a.redondear_esquina==='todas', idx=todas?SV.pts.map((_,i)=>i):[Math.round(+a.redondear_esquina)-1];
+      if(!todas && !(idx[0]>=0 && idx[0]<n)) throw mcpErr('Esa esquina no existe: van de 1 a '+n+' (la esquina N es donde empieza el lado N).');
+      const Rp=mmPx(R0)/L.s; let Rs=SV.R.filter(r=>!idx.includes(r.i));
+      if(Rp>0) idx.forEach(i=>{ if(cotaEsquinaOk(SV.pts,cer,i)) Rs.push({i,R:Rp}); });
+      const P=cotaPonerRedondeos(SV.pts,cer,Rs), hechos=cotaRedondeos(P,cer).length, pedidos=Rs.length;
+      if(hechos<pedidos) throw mcpErr(pedidos-hechos===1?'Ese radio no cabe en esa esquina: prueba con uno más pequeño.':'Ese radio no cabe en '+(pedidos-hechos)+' esquinas: prueba con uno más pequeño.');
+      if(k<0) L.p.pts=P; else L.p.more[k]=P; edPathNorm(L); }
+    if(a.grupo!==undefined){   // (1.69) estirar un grupo de puntos (Ctrl+G) a lo ancho o a lo alto, desde su centro
+      if(L.type!=='path') throw mcpErr('grupo es para los trazos con puntos agrupados.');
+      const gw=mcpNum(a,'grupo_ancho_mm',0.01,5000), gh=mcpNum(a,'grupo_alto_mm',0.01,5000); if(gw===undefined && gh===undefined) throw mcpErr('Pasa grupo_ancho_mm o grupo_alto_mm.');
+      const gid=Math.round(+a.grupo), rs=[L.p.pts].concat(L.p.more||[]), ri=rs.findIndex(r=>cotaGrupos(r).some(G=>G.g===gid)); if(ri<0) throw mcpErr('Ese grupo no existe: mira «cotas.grupos» en ver_diseno.');
+      let P=rs[ri]; if(gw!==undefined) P=cotaEstirarGrupo(P,gid,'w',mmPx(gw)/L.s)||P; if(gh!==undefined) P=cotaEstirarGrupo(P,gid,'h',mmPx(gh)/L.s)||P;
+      if(ri===0) L.p.pts=P; else L.p.more[ri-1]=P; edPathNorm(L); }
     if(a.agujero!==undefined){   // (1.69) mover un agujero: distancia a las paredes o centrado
       if(L.type!=='path') throw mcpErr('agujero es para los trazos con agujeros (por ejemplo, tras «Restar»).');
       const AN=cotaAnillos(L.p.pts,L.p.more), k=AN.agujeros[Math.round(+a.agujero)-1]; if(k===undefined) throw mcpErr('Ese agujero no existe: mira «cotas.agujeros» en ver_diseno.');

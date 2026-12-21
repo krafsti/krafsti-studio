@@ -1078,6 +1078,17 @@ async def main():
         await pg.mouse.move(tb[0], tb[1]); await pg.mouse.down(); await pg.mouse.move(tb[0]-900, tb[1]-900, steps=4); await pg.mouse.up(); await pg.wait_for_timeout(100)
         den = await ev("()=>{ const a=document.getElementById('edPuntos').getBoundingClientRect(), b=document.getElementById('edBed').getBoundingClientRect(); return a.left>=b.left-1 && a.top>=b.top-1; }")
         check('(1.69) las etiquetas de las cotas no se pisan y la ventanita «Puntos» se queda dentro del lienzo', sol[0] > 3 and sol[1] == 0 and den, [sol, den])
+        # MCP: redondeos y grupos en ver_diseno; cambiar_capa con redondear_esquina y grupo
+        cid = await ev("()=>__T.ED.sel")
+        m5 = await MM('cambiar_capa', {'id': cid, 'redondear_esquina': 3, 'radio_mm': 4})
+        await ev("()=>{ const L=__T.edSelL(); L.p.pts.forEach((q,i)=>{ if(i===0||i===1) q.g=7; }); }")
+        v5 = json.loads((await MM('ver_diseno', {}))['t']); c5 = [c for c in v5['capas_de_abajo_arriba'] if c.get('id') == cid][0]['cotas']
+        m6 = await MM('cambiar_capa', {'id': cid, 'grupo': 7, 'grupo_ancho_mm': 30})
+        m7 = await MM('cambiar_capa', {'id': cid, 'redondear_esquina': 'todas', 'radio_mm': 0})
+        v7 = json.loads((await MM('ver_diseno', {}))['t']); c7 = [c for c in v7['capas_de_abajo_arriba'] if c.get('id') == cid][0]['cotas']
+        check('(1.69) MCP: ver_diseno con redondeos y grupos; cambiar_capa con redondear_esquina, radio_mm y grupo',
+              not m5['e'] and not m6['e'] and not m7['e'] and sorted(r['radio_mm'] for r in c5.get('redondeos', [])) == [4, 5] and len(c5.get('grupos', [])) == 1 and 'redondeos' not in c7,
+              [m5['t'][:80], c5.get('redondeos'), c5.get('grupos'), m6['t'][:60], m7['t'][:60], c7.get('redondeos')])
         check('(1.69) grupo de puntos acotado como una caja: ancho y alto editables, sin los lados de dentro', gk == ['grupoh', 'grupow'] and gw == [80, 70] and gz == g0, [gk, gw, gz, g0])
         await ev("()=>__T.edSetTool('move')")
         check('(1.69) grupos de puntos: Ctrl+G agrupa, un clic elige el grupo, Ctrl+Mayús+G desagrupa', g1[0] == g1[1] == 4 and g2 == 4 and g3 == 0, [g1, g2, g3])
