@@ -1072,6 +1072,12 @@ async def main():
         await ev("(i)=>window.__krCotas.abrir(i)", il); await pg.fill('#edCotaIn', '60'); await pg.press('#edCotaIn', 'Enter'); await pg.wait_for_timeout(150)
         vv = await ev("()=>{ const L=__T.edSelL(), P=L.p.pts, b=__T.edInkBox(L); return [P.filter(q=>q.fr).length, Math.round(__T.pxMm((P.find(q=>q.fr)||{}).fR||0)*10)/10, Math.round(__T.pxMm(b.x1-b.x0)*10)/10]; }")
         check('(1.69) lados junto a un redondeo: medida hasta la esquina virtual, editable sin perder el arco', lv == [4, 1] and vv == [2, 5, 60], [lv, wv0, vv])
+        # etiquetas que no se pisan; la ventanita «Puntos» no se sale del lienzo aunque se arrastre fuera
+        sol = await ev("()=>{ const R=window.__krCotas.etiquetas().map(l=>l.r); let n=0; for(let i=0;i<R.length;i++) for(let j=i+1;j<R.length;j++){ const a=R[i], b=R[j]; if(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h) n++; } return [R.length, n]; }")
+        tb = await ev("()=>{ const r=document.querySelector('#edPuntos [data-p=barra]').getBoundingClientRect(); return [r.left+20, r.top+8]; }")
+        await pg.mouse.move(tb[0], tb[1]); await pg.mouse.down(); await pg.mouse.move(tb[0]-900, tb[1]-900, steps=4); await pg.mouse.up(); await pg.wait_for_timeout(100)
+        den = await ev("()=>{ const a=document.getElementById('edPuntos').getBoundingClientRect(), b=document.getElementById('edBed').getBoundingClientRect(); return a.left>=b.left-1 && a.top>=b.top-1; }")
+        check('(1.69) las etiquetas de las cotas no se pisan y la ventanita «Puntos» se queda dentro del lienzo', sol[0] > 3 and sol[1] == 0 and den, [sol, den])
         check('(1.69) grupo de puntos acotado como una caja: ancho y alto editables, sin los lados de dentro', gk == ['grupoh', 'grupow'] and gw == [80, 70] and gz == g0, [gk, gw, gz, g0])
         await ev("()=>__T.edSetTool('move')")
         check('(1.69) grupos de puntos: Ctrl+G agrupa, un clic elige el grupo, Ctrl+Mayús+G desagrupa', g1[0] == g1[1] == 4 and g2 == 4 and g3 == 0, [g1, g2, g3])
