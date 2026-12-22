@@ -3,7 +3,7 @@
 ## 1.70 — 2026-12-22
 - **Patrones:** botón nuevo en Añadir, con la muestra en vivo. Repite un motivo (una forma, un dibujo o una capa tuya, también una foto) en **rejilla**, recta o al tresbolillo, o en **círculo**.
 - **Mallas para cortar:** el patrón puede agujerear una capa. Solo entran los motivos enteros, con el margen que digas hasta el borde; la separación es la pared que queda. Con hexágonos al tresbolillo sale un panal.
-- **Rompecabezas:** corta en piezas una foto, una forma cualquiera, el lienzo o una medida. Para la **láser**, líneas de corte que se recorren una sola vez, y el borde al final; para la **impresora 3D**, las piezas sueltas con su grosor y su holgura. Los pedacitos del borde se unen a la pieza de al lado.
+- **Rompecabezas:** corta en piezas una foto, una forma cualquiera, el lienzo o una medida. Para la **láser**, líneas de corte que se recorren una sola vez, y el borde al final; para la **impresora 3D**, las piezas sueltas con su grosor y su holgura. Los pedacitos del borde se unen a la pieza de al lado. Tres estilos de pieza: clásico, cola de milano y ondas. Con el lienzo redondo, o si la foto se sale, se adapta a lo que se ve.
 - **Cambiar el patrón…** (pestaña Capa) lo rehace con otras medidas, sin empezar de nuevo.
 - El asistente de IA también: herramienta nueva `crear_patron` (32 herramientas). Recetas nuevas en la Guía: «Repetir un dibujo: patrones y mallas para cortar» y «Rompecabezas con una foto».
 

@@ -316,7 +316,7 @@
       "string",
       "number"
      ],
-     "description": "«lienzo» o el id de una capa: el patrón la llena (o, en círculo, se centra en ella); en el rompecabezas, lo que se corta en piezas. Sin decirlo: filas y columnas en el centro, o en el rompecabezas la medida ancho_mm × alto_mm."
+     "description": "«lienzo» o el id de una capa: el patrón la llena (o, en círculo, se centra en ella); en el rompecabezas, lo que se corta en piezas. Sin decirlo: filas y columnas en el centro, o en el rompecabezas la medida ancho_mm × alto_mm. Lo que se sale del lienzo (también del redondo) no cuenta."
     },
     "agujeros": {
      "type": "boolean",
@@ -413,6 +413,15 @@
     "grosor_mm": {
      "type": "number",
      "description": "Impresora 3D: grosor (3)."
+    },
+    "estilo": {
+     "type": "string",
+     "enum": [
+      "clasico",
+      "cola_de_milano",
+      "ondas"
+     ],
+     "description": "Rompecabezas: forma de las pestañas (clasico si no se dice). Las ondas no se enganchan entre sí."
     }
    }
   }

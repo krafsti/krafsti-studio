@@ -1789,6 +1789,17 @@ async def main():
         check('(1.70) rompecabezas de una forma cualquiera: las líneas no se salen, cortan justo las piezas que dice y el borde es el de la capa',
               all(x['n'] == x['tr'] and abs(x['area'] - 1) < 0.01 and x['dentro'] and x['marca'] and x['pocas'] == 1 for x in r), r)
         await clear()
+        r = await ev("""async()=>{ const T=__T, C=T.CL(), out={}; for(const sh of ['circle','rect']){ T.ED.layers.length=0; T.ED.shape=sh; const c=document.createElement('canvas'); c.width=3200; c.height=sh==='circle'?1750:2400; const x=c.getContext('2d'); x.fillStyle='#3f7cc4'; x.fillRect(0,0,3200,2400);
+            const I=T.edAddImgLayer(c,'foto',1000,1000,0); T.ED.sel=I.id; const v={...T.PT_DEF,tipo:'rompe',area:'capa:'+I.id,pc:5,pf:5,esq:0}, b=await T.ptBuild({...v,sale:'sueltas',holg:0}), N=b.layers[0], A=[N.p.pts,...N.p.more].reduce((s,r)=>s+Math.abs(C.Clipper.Area(T.ptPoly(r))),0)/T.BQ/T.BQ;
+            const r=await T.ptInsert(v), LN=T.ED.layers.find(L=>L.pz), B=T.ED.layers.find(L=>L.pat&&L.pat.rol==='borde'), q=[LN.p.pts,...LN.p.more].flat(), P=await T.edPairBuild();
+            out[sh]={n:r.o.n,area:+(A/(sh==='circle'?Math.PI*1e6:4e6)).toFixed(3),borde:[B.sh.kind,Math.round(B.sh.w),Math.round(B.sh.h),B.x,B.y],lejos:Math.max(...q.map(p=>sh==='circle'?Math.hypot(p.x+LN.x-1000,p.y+LN.y-1000):Math.max(Math.abs(p.x+LN.x-1000),Math.abs(p.y+LN.y-1000)))),pw:P.dims.pw}; } T.ED.shape='rect'; return out; }""")
+        check('(1.70) rompecabezas: con una foto que se sale, se adapta al lienzo, redondo o rectangular (líneas y borde)',
+              r['circle']['borde'] == ['ellipse', 2000, 2000, 1000, 1000] and r['rect']['borde'] == ['rect', 2000, 2000, 1000, 1000] and all(abs(x['area'] - 1) < 0.01 and x['lejos'] <= 1001 and abs(x['pw'] - 169.3) < 0.3 for x in r.values()) and r['rect']['n'] == 25 and 14 <= r['circle']['n'] <= 25, r)
+        await clear()
+        r = await ev("""async()=>{ const T=__T, C=T.CL(), out=[]; for(const est of ['milano','ondas']) for(const sem of [1,2,3,4,5,6]) for(const [pest,vari] of [[22,40],[30,100],[10,0]]){ const o=await T.ptBuild({...T.PT_DEF,tipo:'rompe',area:'medida',an:150,al:100,pc:5,pf:4,esq:0,est,pest,vari,sem,sale:'sueltas',holg:0}), L=o.layers[0], R=[L.p.pts,...L.p.more].map(r=>T.ptPoly(r)), full=150*100*(T.ED.ppi/25.4)**2;
+            const A=R.map(p=>Math.abs(C.Clipper.Area(p))/T.BQ/T.BQ), U=Math.abs(T.tplArea(T.bqNorm(R,C.PolyFillType.pftNonZero))); out.push(R.length===20 && Math.abs(A.reduce((a,b)=>a+b,0)/full-1)<0.002 && Math.abs(U/full-1)<0.002 && Math.min(...A)>full/20*0.4); } return out; }""")
+        check('(1.70) rompecabezas: cola de milano y ondas, siempre 20 piezas enteras sin pisarse', len(r) == 36 and all(r), r)
+        await clear()
         r = await ev("""async()=>{ const T=__T, M=window.__krafstiMCP, tx=r=>r.content.map(c=>c.text||'').join(' '); const f=await M.llamar('anadir_forma',{tipo:'rectangulo',ancho_mm:100,alto_mm:60,relleno:'#ffffff'}), id=T.ED.layers[0].id;
           const a=await M.llamar('crear_patron',{tipo:'rejilla',donde:id,agujeros:true,motivo:'corazón',tamano_mm:8}), n=T.ED.layers[0].p.more.length; const b=await M.llamar('crear_patron',{tipo:'rompecabezas',ancho_mm:90,alto_mm:60,para:'impresora_3d',grosor_mm:4});
           const P=T.ED.layers.find(L=>L.pat&&L.pat.rol==='piezas'), e=await M.llamar('crear_patron',{tipo:'nada'}), g=await M.llamar('guia',{buscar:'puzzle'}); return {n,a:tx(a),b:tx(b),t:P&&P.d3.t,piezas:P&&1+P.p.more.length,e:!!e.isError,g:tx(g).slice(0,200)}; }""")
