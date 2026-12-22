@@ -1021,6 +1021,18 @@ async def main():
         m3 = await MM('cambiar_capa', {'id': await ev("()=>__T.ED.sel"), 'agujero': 1, 'a_la_izquierda_mm': 12})
         v3 = json.loads((await MM('ver_diseno', {}))['t'])
         ag3 = [c for c in v3['capas_de_abajo_arriba'] if c.get('cotas', {}).get('agujeros')][0]['cotas']['agujeros'][0]
+        # (1.69) «centrar»: con agujero, solo el agujero; sin él, la capa entera en el lienzo (como en la 1.68)
+        cz_caja = "()=>{ const b=__T.edInkBox(__T.edSelL()); return [b.x0,b.y0,b.x1,b.y1].map(v=>Math.round(v)); }"
+        cz_id = await ev("()=>__T.ED.sel"); await MM('cambiar_capa', {'id': cz_id, 'x_mm': 70, 'y_mm': 60}); cz_0 = await ev(cz_caja)
+        cz_m = await MM('cambiar_capa', {'id': cz_id, 'agujero': 1, 'centrar': 'horizontal'}); cz_1 = await ev(cz_caja)
+        cz_v = json.loads((await MM('ver_diseno', {}))['t'])
+        cz_a = [c for c in cz_v['capas_de_abajo_arriba'] if c.get('cotas', {}).get('agujeros')][0]['cotas']['agujeros'][0]
+        cz_n = await MM('cambiar_capa', {'id': cz_id, 'centrar': 'ambos'}); cz_2 = await ev(cz_caja)
+        cz_w = await ev("()=>[__T.ED.W,__T.ED.H]")
+        check('(1.69) MCP: centrar un agujero no mueve la pieza, y «centrar» sin agujero sigue centrando la capa en el lienzo',
+              not cz_m['e'] and cz_0 == cz_1 and abs(cz_a['a_la_izquierda_mm'] - cz_a['a_la_derecha_mm']) < 0.1 and not cz_n['e']
+              and abs(cz_2[0] + cz_2[2] - cz_w[0]) <= 2 and abs(cz_2[1] + cz_2[3] - cz_w[1]) <= 2, [cz_m, cz_0, cz_1, cz_a, cz_n, cz_2, cz_w])
+        await MM('deshacer', {'veces': 3})
         await ev("()=>__T.edEditPoints(__T.edSelL())"); await pg.wait_for_timeout(100)
         await pg.keyboard.press('Control+a'); p1 = await ev("()=>window.__krCotas.puntos().length")
         n0 = await ev("()=>__T.edSelL().p.pts.length")

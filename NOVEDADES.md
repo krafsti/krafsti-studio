@@ -1,5 +1,14 @@
 # Novedades de Krafsti Studio
 
+## 1.69 — 2026-12-21
+- **Cotas, a la manera de Fusion 360:** botón «Cotas» encima del lienzo. Se ven las medidas de formas (ancho, alto, Ø, R), de cada lado de un trazo y de los textos, y la distancia entre dos capas. Un clic en una medida y se escribe la exacta.
+- **Agujeros a medida** (después de «Restar»): Ø, distancia a la pared, «Centrar» y la misma separación entre los de una fila («hueco» o «Repartir agujeros»). En las rejillas se acota uno; un clic en otro lo cambia.
+- **Redondear esquinas** de un trazo eligiendo las que quieras, con su radio (R) siempre editable; 0 vuelve a la esquina viva. «Restar» y «Unir» conservan los redondeos.
+- **Ventanita «Puntos»:** botones para elegir varios puntos, moverlos juntos, agruparlos y redondear, sin atajos de teclado.
+- **Papel de la capa** (pestaña Capa): «Pieza» (se corta o se levanta en 3D) o «Pegatina» (solo se imprime encima).
+- **Pluma:** en una forma con varios agujeros o ranuras, tocar la línea de otra solo la elige, sin añadir puntos; el siguiente toque ya los añade. Las líneas largas responden en todo su recorrido.
+- El asistente de IA también: `ver_diseno` da las cotas y `cambiar_capa` las cambia (lados, diámetro, radios, agujeros, grupos de puntos y papel). Recetas nuevas en la Guía: «Medidas exactas con cotas» y «Mover varios puntos a la vez».
+
 ## 1.68 — 2026-12-15
 - **Calco (50 %):** casilla encima de «Opacidad» en la pestaña Capa. Al marcarla, la capa se ve a medias para calcar lo de detrás; al desmarcarla vuelve a la opacidad que tenía. Mientras haya alguna capa en calco se ve «⚠ Calco activo», y al guardar o exportar avisa (sin impedirlo).
 - **Guardar una copia…:** en Proyecto, junto a «Guardar como archivo…». Propone «nombre (copia)», «(copia 2)»… y deja cambiar el nombre antes de guardar como archivo nuevo.

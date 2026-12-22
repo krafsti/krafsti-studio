@@ -366,11 +366,11 @@
     "centrar": {
      "type": "string",
      "enum": [
+      "ambos",
       "horizontal",
-      "vertical",
-      "los_dos"
+      "vertical"
      ],
-     "description": "Centrar el agujero en la pieza."
+     "description": "Centrarla en el lienzo. Si se pasa agujero, centra ese agujero en la pieza (la capa no se mueve)."
     },
     "hueco_agujeros": {
      "description": "En un trazo con agujeros: misma separación entre todos los agujeros de una fila (rejillas). Un número (mm) o \"repartir\" (iguala los huecos sin mover el primero ni el último). La fila es la del agujero indicado con agujero (por defecto, el 1).",
