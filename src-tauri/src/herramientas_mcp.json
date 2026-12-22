@@ -706,6 +706,10 @@
      "type": "number",
      "minimum": 0,
      "description": "Distancia del agujero a la pared de abajo."
+    },
+    "calco": {
+     "type": "boolean",
+     "description": "true: la capa al 50 % para calcar encima; false: vuelve a su opacidad."
     }
    }
   }

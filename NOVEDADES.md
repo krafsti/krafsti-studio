@@ -1,5 +1,11 @@
 # Novedades de Krafsti Studio
 
+## 1.71 — 2026-12-22
+- **Añadir, más ordenado:** primero la imagen, pegar e importar un dibujo; después las formas y el texto; y luego plantillas, patrones y piezas.
+- **Calco en la lista de capas:** un botón junto al ojo y al candado deja la capa al 50 % para dibujar encima, y otro toque la devuelve a como estaba. Ahora se guarda con el proyecto y se puede deshacer.
+- **Personalizar** (botón nuevo junto a la Guía): colores de la ventana claros, intermedios, oscuros o como el sistema.
+- **Tu firma:** nombre, marca, web y derechos dentro de los archivos que exportas (SVG, PNG, JPG, PDF, 3MF y proyecto). Viene vacía y no se ve en el dibujo.
+
 ## 1.70 — 2026-12-22
 - **Patrones:** botón nuevo en Añadir, con la muestra en vivo. Repite un motivo (una forma, un dibujo o una capa tuya, también una foto) en **rejilla**, recta o al tresbolillo, o en **círculo**.
 - **Mallas para cortar:** el patrón puede agujerear una capa. Solo entran los motivos enteros, con el margen que digas hasta el borde; la separación es la pared que queda. Con hexágonos al tresbolillo sale un panal.

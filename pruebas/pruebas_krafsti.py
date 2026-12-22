@@ -1745,6 +1745,32 @@ async def main():
             check('el escaneo de referencia no sale en lo que se guarda', r)
             pg.remove_listener('dialog', dlg3); await clear()
 
+        # ---------- (1.71) orden de Añadir, calco en la lista y Personalizar ----------
+        print('Personalizar')
+        await pg.click('#tabEd'); await clear(); await pg.click('#edPTabs [data-pane=add]')
+        r = await ev("()=>['edDrop','edPaste','edImpVec','edAddText','edTplBtn','edPatBtn','edScanBtn'].map(i=>document.getElementById(i).getBoundingClientRect().top).concat([document.querySelector('[data-shape=rect]').getBoundingClientRect().top])")
+        check('(1.71) Añadir: imagen, pegar, importar, formas, texto, plantillas, patrones y piezas, en ese orden', r[0] < r[1] < r[2] < r[7] < r[3] < r[4] < r[5] < r[6], r)
+        r = await ev("""async()=>{ const T=__T, c=document.createElement('canvas'); c.width=c.height=300; c.getContext('2d').fillRect(0,0,300,300); const N=T.edAddImgLayer(c,'foto',400,400,0); N.op=80; N.lock=true; T.ED.sel=null; T.edSelChanged(); T.edDraw(); const b=()=>document.querySelector('.edl2 .calcobtn'), o=[];
+          const L=()=>T.ED.layers[0], e=()=>[L().op,L().calco===undefined?null:L().calco,b().getAttribute('aria-pressed')]; b().click(); o.push(e()); const j=JSON.parse(T.edProjectJSON()).doc.L[0]; o.push([j.op,j.calco]); T.edUndo(); o.push(e()); T.edRedo(); o.push(e()); T.edSelect(L()); o.push(document.getElementById('ksCalcoChk').checked); b().click(); o.push(e()); return o; }""")
+        check('(1.71) calco junto al ojo: al 50 % también con candado; se guarda, se deshace y vuelve a su opacidad', r == [[50, 80, 'true'], [50, 80], [80, None, 'false'], [50, 80, 'true'], True, [80, None, 'false']], r)
+        r = await ev("""()=>{ const o={}, cs=()=>getComputedStyle(document.documentElement).getPropertyValue('--panel').trim(); document.getElementById('hPers').click(); for(const t of ['light','mid','dark','auto']){ document.querySelector(`[data-tema=${t}]`).click(); o[t]=[cs(),localStorage.getItem('krafsti-tema')]; } return o; }""")
+        check('(1.71) Personalizar: claro, intermedio, oscuro y como el sistema, y se recuerda', r['light'] == ['#f8f6f1', 'light'] and r['mid'] == ['#47443e', 'mid'] and r['dark'] == ['#24221e', 'dark'] and r['auto'][1] is None, r)
+        LEE = """async()=>{ const T=__T, by=async b=>new TextDecoder().decode(b instanceof Blob?await b.arrayBuffer():typeof b==='string'?new TextEncoder().encode(b):b), F='Ñandú & <Cía>', o={};
+          const svg=await T.firmar('a.svg',(await T.edBuildSvg()).svg), png=await T.firmar('a.png',await T.edBlob('png')), jpg=await T.firmar('a.jpg',await T.edBlob('jpg')); const im=async b=>{ const i=await createImageBitmap(b); return i.width; };
+          o.svg=svg; const X=new DOMParser().parseFromString(svg,'image/svg+xml'); o.svgOk=!X.querySelector('parsererror'); o.li=[...X.getElementsByTagName('rdf:li')].map(x=>x.textContent); o.w=[await im(png),await im(jpg)]; o.b64=[]; for(const b of [png,jpg]){ const u=new Uint8Array(await b.arrayBuffer()); let s=''; for(let i=0;i<u.length;i+=8000) s+=String.fromCharCode(...u.subarray(i,i+8000)); o.b64.push(btoa(s)); }
+          o.proy=JSON.parse(T.edProjectJSON()).firma||null; o.tmf=T.tmfModel([{name:'a',col:'#ff0000',tris:[[[0,0,0],[1,0,0],[0,1,0]]]}],'t',{}); o.tmf=(o.tmf.x||o.tmf.xml||(Array.isArray(o.tmf)?o.tmf[0]:o.tmf.model)||o.tmf)+''; o.pdf=await by(await T.edPdfCmyk({W:1,H:1,cmyk:new Uint8Array(4),icc:new Uint8Array(4),wPt:10,hPt:10,title:'t',cond:'c',info:'i'})); return o; }"""
+        r0 = await ev(LEE)
+        await pg.fill('#firAutor', 'Ñandú & <Cía>'); await pg.fill('#firMarca', 'Marca'); await pg.fill('#firWeb', 'ejemplo.com'); await pg.fill('#firCopy', '© 2026 Ñandú'); await pg.click('#persClose')
+        r = await ev(LEE); import base64 as _b, io as _io
+        from PIL import Image as _I
+        ip = _I.open(_io.BytesIO(_b.b64decode(r['b64'][0]))); ip.load(); ij = _I.open(_io.BytesIO(_b.b64decode(r['b64'][1]))); ij.load(); W0 = [await ev('()=>__T.ED.W')] * 2
+        hexa = '\u00d1and\u00fa & <C\u00eda> \u00b7 Marca'.encode('utf-16-be').hex().upper()
+        check('(1.71) firma: vacía no deja rastro; puesta, va en SVG, PNG, JPG, PDF, 3MF y proyecto, y los archivos se abren bien',
+              not any(k in r0['svg'] + r0['tmf'] + r0['pdf'] for k in ('<metadata><rdf', 'Designer', '/Author')) and r0['proy'] is None and r['svgOk'] and r['li'] == ['Ñandú & <Cía>', 'Marca', '© 2026 Ñandú'] and r['w'] == W0
+              and ip.text.get('Author') == 'Ñandú & <Cía> · Marca' and ip.text.get('Copyright') == '© 2026 Ñandú' and ip.info.get('dpi') and '© 2026 Ñandú'.encode() in _b.b64decode(r['b64'][1]) and ij.info.get('jfif_density', (0,))[0] > 72
+              and r['proy']['marca'] == 'Marca' and 'Designer">Ñandú &amp; &lt;C' in r['tmf'] and hexa in r['pdf'], [r['li'], r['w'], W0, ip.text.get('Author'), ip.info.get('dpi'), ij.info.get('jfif_density'), r['proy'], r['tmf'][:400], hexa in r['pdf']])
+        await ev("()=>{ localStorage.removeItem('krafsti-firma'); localStorage.removeItem('krafsti-tema'); }"); await clear()
+
         # ---------- (1.70) patrones y rompecabezas ----------
         print('Patrones')
         await pg.click('#tabEd'); await clear()
