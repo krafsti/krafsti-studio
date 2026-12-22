@@ -636,6 +636,13 @@ header{position:relative}
 @media (max-width:700px){.tplgal{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.tplgal,.tplform{grid-template-columns:1fr}}
 .krasktx{margin:0 0 14px;line-height:1.45;white-space:pre-line}#krAskIn{width:100%;box-sizing:border-box;margin:0 0 14px;padding:7px 9px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg,#fff);color:var(--ink)}
+.dlg.pdfdlg{max-width:720px;width:calc(100vw - 40px)}
+.pdfpags{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-height:min(46vh,430px);overflow:auto;padding:4px;margin:0 0 12px}
+.pdfpags button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 6px}
+.pdfpags span{display:flex;align-items:center;justify-content:center;height:140px;width:100%;font-size:.76rem;color:var(--muted)}
+.pdfpags canvas{max-width:100%;max-height:140px;box-shadow:0 0 0 1px var(--line);background:#fff}
+.pdfpags button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.pdfmodo{margin:10px 0 14px}
 .perstemas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 16px}
 .perstemas button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;font-size:.8rem;line-height:1.2}
 .perstemas i{display:block;width:100%;height:34px;border-radius:5px;border:1px solid var(--line)}
@@ -1475,7 +1482,7 @@ header{position:relative}
         <button class="addwide" id="edImpVec" title="Trae un dibujo de SVG, PDF o Illustrator (.ai) como formas editables"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5h14"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/></svg>Importar dibujo (SVG, PDF, AI)…</button>
         <input type="file" id="edVecFile" accept=".svg,.pdf,.ai,image/svg+xml,application/pdf,application/illustrator,application/postscript" multiple hidden>
         <details class="addayuda"><summary>Qué dibujos se pueden importar</summary>
-        <p class="hint">Trae dibujos comprados o hechos en Illustrator como <b>formas editables</b> (cada figura en su capa, con sus colores y a su medida real). Los .ai tienen que estar guardados «compatibles con PDF» (lo normal). PDF y AI necesitan descargar una vez el lector de PDF (1,4 MB).</p>
+        <p class="hint">Trae dibujos comprados o hechos en Illustrator como <b>formas editables</b> (cada figura en su capa, con sus colores y a su medida real). Los .ai tienen que estar guardados «compatibles con PDF» (lo normal). Si un PDF tiene varias páginas, fotos o textos, eliges la página y si entra como imagen o como dibujo. PDF y AI necesitan descargar una vez el lector de PDF (1,4 MB).</p>
         </details>
         <div class="label">Formas y texto</div>
         <div class="btnrow3">
@@ -2172,6 +2179,15 @@ header{position:relative}
     </aside>
   </div>
 
+  <dialog class="dlg pdfdlg" id="pdfDlg" aria-labelledby="pdfH">
+    <h3 id="pdfH"></h3><p id="pdfNom"></p>
+    <div class="pdfpags" id="pdfPags"></div>
+    <label class="check" id="pdfVarias"><input type="checkbox" id="pdfMulti"><span>Elegir varias páginas</span></label>
+    <div class="opts pdfmodo" role="radiogroup" aria-label="Cómo traerla">
+      <label class="check"><input type="radio" name="pdfModo" id="pdf-img"><span><b>Como imagen</b>: la página tal cual, con sus fotos y textos.</span></label>
+      <label class="check"><input type="radio" name="pdfModo" id="pdf-vec"><span><b>Como dibujo editable</b>: solo las figuras, para cortar o cambiar. Sin fotos, y sin los textos que no estén pasados a curvas.</span></label></div>
+    <div class="btnrow"><button type="button" class="primary" id="pdfOk">Traer</button><button type="button" id="pdfNo">Cancelar</button></div>
+  </dialog>
   <dialog class="dlg persdlg" id="persDlg" aria-labelledby="persH">
     <h3 id="persH">Personalizar</h3>
     <div class="label">Colores de la ventana</div>
@@ -11571,14 +11587,42 @@ window.krAsk=function(msg,o){ o=o||{};
     } finally { host.remove(); }
     return {made,notes};
   }
-  async function ivPdfToSvg(buf,prog){
+  // (1.71) PDF: se abre una vez y se elige la página. isOffscreenCanvasSupported:false = las fotos llegan como datos (si no, el paso a SVG se rompía)
+  async function ivPdfOpen(buf,prog){
     const lib=await window.krPDF.cargar(prog);
-    const pdf=await lib.getDocument({data:new Uint8Array(buf),isEvalSupported:false,disableFontFace:true,useSystemFonts:false,stopAtErrors:false}).promise;
-    const page=await pdf.getPage(1), vp=page.getViewport({scale:1}), ops=await page.getOperatorList();
-    const G=new lib.SVGGraphics(page.commonObjs,page.objs); G.embedFonts=false;
-    const el=await G.getSVG(ops,vp);
-    return {svg:new XMLSerializer().serializeToString(el), pages:pdf.numPages};
-  }
+    try{ return {lib,buf,pdf:await lib.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false,disableFontFace:true,useSystemFonts:false,stopAtErrors:false,isOffscreenCanvasSupported:false}).promise}; }
+    catch(e){ throw new Error(e && e.name==='PasswordException' ? 'ese PDF tiene contraseña. Guárdalo sin ella y vuelve a probar.' : 'el PDF está dañado o no se puede leer.'); } }
+  // para pintar la página hace falta abrirlo de otra forma: con letra del sistema, porque muchos PDF no llevan dentro la suya (Arial, Helvetica…)
+  const ivPdfPinta=D=>D.pinta||(D.pinta=D.lib.getDocument({data:new Uint8Array(D.buf.slice(0)),isEvalSupported:false,disableFontFace:false,useSystemFonts:true,stopAtErrors:false,isOffscreenCanvasSupported:false}).promise);
+  async function ivPdfTiene(D,n){   // ¿lleva fotos o textos? (como dibujo editable se perderían)
+    const ops=await (await D.pdf.getPage(n)).getOperatorList(), O=D.lib.OPS, F=new Set(ops.fnArray);
+    return {fotos:[O.paintImageXObject,O.paintJpegXObject,O.paintInlineImageXObject,O.paintImageXObjectRepeat,O.paintInlineImageXObjectGroup].some(k=>k!==undefined&&F.has(k)), textos:F.has(O.showText), figuras:F.has(O.constructPath)}; }
+  async function ivPdfToSvg(D,n){
+    const page=await D.pdf.getPage(n), vp=page.getViewport({scale:1}), ops=await page.getOperatorList();
+    const G=new D.lib.SVGGraphics(page.commonObjs,page.objs); G.embedFonts=false;
+    return new XMLSerializer().serializeToString(await G.getSVG(ops,vp)); }
+  async function ivPdfCanvas(D,n,sc){
+    const page=await (await ivPdfPinta(D)).getPage(n), v1=page.getViewport({scale:1}), k=Math.min(sc,Math.sqrt(4e7/(v1.width*v1.height)),12000/Math.max(v1.width,v1.height)), vp=page.getViewport({scale:k}), c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(vp.width)); c.height=Math.max(1,Math.round(vp.height)); const g=c.getContext('2d'); g.fillStyle='#ffffff'; g.fillRect(0,0,c.width,c.height);
+    await page.render({canvasContext:g,viewport:vp}).promise; return {c,k,w:v1.width,h:v1.height}; }
+  // ventana para elegir páginas y cómo traerlas → {pags,modo} o null
+  function ivPdfPick(D,fname,modo){ return new Promise(ok=>{
+    const dl=$('pdfDlg'), box=$('pdfPags'), n=D.pdf.numPages, S=new Set([1]); let res=null, viva=true;
+    $('pdfH').textContent= n>1 ? `¿Qué página quieres traer?` : '¿Cómo quieres traer el PDF?'; $('pdfNom').textContent=`«${fname}» · ${n} ${n===1?'página':'páginas'}`; $('pdfVarias').hidden=n<2;
+    $(modo==='imagen'?'pdf-img':'pdf-vec').checked=true; box.innerHTML='';
+    const pinta=()=>{ box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S.has(+b.dataset.n)?'true':'false')); $('pdfOk').disabled=!S.size; $('pdfOk').textContent= S.size>1 ? `Traer ${S.size} páginas` : n>1 && S.size ? `Traer la página ${[...S][0]}` : 'Traer'; };
+    const cola=[]; let busy=false; const sigue=async()=>{ if(busy) return; busy=true; while(cola.length && viva){ const b=cola.shift(); try{ const p=await D.pdf.getPage(+b.dataset.n), v=p.getViewport({scale:1}), r=await ivPdfCanvas(D,+b.dataset.n,260/Math.max(v.width,v.height)); if(viva) b.querySelector('span').replaceChildren(r.c); }catch(e){ b.querySelector('span').textContent='No se puede ver'; } } busy=false; };
+    const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ io.unobserve(e.target); cola.push(e.target); sigue(); } }),{root:box,rootMargin:'200px'});
+    for(let k=1;k<=n;k++){ const b=document.createElement('button'); b.type='button'; b.dataset.n=k; b.innerHTML='<span></span><small>'+k+'</small>'; b.setAttribute('aria-label','Página '+k);
+      b.addEventListener('click',e=>{ if(e.ctrlKey||e.metaKey||e.shiftKey||$('pdfMulti').checked){ if(S.has(k)) S.delete(k); else S.add(k); } else { S.clear(); S.add(k); } pinta(); });
+      b.addEventListener('dblclick',()=>{ if(!$('pdfMulti').checked){ S.clear(); S.add(k); $('pdfOk').click(); } }); box.appendChild(b); io.observe(b); }
+    $('pdfMulti').checked=false; pinta();
+    $('pdfOk').onclick=()=>{ if(S.size>20){ $('pdfNom').textContent='Son muchas de una vez: elige 20 páginas como mucho.'; return; } res={pags:[...S].sort((a,b)=>a-b),modo:$('pdf-img').checked?'imagen':'dibujo'}; dl.close(); }; $('pdfNo').onclick=()=>dl.close();
+    dl.onclose=()=>{ viva=false; io.disconnect(); dl.onclose=null; box.innerHTML=''; ok(res); };
+    dl.showModal(); }); }
+  async function ivPdfImagen(D,n,name){   // la página como capa de imagen, a su medida real (o reducida para que quepa)
+    const r=await ivPdfCanvas(D,n,Math.max(ED.ppi,150)/72), w=r.w/72*ED.ppi, h=r.h/72*ED.ppi, k=Math.min(1,0.9*ED.W/w,0.9*ED.H/h);
+    if(ED.tool!=='move') edSetTool('move'); edFlush(); edBefore(); const N=edAddImgLayer(r.c,name,ED.W/2,ED.H/2,ED.layers.length); N.s=+(w*k/r.c.width).toFixed(5); ED.sel=N.id; ED.msel.clear(); edFlush(); edSelChanged(); edDraw(); return {N,k}; }
   async function edImportVec(f){
     const name=f.name.replace(/\.[^.]+$/,''), ext=(/\.([a-z0-9]+)$/i.exec(f.name)||[])[1]?.toLowerCase()||'';
     edToast(`Leyendo «${f.name}»…`); await new Promise(r=>setTimeout(r,20));
@@ -11593,11 +11637,26 @@ window.krAsk=function(msg,o){ o=o||{};
           throw new Error(ext==='ai'?'Este .ai no lleva dentro su copia en PDF. En Illustrator, guárdalo con «Crear archivo compatible con PDF» o expórtalo como SVG.':'Ese archivo no es un PDF.');
         }
         if(!(await window.krPDF.listo()) && !(await krAsk('Para leer PDF y AI hace falta descargar una vez el lector de PDF (unos 1,4 MB). Después funciona sin internet. ¿Descargarlo ahora?',{ok:'Descargar',no:'Ahora no'}))) return;
-        const r=await ivPdfToSvg(buf,p=>edToast(`Descargando el lector de PDF (solo esta vez): ${Math.round(p*100)} %`));
-        svgText=r.svg; unit='pt'; if(r.pages>1) extra.push(`El archivo tiene ${r.pages} páginas: se trajo la primera.`);
+        const D=await ivPdfOpen(buf,p=>edToast(`Descargando el lector de PDF (solo esta vez): ${Math.round(p*100)} %`)), np=D.pdf.numPages; let pick={pags:[1],modo:'dibujo'};
+        try{
+          const t=await ivPdfTiene(D,1).catch(()=>({fotos:true,textos:true}));
+          if(np>1 || t.fotos || t.textos){ pick=await ivPdfPick(D,f.name,t.fotos||(t.textos&&np>1)||t.figuras===false?'imagen':'dibujo'); if(!pick){ edToast('No se trajo nada del PDF.'); return; } }
+          const out=[]; let imgs=0, peor=1, cayo=0; edToast(pick.pags.length>1?'Trayendo las páginas…':'Trayendo la página…');
+          for(const n of pick.pags.slice().reverse()){   // la primera, arriba del todo
+            const nm=np>1?`${name} · pág. ${n}`:name;
+            if(pick.modo==='dibujo'){ let sv=''; try{ sv=await ivPdfToSvg(D,n); const L=ivColoca(sv,nm,'pt',np>1?`${name}, página ${n}`:f.name,[]); if(L){ out.push(...L); continue; } }catch(e){ if(!e.sinFiguras) console.error(e); } cayo++; }
+            const q=await ivPdfImagen(D,n,nm); out.push(q.N); imgs++; peor=Math.min(peor,q.k); }
+          if(imgs) edToast((cayo?(cayo===1?'Esa página no tiene figuras que traer como dibujo: ha entrado como imagen.':`${cayo} páginas no tienen figuras que traer como dibujo: han entrado como imagen.`):imgs===1?`«${name}»: página traída como imagen.`:`${imgs} páginas traídas, cada una en su capa, una encima de otra.`)+(peor<1?` Reducida al ${Math.round(peor*100)} % para que quepa.`:' A su medida real.'));
+          return out;
+        } finally { try{ D.pdf.destroy(); if(D.pinta) D.pinta.then(p=>p.destroy()).catch(()=>{}); }catch(e){} }
       }
+      return ivColoca(svgText,name,unit,f.name,extra);
+    }catch(e){ console.error(e); edToast('No se pudo traer el dibujo: '+(e.message||e)); }
+  }
+  // pone en el lienzo las figuras de un SVG ya leído
+  function ivColoca(svgText,name,unit,fname,extra){
       const {made,notes}=ivFromSvg(svgText,{name,unit});
-      if(!made.length) throw new Error('No encontré figuras que traer en ese archivo'+(notes.size?' ('+[...notes].join(' ')+')':'.'));
+      if(!made.length) throw Object.assign(new Error('No encontré figuras que traer en ese archivo'+(notes.size?' ('+[...notes].join(' ')+')':'.')),{sinFiguras:true});
       let X0=Infinity,Y0=Infinity,X1=-Infinity,Y1=-Infinity; made.forEach(m=>{ X0=Math.min(X0,m.x0); Y0=Math.min(Y0,m.y0); X1=Math.max(X1,m.x1); Y1=Math.max(Y1,m.y1); });
       const w=X1-X0, h=Y1-Y0, mmw=Math.round(w*25.4/ED.ppi), mmh=Math.round(h*25.4/ED.ppi);
       const k=Math.min(1,0.9*ED.W/Math.max(1,w),0.9*ED.H/Math.max(1,h)), cx=(X0+X1)/2, cy=(Y0+Y1)/2;
@@ -11615,11 +11674,10 @@ window.krAsk=function(msg,o){ o=o||{};
       ED.sel=news[news.length-1].id; ED.msel=new Set(news.slice(0,-1).map(L=>L.id));
       edFlush(); edKeepMulti=true; edSelChanged(); edKeepMulti=false;
       const cols=new Set(made.map(m=>m.fillHex).filter(Boolean)).size;
-      edToast(`«${f.name}» traído como dibujo editable: ${news.length} ${news.length===1?'forma':'formas, en una carpeta de la lista de capas'}${cols?`, ${cols} ${cols===1?'color':'colores'}`:''}, `+
+      edToast(`«${fname}» traído como dibujo editable: ${news.length} ${news.length===1?'forma':'formas, en una carpeta de la lista de capas'}${cols?`, ${cols} ${cols===1?'color':'colores'}`:''}, `+
         (k<1?`reducido al ${Math.round(k*100)} % para que quepa (su medida real era ${mmw} × ${mmh} mm).`:`a su medida real (${mmw} × ${mmh} mm).`)+
         ([...notes,...extra].length?' '+[...notes,...extra].join(' '):''));
       return news;
-    }catch(e){ console.error(e); edToast('No se pudo traer el dibujo: '+(e.message||e)); }
   }
   $('edImpVec').addEventListener('click',()=>$('edVecFile').click());
   $('edVecFile').addEventListener('change',async e=>{ for(const f of [...e.target.files]) await edImportVec(f); e.target.value=''; });

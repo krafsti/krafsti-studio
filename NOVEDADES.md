@@ -3,6 +3,7 @@
 ## 1.71 — 2026-12-22
 - **Añadir, más ordenado:** primero la imagen, pegar e importar un dibujo; después las formas y el texto; y luego plantillas, patrones y piezas.
 - **Calco en la lista de capas:** un botón junto al ojo y al candado deja la capa al 50 % para dibujar encima, y otro toque la devuelve a como estaba. Ahora se guarda con el proyecto y se puede deshacer.
+- **PDF con varias páginas:** se abre una ventana con las páginas en pequeño para elegir una o varias, y si entran como imagen o como dibujo editable. Arreglado: un PDF con fotos dentro daba error.
 - **Personalizar** (botón nuevo junto a la Guía): colores de la ventana claros, intermedios, oscuros o como el sistema.
 - **Tu firma:** nombre, marca, web y derechos dentro de los archivos que exportas (SVG, PNG, JPG, PDF, 3MF y proyecto). Viene vacía y no se ve en el dibujo.
 
