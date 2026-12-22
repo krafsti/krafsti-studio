@@ -178,6 +178,35 @@ async def main():
         check('una forma con agujeros pasa a selección con sus contornos', await T("()=>Array.isArray(__T.ED.selection.pts[0]) && __T.ED.selection.pts.length>1"))
         await pg.click('#edSelClear')
 
+        print('Pluma: elegir otra ranura (1.69)')
+        await clear()
+        await ev("""()=>{ const T=__T, q=(x,y)=>({x,y,ix:0,iy:0,ox:0,oy:0,smooth:false}), R=(x0,y0,x1,y1)=>[q(x0,y0),q(x1,y0),q(x1,y1),q(x0,y1)];
+          const L={id:++T.ED.seq,type:'path',x:1000,y:1000,s:1,rot:0,fh:false,fv:false,op:100,vis:true,lock:false,
+            p:{pts:R(-900,-600,900,600),more:[R(-800,-300,800,-200),R(-800,200,800,300)],closed:true,fill:{t:'solid',c1:'#2b6cb0',c2:'#f2a541',c3:'#1f4e5f',three:false,ang:0},sw:0,sc:'#1c1a17'}};
+          T.ED.layers.push(L); T.ED.sel=L.id; T.ED.pIdx=-1; T.edSelChanged(); T.edSetTool('pen'); T.ED.undo.length=0; T.ED.redo.length=0; }""")
+        pl_est = "()=>{ const E=__T.ED, L=E.layers[0]; __T.edFlush(); return {capas:E.layers.length, n:L?[L.p.pts.length,...L.p.more.map(r=>r.length)]:[], y:L?Math.round(L.y+L.p.pts[0].y):0, dib:E.drawing, undo:E.undo.length}; }"
+        async def pl_toca(x, y):
+            a, b_ = await scr(x, y); await pg.mouse.move(a, b_); await pg.mouse.down(); await pg.mouse.up(); await pg.wait_for_timeout(60)
+        pl_r = []
+        for pl_x in (260, 487, 1000, 1333, 1710):   # a lo largo de una línea larga: ningún tramo «sordo»
+            await pl_toca(pl_x, 700); pl_r.append(await T(pl_est)); await pg.wait_for_timeout(450)
+            await pl_toca(pl_x, 1200); pl_r.append(await T(pl_est)); await pg.wait_for_timeout(450)
+        check('(1.69) Pluma: tocar la línea de otra ranura solo la elige: ni puntos de más, ni trazos nuevos, ni pasos en Deshacer',
+              all(r['capas'] == 1 and r['n'] == [4, 4, 4] and r['dib'] is None and r['undo'] == 0 for r in pl_r) and [r['y'] for r in pl_r] == [700, 1200] * 5, pl_r)
+        await pl_toca(600, 700); await pl_toca(600, 700); pl_d = await T(pl_est)
+        check('(1.69) Pluma: un doble clic en otra ranura tampoco añade puntos', pl_d['n'] == [4, 4, 4] and pl_d['y'] == 700 and pl_d['capas'] == 1, pl_d)
+        await pg.wait_for_timeout(450); await pl_toca(613, 700); pl_e = await T(pl_est)
+        pl_p = await T("()=>{ const L=__T.ED.layers[0], q=L.p.pts[__T.ED.pIdx]||{x:0,y:0}; return [Math.round(L.x+q.x), Math.round(L.y+q.y)]; }")
+        check('(1.69) Pluma: con la ranura ya elegida, tocar su línea sí añade el punto, justo ahí', pl_e['n'][0] == 5 and pl_e['capas'] == 1 and abs(pl_p[0] - 613) <= 4 and abs(pl_p[1] - 700) <= 4, [pl_e, pl_p])
+        await ev("()=>{ __T.edUndo(); }"); pl_f = await T(pl_est)
+        check('(1.69) Pluma: Deshacer quita ese punto', pl_f['n'] == [4, 4, 4], pl_f)
+        await ev("()=>{ const L=__T.ED.layers[0]; __T.ED.sel=L.id; __T.edSelChanged(); __T.edSetTool('pen'); }")
+        a, b_ = await scr(200, 1300); a2, b2 = await scr(200, 1350)
+        await pg.mouse.move(a, b_); await pg.mouse.down(); await pg.mouse.move(a2, b2, steps=5); await pg.mouse.up()
+        pl_g = await T("()=>{ const L=__T.ED.layers[0], q=L.p.pts[__T.ED.pIdx]; return q?[Math.round(L.y+q.y), L.p.pts.length]:null; }")
+        check('(1.69) Pluma: una esquina de otra ranura se elige y se arrastra en el mismo gesto', bool(pl_g) and abs(pl_g[0] - 1350) <= 4 and pl_g[1] == 4, pl_g)
+        await ev("()=>__T.edSetTool('move')")
+
         print('Texto sobre una línea')
         await clear(); await pg.click('#edToolPen')
         for x, y, c in [(250, 1250, 0), (750, 850, 1), (1250, 1250, 1), (1750, 850, 0)]:
