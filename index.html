@@ -9574,6 +9574,8 @@ window.krAsk=function(msg,o){ o=o||{};
     edDrawStack(g,arr);
     tmp.forEach(id=>{ EDC.delete(id); edMaskCache.delete(id); });
     if(bl>0 && $('edPairGrow').checked) edBleedGrow(g,pw,ph,Math.ceil(bl)+1);   // (1.51) los colores del dibujo se estiran por fuera
+    if(pzL.length){   // (1.70) rompecabezas: solo se imprime la pieza (con su sangrado); lo que la foto se sale del borde, no
+      const Z=bl>0?bqOffset(R,bl,C.EndType.etClosedPolygon):R; g.save(); g.globalAlpha=1; g.globalCompositeOperation='destination-in'; g.fillStyle='#000'; edMaskPath(g,Z); g.fill('nonzero'); g.restore(); }
     let sheet=pc;
     if(n>1){ sheet=document.createElement('canvas'); sheet.width=SW; sheet.height=SH; const gs=sheet.getContext('2d'); pos.forEach(([x,y])=>gs.drawImage(pc,x,y)); }
     const blob0=await new Promise(ok=>sheet.toBlob(ok,'image/png')); if(!blob0) throw new Error('Este navegador no pudo crear la imagen.');
