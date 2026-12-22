@@ -2174,6 +2174,7 @@ header{position:relative}
       <button type="button" class="primary" id="pvClose">Cerrar</button></div>
     <div class="pvsel" id="pvSel">
       <button type="button" id="pvAll" class="primary">🧊 Construir en 3D: cada capa, una pieza</button>
+      <span class="pved" id="pvPz" hidden><label style="white-space:nowrap">Separar las piezas <input type="range" id="pvSep" min="0" max="60" value="0"></label><button type="button" id="pvPzGo">Desmontar</button></span>
       <span class="pvpieces" id="pvPieces" hidden></span>
       <span class="pved" id="pvEd" hidden><b id="pvEdName"></b>
         <label>Grosor <button type="button" data-d3="t:-0.5">−</button><input type="number" id="pvEdT" min="0.2" max="100" step="0.1" inputmode="decimal"><button type="button" data-d3="t:0.5">+</button> mm</label>
@@ -9955,11 +9956,51 @@ window.krAsk=function(msg,o){ o=o||{};
     walk(T.Childs());
     return {pos:new Float32Array(pos),nor:new Float32Array(nor),uv:new Float32Array(uv),top:new Float32Array(top),n:pos.length/3};
   }
+  // (1.70) rompecabezas: la pieza se corta de verdad por sus líneas y cada ficha es un cuerpo aparte, con el canto un poco matado
+  function pvBevel(R,t){
+    const b=Math.min(0.45,t*0.25), k=25.4/ED.ppi, hol=R.length>1, I=hol?[]:bqOffset(R,-b/k,CL().EndType.etClosedPolygon);
+    if(!I.length) return pvMesh(R,0,t);
+    const M=pvMesh(R,0,t-b), pos=[], nor=[], uv=[], P=q=>[q.X/BQ,q.Y/BQ];
+    const tri=(a,b2,c)=>{ const p=[a,b2,c].map(q=>[q[0]*k,-q[1]*k,q[2]]), u=p[1].map((v,i)=>v-p[0][i]), w=p[2].map((v,i)=>v-p[0][i]); let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]]; const l=Math.hypot(...n); if(l<1e-9) return; const g=n[2]<0?-1:1; n=n.map(v=>v/l*g);
+      p.forEach((q,i)=>{ pos.push(...q); nor.push(...n); const o=[a,b2,c][i]; uv.push(o[0]/ED.W,o[1]/ED.H); }); };
+    const fill=(rs,zs)=>{ const f=[], z=[], hi=[]; rs.forEach((x,i)=>{ if(i) hi.push(f.length/2); x.forEach(q=>{ f.push(q[0],q[1]); z.push(zs[i]); }); }); const ix=window.earcut(f,hi,2), v=j=>[f[2*j],f[2*j+1],z[j]]; for(let i=0;i<ix.length;i+=3) tri(v(ix[i]),v(ix[i+1]),v(ix[i+2])); };
+    fill([R[0].map(P),...I.map(x=>x.map(P))],[t-b,...I.map(()=>t)]); I.forEach(x=>fill([x.map(P)],[t]));
+    const j=(A,B)=>{ const o=new Float32Array(A.length+B.length); o.set(A); o.set(B,A.length); return o; }, n=pos.length/3;
+    return {pos:j(M.pos,pos),nor:j(M.nor,nor),uv:j(M.uv,uv),top:j(M.top,new Array(n).fill(1)),n:M.n+n}; }
+  function pvShade(R){ const k=25.4/ED.ppi, S=bqOffset([R[0]],0.7/k,CL().EndType.etClosedPolygon), pos=[]; S.forEach(p=>{ const f=[]; p.forEach(q=>f.push(q.X/BQ,q.Y/BQ)); window.earcut(f,null,2).forEach(j=>pos.push(f[2*j]*k,-f[2*j+1]*k,-0.03)); }); const n=pos.length/3; return {pos:new Float32Array(pos),nor:new Float32Array(n*3),uv:new Float32Array(n*2),top:new Float32Array(n),n}; }
+  async function pvPuzzle(notes){   // → {F:[{R,col}],t,hide} o null si lo que hay no es un rompecabezas
+    const C=CL(), NZ=C.PolyFillType.pftNonZero, LN=edCutLines(), D=ED.layers.filter(d3On), F=[], split=(R,col)=>{ const T=new C.PolyTree(), c=new C.Clipper(); c.AddPaths(R,C.PolyType.ptSubject,true); c.Execute(C.ClipType.ctUnion,T,NZ,NZ);
+      const go=ns=>ns.forEach(n=>{ const h=n.Childs(); if(Math.abs(C.Clipper.Area(n.Contour()))/BQ/BQ>bsPx(1)*bsPx(1)) F.push({R:[n.Contour(),...h.map(x=>x.Contour())],col}); h.forEach(x=>go(x.Childs())); }); go(T.Childs()); };
+    const colOf=L=>{ const f=(edGeo(L)||{}).fill; return f&&f.t!=='none'?f.c1:'#ffffff'; };
+    const set=new Set(LN.map(L=>L.chain).filter(Boolean)), cuts=edCuts();
+    if(LN.length && cuts.length && !D.some(L=>!set.has(L.chain) && !L.cut)){
+      for(const L of cuts){ let R=await bqRegion(L,notes); const mine=LN.filter(Z=>!Z.chain || Z.chain===L.chain); if(!mine.length){ split(R,colOf(L)); continue; }
+        const rs=[].concat(...mine.map(Z=>[Z.p.pts,...(Z.p.more||[])].map(q=>bqRing(q,(x,y)=>edL2D(Z,x,y),false)))), band=bqOffset(rs,bsPx(0.12),C.EndType.etOpenSquare);
+        split(bqOp(R,band,C.ClipType.ctDifference),colOf(L)); }
+      return F.length>1 ? {F,t:Math.max(0.5,Math.min(30,+$('pvT').value||3)),hide:LN,laser:true} : null; }
+    if(D.length===1 && D[0].pat && D[0].pat.rol==='piezas'){ split(await bqRegion(D[0],notes),colOf(D[0])); return F.length>1 ? {F,t:d3T(D[0]),hide:D,laser:false} : null; }
+    return null; }
+  function pvPzTargets(){   // dónde va cada ficha: en su sitio, separadas o desmontadas
+    const Z=PV.puz; if(!Z) return; const s=(+$('pvSep').value||0)/100, n=PV.pieces.length;
+    if(Z.suelto && !Z.sitio){ const d=Math.max(...PV.pieces.map(p=>p.dia))*1.04, B=PV.box, asp=(B.x1-B.x0)/Math.max(1,B.y1-B.y0), nc=Math.max(1,Math.ceil(Math.sqrt(n*Math.max(0.6,Math.min(2,asp*1.3))))), nr=Math.ceil(n/nc), rn=ptRnd(Z.sem=(Z.sem||0)+7), o=PV.pieces.map((_,i)=>i);
+      for(let i=n-1;i>0;i--){ const j=Math.floor(rn()*(i+1)); [o[i],o[j]]=[o[j],o[i]]; }
+      Z.sitio=o.map(i=>({x:PV.target[0]+(i%nc-(nc-1)/2)*d,y:PV.target[1]+(Math.floor(i/nc)-(nr-1)/2)*d,a:(rn()*2-1)*Math.PI})); Z.ancho=Math.hypot(nc,nr)*d; }
+    PV.pieces.forEach((p,i)=>{ const q=Z.suelto?Z.sitio[i]:null; p.to= q ? [q.x-p.c[0],q.y-p.c[1],0,q.a] : [(p.c[0]-PV.target[0])*s,(p.c[1]-PV.target[1])*s,0,0]; if(p.up) p.to[2]=Math.max(8,PV.diag*0.07); });
+    $('pvPzGo').textContent=Z.suelto?'Montar':'Desmontar'; $('pvSep').disabled=!!Z.suelto; }
+  function pvPzStep(){ if(!PV.puz) return; const now=performance.now(), q=1-Math.exp(-Math.min(0.5,(now-(PV.puz.t0||now))/1000)*7); PV.puz.t0=now;   // por tiempo, no por fotogramas: igual en un equipo lento
+    PV.pieces.forEach(p=>{ for(let i=0;i<4;i++){ const d=p.to[i]-p.at[i]; p.at[i]= Math.abs(d)<0.002 ? p.to[i] : p.at[i]+d*q; } }); if(PV.puz.dist){ const d=PV.puz.dist-PV.dist; if(Math.abs(d)<0.005) PV.puz.dist=0; else PV.dist+=d*q; } }
   async function pvBuild(){
     edFlush();
     if(document.fonts && document.fonts.ready) await document.fonts.ready;
     const C=CL(), t=Math.max(0.5,Math.min(30,+$('pvT').value||3)), notes=new Set();
     let cuts=edCuts(), list=[];
+    const Z=await pvPuzzle(notes); PV.puz=null;
+    if(Z){ PV.d3=false; const edge=$('pvEdge').value, t2=Z.t;
+      PV.pieces=Z.F.map(f=>{ const m=pvBevel(f.R,t2), b=ptBox(f.R), k=25.4/ED.ppi; return {m,sh:pvShade(f.R),col: edge==='madera' ? '#c9a06b' : edge==='blanco' ? '#f4f2ee' : f.col,c:[b.cx*k,-b.cy*k],dia:Math.hypot(b.w,b.h)*k,at:[0,0,0,0],to:[0,0,0,0],up:false,ficha:true}; });
+      const B=ptBox([].concat(...Z.F.map(f=>f.R))), k=25.4/ED.ppi; PV.box={x0:B.x0*k,x1:B.x1*k,y0:-B.y1*k,y1:-B.y0*k}; PV.zt=t2; PV.target=[B.cx*k,-B.cy*k,t2/2]; PV.diag=Math.hypot(B.w*k,B.h*k,t2)||100;
+      PV.puz={laser:Z.laser,t:t2,suelto:false}; pvPzTargets(); PV.pieces.forEach(p=>{ p.at=p.to.slice(); });
+      const kk=Math.min(2048/ED.W,2048/ED.H,2), was=Z.hide.map(L=>L.vis); Z.hide.forEach(L=>{ L.vis=false; }); try{ PV.texCanvas=edRender(false,kk); } finally{ Z.hide.forEach((L,i)=>{ L.vis=was[i]; }); }
+      return ''; }
     const D3=await d3Pieces(notes); PV.d3=!!D3;   // (1.65) capas 3D: cada una con su grosor y su altura
     if(D3){ if(!D3.length) throw new Error('Las piezas 3D no tienen nada dibujado.');
       const edge=$('pvEdge').value;
@@ -9990,8 +10031,8 @@ window.krAsk=function(msg,o){ o=o||{};
     return msg;
   }
   const PV_VS=`attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute float tp;
-    uniform mat4 M; varying vec3 vn; varying vec2 vuv; varying float vtp; varying float vz;
-    void main(){ gl_Position=M*vec4(p,1.0); vn=n; vuv=uv; vtp=tp; vz=p.z; }`;
+    uniform mat4 M; uniform vec4 of; uniform vec2 rc; varying vec3 vn; varying vec2 vuv; varying float vtp; varying float vz;
+    void main(){ float s=sin(of.w), c=cos(of.w); mat2 r=mat2(c,s,-s,c); gl_Position=M*vec4(r*(p.xy-rc)+rc+of.xy,p.z+of.z,1.0); vn=vec3(r*n.xy,n.z); vuv=uv; vtp=tp; vz=p.z; }`;
   const PV_FS=`precision mediump float; varying vec3 vn; varying vec2 vuv; varying float vtp; varying float vz;
     uniform sampler2D tex; uniform vec3 col; uniform float ground;
     void main(){ vec3 l1=normalize(vec3(-0.45,0.55,0.75)), l2=normalize(vec3(0.6,-0.3,0.5));
@@ -10012,7 +10053,8 @@ window.krAsk=function(msg,o){ o=o||{};
   }
   function pvUpload(){
     const gl=PV.gl, buf=a=>{ const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW); return b; };
-    PV.pieces.forEach(p=>{ p.b={pos:buf(p.m.pos),nor:buf(p.m.nor),uv:buf(p.m.uv),top:buf(p.m.top)}; });
+    const all=m=>({pos:buf(m.pos),nor:buf(m.nor),uv:buf(m.uv),top:buf(m.top)});
+    PV.pieces.forEach(p=>{ p.b=all(p.m); if(p.sh) p.sb=all(p.sh); });
     // suelo: un cuadrado un poco por debajo, más grande que la pieza
     const B=PV.box, m=PV.diag*6, z=-0.05, g=new Float32Array([B.x0-m,B.y0-m,z, B.x1+m,B.y0-m,z, B.x1+m,B.y1+m,z, B.x0-m,B.y0-m,z, B.x1+m,B.y1+m,z, B.x0-m,B.y1+m,z]);
     PV.ground={pos:buf(g),nor:buf(new Float32Array(18).map((_,i)=>i%3===2?1:0)),uv:buf(new Float32Array(12)),top:buf(new Float32Array(6)),n:6};
@@ -10045,10 +10087,12 @@ window.krAsk=function(msg,o){ o=o||{};
     const att=(name,b,n)=>{ const loc=gl.getAttribLocation(pr,name); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,n,gl.FLOAT,false,0,0); };
     const draw=(B,n,col,ground)=>{ att('p',B.pos,3); att('n',B.nor,3); att('uv',B.uv,2); att('tp',B.top,1);
       gl.uniform3fv(gl.getUniformLocation(pr,'col'),col); gl.uniform1f(gl.getUniformLocation(pr,'ground'),ground?1:0); gl.drawArrays(gl.TRIANGLES,0,n); };
+    const at=(a,c)=>{ gl.uniform4fv(gl.getUniformLocation(pr,'of'),a); gl.uniform2fv(gl.getUniformLocation(pr,'rc'),c); }; at([0,0,0,0],[0,0]);
     if(PV.ground) draw(PV.ground,6,[0.84,0.82,0.78],true);
-    PV.pieces.forEach(p=>{ let c=pvHex(p.col); if(p.L && PV.sel===p.L.id) c=c.map((v,i)=>v*0.55+[0.25,0.75,0.72][i]*0.45); draw(p.b,p.m.n,c,false); });
+    if(PV.puz) PV.pieces.forEach(p=>{ at([p.at[0],p.at[1],0,p.at[3]],p.c); draw(p.sb,p.sh.n,[0.5,0.48,0.45],true); });
+    PV.pieces.forEach(p=>{ let c=pvHex(p.col); if(p.L && PV.sel===p.L.id) c=c.map((v,i)=>v*0.55+[0.25,0.75,0.72][i]*0.45); at(p.at||[0,0,0,0],p.c||[0,0]); draw(p.b,p.m.n,c,false); });
   }
-  function pvLoop(){ if(!$('pv3dDlg').open){ PV.raf=0; return; } if(PV.spin && !PV.drag) PV.az+=0.006; pvDraw(); PV.raf=requestAnimationFrame(pvLoop); }
+  function pvLoop(){ if(!$('pv3dDlg').open){ PV.raf=0; return; } if(PV.spin && !PV.drag) PV.az+=0.006; pvPzStep(); pvDraw(); PV.raf=requestAnimationFrame(pvLoop); }
   async function pvOpen(){
     const D=$('pv3dDlg'); if(!D.open) D.showModal();
     $('pvMsg').textContent='Preparando la vista…';
@@ -10057,7 +10101,8 @@ window.krAsk=function(msg,o){ o=o||{};
       const gl=pvGL(); if(!gl){ $('pvMsg').textContent='Este equipo no puede mostrar 3D (WebGL no está disponible).'; return; }
       const note=await pvBuild(); pvUpload();
       const n=PV.pieces.length, z=PV.zt||0;
-      if(PV.d3) $('pvMsg').textContent=(note?note+' ':'')+`${n===1?'Una pieza 3D':n+' piezas 3D'} (${PV.pieces.map(p=>edName(p.L)+' '+d3Mm(p.t)+' mm').join(' · ')}), ${d3Mm(z)} mm de alto en total. Toca una pieza para cambiarle el grosor o la altura; arrastra para girar, rueda para acercar.`;
+      if(PV.puz) $('pvMsg').textContent=`Rompecabezas de ${n} piezas de ${d3Mm(PV.puz.t)} mm. Toca una pieza para levantarla. Arrastra para girar, rueda para acercar.`+(PV.puz.laser?' Es para la láser; si lo quieres imprimir en 3D: «Cambiar el patrón» › «3D: piezas sueltas».':'');
+      else if(PV.d3) $('pvMsg').textContent=(note?note+' ':'')+`${n===1?'Una pieza 3D':n+' piezas 3D'} (${PV.pieces.map(p=>edName(p.L)+' '+d3Mm(p.t)+' mm').join(' · ')}), ${d3Mm(z)} mm de alto en total. Toca una pieza para cambiarle el grosor o la altura; arrastra para girar, rueda para acercar.`;
       else
       $('pvMsg').textContent=(note?note+' ':'')+`${n===1?'Una pieza':n+' piezas'} de ${String(+$('pvT').value||3).replace('.',',')} mm${n>1&&z>(+$('pvT').value||3)+0.01?', apiladas':''}. Arrastra para girar, rueda para acercar, doble clic para volver. Los colores de la pantalla no son exactamente los de la impresora.`;
       pvSelUI(); if(!PV.raf) pvLoop();
@@ -10080,7 +10125,7 @@ window.krAsk=function(msg,o){ o=o||{};
   // sin z = apoyada encima de lo que tenga debajo)}. Vale para formas, trazos, textos e imágenes (su silueta). La vista 3D, el STL
   // y el 3MF usan estas piezas cuando hay alguna; si no, lo de antes (las ✂ con un solo grosor).
   const D3_DEF=3;
-  const d3Ok=L=>!!L && L.vis && !L.tz && !L.pad && !L.ref && !L.fondo && !edIsMask(L);
+  const d3Ok=L=>!!L && L.vis && !L.pz && !L.tz && !L.pad && !L.ref && !L.fondo && !edIsMask(L);
   const d3On=L=>d3Ok(L) && L.d3 && L.d3.on;
   const d3Active=()=>ED.layers.some(d3On);
   const d3T=L=>Math.max(0.2,Math.min(100,+(L.d3&&L.d3.t)||D3_DEF));
@@ -10109,7 +10154,7 @@ window.krAsk=function(msg,o){ o=o||{};
   // --- apartado «3D» de la pestaña Capa ---
   { const p0=edSyncProps;
     edSyncProps=function(){ p0.apply(this,arguments);
-      const SS=edSelSet(), L=SS.length===1?SS[0]:null, ok=!!L && !L.tz && !L.pad && !L.ref && !L.fondo;
+      const SS=edSelSet(), L=SS.length===1?SS[0]:null, ok=!!L && !L.pz && !L.tz && !L.pad && !L.ref && !L.fondo;
       $('edD3Wrap').hidden=!ok; if(!ok) return;
       const on=!!(L.d3&&L.d3.on), auto=!(L.d3 && typeof L.d3.z==='number');
       $('edD3On').checked=on; $('edD3Opts').hidden=!on; $('edD3T').value=d3T(L); $('edD3Auto').checked=auto;
@@ -10171,7 +10216,8 @@ window.krAsk=function(msg,o){ o=o||{};
     const un=z=>{ const v=[nx,ny,z,1], o=[0,0,0,0]; for(let i=0;i<4;i++) o[i]=I[i]*v[0]+I[4+i]*v[1]+I[8+i]*v[2]+I[12+i]*v[3]; return [o[0]/o[3],o[1]/o[3],o[2]/o[3]]; };
     const O=un(-1), F=un(1), D=[F[0]-O[0],F[1]-O[1],F[2]-O[2]];
     let best=null, bt=Infinity;
-    PV.pieces.forEach(p=>{ if(!p.L) return; const a=p.m.pos;
+    const O0=O, D0=D; PV.pieces.forEach(p=>{ if(!p.L && !p.ficha) return; const a=p.m.pos; let O=O0, D=D0;
+      if(p.ficha){ const [x,y,z,w]=p.at, c=Math.cos(-w), s=Math.sin(-w), px=O0[0]-x-p.c[0], py=O0[1]-y-p.c[1]; O=[px*c-py*s+p.c[0],px*s+py*c+p.c[1],O0[2]-z]; D=[D0[0]*c-D0[1]*s,D0[0]*s+D0[1]*c,D0[2]]; }
       for(let i=0;i<a.length;i+=9){
         const e1=[a[i+3]-a[i],a[i+4]-a[i+1],a[i+5]-a[i+2]], e2=[a[i+6]-a[i],a[i+7]-a[i+1],a[i+8]-a[i+2]];
         const h=[D[1]*e2[2]-D[2]*e2[1],D[2]*e2[0]-D[0]*e2[2],D[0]*e2[1]-D[1]*e2[0]], det=e1[0]*h[0]+e1[1]*h[1]+e1[2]*h[2]; if(Math.abs(det)<1e-12) continue;
@@ -10180,8 +10226,8 @@ window.krAsk=function(msg,o){ o=o||{};
         const t=f*(e2[0]*q[0]+e2[1]*q[1]+e2[2]*q[2]); if(t>0 && t<bt){ bt=t; best=p; } } });
     return best; }
   function pvSelUI(){
-    const box=$('pvSel'); if(!box) return; const d3=!!PV.d3;
-    $('pvAll').hidden=d3; $('pvTWrap').hidden=d3; $('pvPieces').hidden=!d3;
+    const box=$('pvSel'); if(!box) return; const d3=!!PV.d3, pz=PV.puz; $('pvPz').hidden=!pz;
+    $('pvAll').hidden=d3||!!pz; $('pvTWrap').hidden=d3||!!(pz&&!pz.laser); $('pvPieces').hidden=!d3;
     if(!d3){ $('pvEd').hidden=true; return; }
     const P=PV.pieces.filter(p=>p.L); if(!P.some(p=>p.L.id===PV.sel)) PV.sel=null;
     $('pvPieces').innerHTML=''; P.slice().reverse().forEach(p=>{ const b=document.createElement('button'); b.type='button'; b.className='pvchip'+(p.L.id===PV.sel?' on':'');
@@ -10208,8 +10254,8 @@ window.krAsk=function(msg,o){ o=o||{};
     pvRebuild(); });
   { const cv=$('pvCanvas'); let down=null;
     cv.addEventListener('pointerdown',e=>{ down={x:e.clientX,y:e.clientY}; },true);
-    cv.addEventListener('pointerup',e=>{ if(!down || !PV.d3) return; const m=Math.hypot(e.clientX-down.x,e.clientY-down.y); down=null; if(m>5) return;
-      const p=pvPick(e.clientX,e.clientY); PV.sel= p ? p.L.id : null; pvSelUI(); },true); }
+    cv.addEventListener('pointerup',e=>{ if(!down || !(PV.d3||PV.puz)) return; const m=Math.hypot(e.clientX-down.x,e.clientY-down.y); down=null; if(m>5) return;
+      const p=pvPick(e.clientX,e.clientY); if(PV.puz){ if(p){ p.up=!p.up; pvPzTargets(); } return; } PV.sel= p ? p.L.id : null; pvSelUI(); },true); }
   const d3Base=()=>(edDir?ED.name:(ED.name&&ED.name!=='proyecto'?ED.name:'pieza')).replace(/[\\/:*?"<>|]+/g,'_');
   const d3Slug=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,30)||'pieza';
   async function d3Stl(sep,flip){   // → [{name,data}] : el conjunto montado y, si sep, cada pieza tumbada (flip: boca abajo)
@@ -10233,6 +10279,8 @@ window.krAsk=function(msg,o){ o=o||{};
       r.parts.map(p=>`<span class="tmfsw" style="background:${p.col}"></span>${tplEsc(p.name)} ${d3Mm(p.t)} mm`).join(' · ')+`. ${r.colors} color${r.colors>1?'es':''} (filamentos).`+(r.notes.length?' '+tplEsc(r.notes.join(' ')):'');
     edToast('3MF con las piezas 3D listo.');
   }
+  $('pvSep').addEventListener('input',pvPzTargets);
+  $('pvPzGo').addEventListener('click',()=>{ const Z=PV.puz; if(!Z) return; Z.suelto=!Z.suelto; Z.sitio=null; PV.pieces.forEach(p=>{ p.up=false; }); if(!Z.suelto) $('pvSep').value=0; pvPzTargets(); Z.dist=Z.suelto?Math.min(3,Math.max(1,Z.ancho/PV.diag*0.95)):1; });
   window.__krD3={d3Pieces,d3Set,d3Active,d3Parts,d3Stl,d3Flip,pvPick,pvSelUI};
 
   // (1.56) el circulito «Color» del fondo de la vista lleva el color elegido
@@ -14186,7 +14234,7 @@ ksExtras169Init();
       {el:'#edDrop', go:['#tabEd','#edPTabs [data-pane=add]'], tx:'Añade la foto y ponla a su medida (o dibuja una forma, por ejemplo un círculo).'},
       {el:'#edPatBtn', tx:'Con la foto elegida, pulsa <b>Patrones › Rompecabezas</b>. Di cuántas <b>piezas</b> a lo ancho y a lo alto; debajo de la muestra ves lo que mide cada una (mejor de 15 mm o más). En <b>Estilo</b> eliges la forma de las pestañas, y <b>Otro reparto de piezas</b> las cambia al azar. Si el lienzo es redondo o la foto se sale, el rompecabezas se adapta a <b>lo que se ve</b>.'},
       {el:'#edPatBtn', tx:'<b>Láser</b>: salen las líneas de corte y el borde. Cada línea se corta una sola vez. <b>3D</b>: salen las piezas sueltas, con su grosor y una <b>holgura</b> para que encajen (0,2 mm suele ir bien; prueba primero con pocas piezas).'},
-      {el:'#edPair', go:['#edPTabs [data-pane=save]'], tx:'Para la láser, <b>Exportar › Láser + eufyMake</b>: el SVG lleva los cortes y el PNG la foto, sin las líneas. Imprime la foto y corta después, para que el color llegue hasta el borde de cada pieza.'}]},
+      {el:'#edPair', go:['#edPTabs [data-pane=save]'], tx:'Para la láser, <b>Exportar › Láser + eufyMake</b>: el SVG lleva los cortes y el PNG la foto, sin las líneas. Antes puedes verlo en la <b>Vista previa 3D</b>, con cada pieza suelta: se levantan tocándolas, se separan y se desmontan. Imprime la foto y corta después, para que el color llegue hasta el borde de cada pieza.'}]},
     {t:'Conectar con un asistente de IA', d:'Solo en la aplicación instalada: que Claude o ChatGPT diseñe contigo', s:[
       {el:'#hAsis', go:['#tabEd'], miss:'Este botón solo está en la <b>aplicación instalada</b> (Windows o Linux; se descarga de la página de GitHub). En el navegador no se puede conectar.', tx:'Pulsa <b>Asistentes</b> y enciéndelo. Solo acepta programas de tu propio ordenador. La ventana explica cómo añadirlo en <b>Claude Desktop</b> o en <b>ChatGPT</b> (copias la ruta del programa y «--mcp»).'},
       {el:'#edLayerList', tx:'Luego, en el asistente, pide lo que quieras, por ejemplo: «hazme un cake topper “Emilia is one” con tema cumpleaños» «recorta el perro de esta foto y hazme un llavero» o «pasa este logo a la láser para grabarlo, sin el fondo». Verás aparecer las capas aquí (lo de vectorizar, en la pestaña Vectorizar). <b>Revisa siempre números y nombres antes de imprimir</b>.'},

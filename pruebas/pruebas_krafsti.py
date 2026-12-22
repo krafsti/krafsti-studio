@@ -1800,6 +1800,16 @@ async def main():
             const A=R.map(p=>Math.abs(C.Clipper.Area(p))/T.BQ/T.BQ), U=Math.abs(T.tplArea(T.bqNorm(R,C.PolyFillType.pftNonZero))); out.push(R.length===20 && Math.abs(A.reduce((a,b)=>a+b,0)/full-1)<0.002 && Math.abs(U/full-1)<0.002 && Math.min(...A)>full/20*0.4); } return out; }""")
         check('(1.70) rompecabezas: cola de milano y ondas, siempre 20 piezas enteras sin pisarse', len(r) == 36 and all(r), r)
         await clear()
+        r = await ev("""async()=>{ const T=__T, W=ms=>new Promise(r=>setTimeout(r,ms)), $=i=>document.getElementById(i), PV=window.__krPv.PV, c=document.createElement('canvas'); T.ED.shape='circle'; c.width=3200; c.height=1800; const x=c.getContext('2d'); x.fillStyle='#3f7cc4'; x.fillRect(0,0,3200,1800);
+          const I=T.edAddImgLayer(c,'foto',1000,1000,0); T.ED.sel=I.id; const q=await T.ptInsert({...T.PT_DEF,tipo:'rompe',area:'capa:'+I.id,pc:5,pf:5}); T.ED.layers.forEach(L=>{ L.d3={on:true,t:3}; });   // como tras «Construir en 3D»
+          await window.__krPv.pvOpen(); const o={n:q.o.n,p:PV.pieces.length,pz:!$('pvPz').hidden,all:$('pvAll').hidden,vis:T.ED.layers.every(L=>L.vis)};
+          const g=PV.texCanvas.getContext('2d').getImageData(0,0,PV.texCanvas.width,PV.texCanvas.height).data; let rojo=0; for(let i=0;i<g.length;i+=4) if(g[i]>200&&g[i+1]<80&&g[i+2]<80) rojo++; o.rojo=rojo;
+          const cv=$('pvCanvas'), b=cv.getBoundingClientRect(), X=b.left+b.width/2+15, Y=b.top+b.height/2+15, p=window.__krD3.pvPick(X,Y), E=t=>cv.dispatchEvent(new PointerEvent(t,{clientX:X,clientY:Y,pointerId:1,bubbles:true})); cv.setPointerCapture=()=>{}; E('pointerdown'); E('pointerup'); await W(900); o.sube=p&&p.at[2]>5; o.solo=PV.pieces.filter(p=>p.at[2]>1).length;
+          $('pvPzGo').click(); await W(1500); o.libres=true; for(let i=0;i<PV.pieces.length;i++) for(let j=0;j<i;j++){ const A=PV.pieces[i],B=PV.pieces[j]; if(Math.hypot(A.c[0]+A.at[0]-B.c[0]-B.at[0],A.c[1]+A.at[1]-B.c[1]-B.at[1])<(A.dia+B.dia)/2*0.98) o.libres=false; } o.b1=$('pvPzGo').textContent;
+          $('pvPzGo').click(); await W(1800); o.monta=PV.pieces.every(p=>p.at.every(v=>Math.abs(v)<0.3)); $('pvClose').click(); T.ED.shape='rect'; return o; }""")
+        check('(1.70) vista 3D del rompecabezas: una ficha por pieza, sin líneas rojas; se levanta al tocarla, se desmonta sin pisarse y se vuelve a montar',
+              r['n'] == r['p'] and r['pz'] and r['all'] and r['vis'] and r['rojo'] == 0 and r['sube'] and r['solo'] == 1 and r['libres'] and r['b1'] == 'Montar' and r['monta'], r)
+        await clear()
         r = await ev("""async()=>{ const T=__T, M=window.__krafstiMCP, tx=r=>r.content.map(c=>c.text||'').join(' '); const f=await M.llamar('anadir_forma',{tipo:'rectangulo',ancho_mm:100,alto_mm:60,relleno:'#ffffff'}), id=T.ED.layers[0].id;
           const a=await M.llamar('crear_patron',{tipo:'rejilla',donde:id,agujeros:true,motivo:'corazón',tamano_mm:8}), n=T.ED.layers[0].p.more.length; const b=await M.llamar('crear_patron',{tipo:'rompecabezas',ancho_mm:90,alto_mm:60,para:'impresora_3d',grosor_mm:4});
           const P=T.ED.layers.find(L=>L.pat&&L.pat.rol==='piezas'), e=await M.llamar('crear_patron',{tipo:'nada'}), g=await M.llamar('guia',{buscar:'puzzle'}); return {n,a:tx(a),b:tx(b),t:P&&P.d3.t,piezas:P&&1+P.p.more.length,e:!!e.isError,g:tx(g).slice(0,200)}; }""")
