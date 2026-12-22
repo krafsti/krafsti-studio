@@ -282,6 +282,142 @@
   }
  },
  {
+  "name": "crear_patron",
+  "title": "Crear un patrón o un rompecabezas",
+  "description": "Repite un motivo en rejilla o en círculo, agujerea una capa con él (malla para cortar) o corta en piezas de rompecabezas una imagen, una forma, el lienzo o una medida. En el rompecabezas crea las líneas de corte ✂ y el borde (para exportar con laser_eufymake) o, para la impresora 3D, las piezas sueltas con holgura (para stl o 3mf). Las capas nuevas son editables. Medidas en mm.",
+  "inputSchema": {
+   "type": "object",
+   "required": [
+    "tipo"
+   ],
+   "properties": {
+    "tipo": {
+     "type": "string",
+     "enum": [
+      "rejilla",
+      "circulo",
+      "rompecabezas"
+     ]
+    },
+    "motivo": {
+     "type": "string",
+     "description": "Rejilla y círculo: circulo, cuadrado, hexagono, rombo, triangulo, ranura o un dibujo (corazon, estrella, flor, copo, huella, hoja…). Corazón si no se dice."
+    },
+    "motivo_capa": {
+     "type": "number",
+     "description": "En vez de motivo: id de la capa que se repite (también una imagen). La original queda oculta."
+    },
+    "tamano_mm": {
+     "type": "number",
+     "description": "Tamaño del motivo (su lado mayor)."
+    },
+    "donde": {
+     "type": [
+      "string",
+      "number"
+     ],
+     "description": "«lienzo» o el id de una capa: el patrón la llena (o, en círculo, se centra en ella); en el rompecabezas, lo que se corta en piezas. Sin decirlo: filas y columnas en el centro, o en el rompecabezas la medida ancho_mm × alto_mm."
+    },
+    "agujeros": {
+     "type": "boolean",
+     "description": "Con el id de una capa en donde: el patrón la agujerea (malla para cortar). Solo entran los motivos que caben enteros."
+    },
+    "margen_mm": {
+     "type": "number",
+     "description": "Distancia mínima del patrón al borde (3 si no se dice)."
+    },
+    "filas": {
+     "type": "number",
+     "description": "Rejilla, sin donde."
+    },
+    "columnas": {
+     "type": "number",
+     "description": "Rejilla, sin donde."
+    },
+    "separacion_mm": {
+     "type": "number",
+     "description": "Hueco entre motivos a lo ancho (y a lo alto si no se da la otra)."
+    },
+    "separacion_vertical_mm": {
+     "type": "number",
+     "description": "Hueco a lo alto."
+    },
+    "tresbolillo": {
+     "type": "boolean",
+     "description": "Filas alternas; con hexágonos, un panal."
+    },
+    "copias": {
+     "type": "number",
+     "description": "Círculo: cuántas."
+    },
+    "radio_mm": {
+     "type": "number",
+     "description": "Círculo: del centro al motivo."
+    },
+    "girar": {
+     "type": "boolean",
+     "description": "Círculo: cada copia mira hacia fuera (sí si no se dice)."
+    },
+    "copia_en_el_centro": {
+     "type": "boolean",
+     "description": "Círculo."
+    },
+    "color": {
+     "type": "string",
+     "description": "#rrggbb"
+    },
+    "piezas_ancho": {
+     "type": "number",
+     "description": "Rompecabezas: columnas. Sin decirlas, piezas de entre 18 y 35 mm, según lo grande que sea."
+    },
+    "piezas_alto": {
+     "type": "number",
+     "description": "Rompecabezas: filas."
+    },
+    "ancho_mm": {
+     "type": "number",
+     "description": "Rompecabezas sin donde: ancho total."
+    },
+    "alto_mm": {
+     "type": "number",
+     "description": "Rompecabezas sin donde: alto total."
+    },
+    "esquinas_mm": {
+     "type": "number",
+     "description": "Rompecabezas rectangular: radio de las esquinas (3 si no se dice)."
+    },
+    "pestana": {
+     "type": "number",
+     "description": "Rompecabezas: tamaño de las pestañas, 10 a 30 % (22)."
+    },
+    "variacion": {
+     "type": "number",
+     "description": "Rompecabezas: 0 (todas iguales) a 100 (40)."
+    },
+    "semilla": {
+     "type": "number",
+     "description": "Rompecabezas: otro número, otro reparto."
+    },
+    "para": {
+     "type": "string",
+     "enum": [
+      "laser",
+      "impresora_3d"
+     ],
+     "description": "Rompecabezas: líneas de corte (laser) o piezas sueltas (impresora_3d)."
+    },
+    "holgura_mm": {
+     "type": "number",
+     "description": "Impresora 3D: hueco entre piezas (0,2)."
+    },
+    "grosor_mm": {
+     "type": "number",
+     "description": "Impresora 3D: grosor (3)."
+    }
+   }
+  }
+ },
+ {
   "name": "anadir_imagen",
   "title": "Añadir una imagen",
   "description": "Añade una imagen (PNG, JPG, WEBP…) como capa: desde un archivo del ordenador (ruta) o desde sus datos en base64. Devuelve el id de la capa nueva.",

@@ -1745,6 +1745,56 @@ async def main():
             check('el escaneo de referencia no sale en lo que se guarda', r)
             pg.remove_listener('dialog', dlg3); await clear()
 
+        # ---------- (1.70) patrones y rompecabezas ----------
+        print('Patrones')
+        await pg.click('#tabEd'); await clear()
+        r = await ev("""async()=>{ const T=__T, mm=x=>x*25.4/T.ED.ppi, r=await T.ptInsert({...T.PT_DEF,tipo:'rejilla',mot:'circulo',tam:10,filas:3,cols:4,sx:5,sy:2}), L=r.L, b=T.edInkBox(L);
+          return {n:1+L.p.more.length, w:mm(b.x1-b.x0), h:mm(b.y1-b.y0), puntos:L.p.pts.length, pat:L.pat.rol, capas:T.ED.layers.length}; }""")
+        check('(1.70) rejilla: 3 × 4 círculos de 10 mm con su separación, a la medida exacta y con curvas', r['n'] == 12 and abs(r['w'] - 55) < 0.4 and abs(r['h'] - 34) < 0.4 and r['puntos'] == 4 and r['pat'] == 'patron', r)
+        await clear()
+        r = await ev("""async()=>{ const T=__T, L={id:++T.ED.seq,type:'shape',x:1000,y:1000,s:1,rot:0,fh:false,fv:false,op:100,vis:true,lock:false,sh:{kind:'ellipse',w:1200,h:1200,rad:0,sides:6,inner:45,fill:T.tplFill('#2f7d4f'),sw:0,sc:'#000000'}}; T.ED.layers.push(L);
+          const r=await T.ptInsert({...T.PT_DEF,tipo:'rejilla',mot:'hexagono',tam:8,sx:2,sy:2,tres:true,donde:'capa:'+L.id,res:'agujeros',marg:3}), N=r.L, u=T.ED.ppi/25.4;
+          const lejos=Math.max(...N.p.more.flat().map(q=>Math.hypot(q.x,q.y)))/u, c=N.p.more.map(x=>{ const X=x.map(q=>q.x),Y=x.map(q=>q.y); return [(Math.min(...X)+Math.max(...X))/2,(Math.min(...Y)+Math.max(...Y))/2]; });
+          let d=1e9; for(let i=0;i<c.length;i++) for(let j=0;j<i;j++) d=Math.min(d,Math.hypot(c[i][0]-c[j][0],c[i][1]-c[j][1])/u);
+          const svg=(await T.edPairBuild()).svg; T.edUndo(); const v=T.ED.layers[0].type; T.edRedo(); return {id:N.id===L.id, capas:T.ED.layers.length, n:N.p.more.length, corte:N.cut, lejos, d, contornos:(svg.match(/M/g)||[]).length-0, v, R:600/u}; }""")
+        check('(1.70) malla: los hexágonos agujerean el círculo, enteros y a 3 mm del borde, con 2 mm de pared; se deshace', r['id'] and r['capas'] == 1 and r['n'] > 30 and r['corte'] and r['lejos'] <= r['R'] - 2.95 and abs(r['d'] - 10) < 0.05 and r['contornos'] == r['n'] + 1 and r['v'] == 'shape', r)
+        await ev("()=>{ const T=__T; T.edSelect(T.ED.layers[0]); T.edPane('layer'); }"); await pg.click('#edPatEdit'); await pg.wait_for_timeout(300); n0 = r['n']
+        await pg.fill('#pt_tam', '16'); await pg.wait_for_timeout(400); await pg.click('#ptMake'); await pg.wait_for_timeout(500)
+        r = await T("()=>({n:__T.ED.layers[0].p.more.length, capas:__T.ED.layers.length, abierta:document.getElementById('ptDlg').open, tam:__T.ED.layers[0].pat.v.tam})")
+        check('(1.70) «Cambiar el patrón» rehace la malla desde la forma entera', r['capas'] == 1 and 0 < r['n'] < n0 and not r['abierta'] and r['tam'] == 16, [n0, r])
+        await clear()
+        r = await ev("""async()=>{ const T=__T, r=await T.ptInsert({...T.PT_DEF,tipo:'circulo',mot:'corazon',tam:10,copias:5,radio:30}), L=r.L, a=[L.x,L.y]; L.x+=100; await T.edSelChanged(); T.ptOpen(L); await new Promise(r=>setTimeout(r,200)); document.getElementById('ptMake').click(); await new Promise(r=>setTimeout(r,400));
+          const N=T.ED.layers[0]; return {n:1+N.p.more.length, dx:N.x-a[0], dy:N.y-a[1], capas:T.ED.layers.length}; }""")
+        check('(1.70) círculo: 5 copias; al rehacerlo se queda donde se había movido', r['n'] == 5 and abs(r['dx'] - 100) < 0.1 and abs(r['dy']) < 0.1 and r['capas'] == 1, r)
+        await clear()
+        r = await ev("""async()=>{ const T=__T, C=T.CL(); await T.ptInsert({...T.PT_DEF,tipo:'rompe',area:'medida',an:120,al:80,pc:6,pf:4,esq:4}); const LN=T.ED.layers.find(L=>L.pz), B=T.ED.layers.find(L=>L.pat&&L.pat.rol==='borde'), P=await T.edPairBuild(), d=(P.svg.match(/corte-interior[^]*?d="([^"]*)"/)||[])[1]||'';
+          return {capas:T.ED.layers.length, lineas:1+LN.p.more.length, abierto:!LN.p.closed, corte:!!(B.cut&&LN.cut), cadena:LN.chain===B.chain, subs:(d.match(/M/g)||[]).length, z:/Z/.test(d), curvas:(d.match(/C/g)||[]).length, dims:[P.dims.pw,P.dims.ph], primero:P.svg.indexOf('corte-interior')<P.svg.indexOf('id="corte"'), stl:(await T.edPairBuild({n:1})).R.length}; }""")
+        check('(1.70) rompecabezas 6 × 4: 8 líneas de corte abiertas, con curvas, una sola pasada y antes que el borde; el borde mide 120 × 80',
+              r['capas'] == 2 and r['lineas'] == 8 and r['abierto'] and r['corte'] and r['cadena'] and r['subs'] == 8 and not r['z'] and r['curvas'] == (3 * 6 + 5 * 4) * 3 and abs(r['dims'][0] - 120) <= 0.2 and abs(r['dims'][1] - 80) <= 0.2 and r['primero'] and r['stl'] == 1, r)
+        await clear()
+        r = await ev("""async()=>{ const T=__T, C=T.CL(), out=[];
+          for(const sem of [1,2,3,4,5,6,7,8]) for(const [pest,vari] of [[22,40],[30,100],[10,0]]){ const o=await T.ptBuild({...T.PT_DEF,tipo:'rompe',area:'medida',an:150,al:100,pc:5,pf:4,esq:0,pest,vari,sem,sale:'sueltas',holg:0});
+            const L=o.layers[0], R=[L.p.pts,...L.p.more].map(r=>T.ptPoly(r)), A=R.map(p=>Math.abs(C.Clipper.Area(p))/T.BQ/T.BQ), tot=A.reduce((a,b)=>a+b,0), full=150*100*(T.ED.ppi/25.4)**2, U=Math.abs(T.tplArea(T.bqNorm(R,C.PolyFillType.pftNonZero)));
+            const cruces=R.some(p=>C.Clipper.SimplifyPolygon(p,C.PolyFillType.pftNonZero).length!==1);
+            out.push(R.length===20 && Math.abs(tot/full-1)<0.002 && Math.abs(U/full-1)<0.002 && Math.min(...A)>full/20*0.4 && !cruces); }
+          return out; }""")
+        check('(1.70) rompecabezas: en 24 repartos salen siempre 20 piezas enteras, que llenan todo sin pisarse ni cruzarse', len(r) == 24 and all(r), r)
+        await clear()
+        r = await ev("""async()=>{ const T=__T, C=T.CL(), out=[]; for(const [k,pc,pf] of [['corazon',4,4],['estrella',5,5],['flor',4,4]]) for(const sem of [1,2,3]){ T.ED.layers.length=0; const L=T.ptPathLayer(T.ptFromClip(T.tplIcon(k,1000,1000,1600),1),true,{fill:T.tplFill('#d94f30'),sw:0},k); L.id=++T.ED.seq; T.ED.layers.push(L);
+            const v={...T.PT_DEF,tipo:'rompe',area:'capa:'+L.id,pc,pf,sem}, a=await T.ptBuild(v), b=await T.ptBuild({...v,sale:'sueltas',holg:0}), Rg=await T.bqRegion(L,new Set()), full=T.tplArea(Rg), N=b.layers[0], R=[N.p.pts,...N.p.more].map(r=>T.ptPoly(r)), tot=R.reduce((s,p)=>s+Math.abs(C.Clipper.Area(p)),0)/T.BQ/T.BQ;
+            const LN=a.layers.find(x=>x.pz), G=T.bqOffset(Rg,3,C.EndType.etClosedPolygon), dentro=[LN.p.pts,...LN.p.more].every(r=>T.ptPoly(r,false).every(q=>T.ptIn(q.X/T.BQ+LN.x,q.Y/T.BQ+LN.y,G)));
+            // cortar de verdad: quitar las líneas (0,1 mm) a la forma y contar los trozos
+            const cut=T.bqOffset([LN.p.pts,...LN.p.more].map(r=>T.ptPoly(r,false).map(q=>({X:q.X+LN.x*T.BQ,Y:q.Y+LN.y*T.BQ}))),0.6,C.EndType.etOpenSquare), tr=T.bqOp(Rg,cut,C.ClipType.ctDifference).filter(p=>C.Clipper.Area(p)>0 && C.Clipper.Area(p)/T.BQ/T.BQ>50).length;
+            out.push({k,sem,n:a.n,tr,area:+(tot/full).toFixed(3),dentro,marca:a.markCut===L,pocas:a.layers.length}); } return out; }""")
+        check('(1.70) rompecabezas de una forma cualquiera: las líneas no se salen, cortan justo las piezas que dice y el borde es el de la capa',
+              all(x['n'] == x['tr'] and abs(x['area'] - 1) < 0.01 and x['dentro'] and x['marca'] and x['pocas'] == 1 for x in r), r)
+        await clear()
+        r = await ev("""async()=>{ const T=__T, M=window.__krafstiMCP, tx=r=>r.content.map(c=>c.text||'').join(' '); const f=await M.llamar('anadir_forma',{tipo:'rectangulo',ancho_mm:100,alto_mm:60,relleno:'#ffffff'}), id=T.ED.layers[0].id;
+          const a=await M.llamar('crear_patron',{tipo:'rejilla',donde:id,agujeros:true,motivo:'corazón',tamano_mm:8}), n=T.ED.layers[0].p.more.length; const b=await M.llamar('crear_patron',{tipo:'rompecabezas',ancho_mm:90,alto_mm:60,para:'impresora_3d',grosor_mm:4});
+          const P=T.ED.layers.find(L=>L.pat&&L.pat.rol==='piezas'), e=await M.llamar('crear_patron',{tipo:'nada'}), g=await M.llamar('guia',{buscar:'puzzle'}); return {n,a:tx(a),b:tx(b),t:P&&P.d3.t,piezas:P&&1+P.p.more.length,e:!!e.isError,g:tx(g).slice(0,200)}; }""")
+        check('(1.70) el asistente: crear_patron hace mallas y rompecabezas para la impresora 3D, y la Guía lo explica', r['n'] > 10 and r['t'] == 4 and r['piezas'] == 12 and r['e'] and 'Rompecabezas' in r['g'], r)
+        await clear()
+
         check('sin errores en la página', not ERRS, ERRS[:3])
         check('no pide nada a internet', not NET, NET[:3])
         await b.close()

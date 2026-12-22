@@ -1,5 +1,12 @@
 # Novedades de Krafsti Studio
 
+## 1.70 — 2026-12-22
+- **Patrones:** botón nuevo en Añadir, con la muestra en vivo. Repite un motivo (una forma, un dibujo o una capa tuya, también una foto) en **rejilla**, recta o al tresbolillo, o en **círculo**.
+- **Mallas para cortar:** el patrón puede agujerear una capa. Solo entran los motivos enteros, con el margen que digas hasta el borde; la separación es la pared que queda. Con hexágonos al tresbolillo sale un panal.
+- **Rompecabezas:** corta en piezas una foto, una forma cualquiera, el lienzo o una medida. Para la **láser**, líneas de corte que se recorren una sola vez, y el borde al final; para la **impresora 3D**, las piezas sueltas con su grosor y su holgura. Los pedacitos del borde se unen a la pieza de al lado.
+- **Cambiar el patrón…** (pestaña Capa) lo rehace con otras medidas, sin empezar de nuevo.
+- El asistente de IA también: herramienta nueva `crear_patron` (32 herramientas). Recetas nuevas en la Guía: «Repetir un dibujo: patrones y mallas para cortar» y «Rompecabezas con una foto».
+
 ## 1.69 — 2026-12-21
 - **Cotas, a la manera de Fusion 360:** botón «Cotas» encima del lienzo. Se ven las medidas de formas (ancho, alto, Ø, R), de cada lado de un trazo y de los textos, y la distancia entre dos capas. Un clic en una medida y se escribe la exacta.
 - **Agujeros a medida** (después de «Restar»): Ø, distancia a la pared, «Centrar» y la misma separación entre los de una fila («hueco» o «Repartir agujeros»). En las rejillas se acota uno; un clic en otro lo cambia.
