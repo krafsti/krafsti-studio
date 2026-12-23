@@ -29,7 +29,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cmVjdCB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgcng9IjU2IiBmaWxsPSIjMWIxYTE3Ii8+CiAgIDxyZWN0IHg9IjU4IiB5PSI1MiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjE1MiIgcng9IjYiIGZpbGw9IiNlY2U3ZGMiLz4KICAgPHBvbHlnb24gcG9pbnRzPSIxMDQsMTI4IDE3OCw1MiAyMDQsNTIgMjA0LDc4IDEzMiwxMjgiIGZpbGw9IiMzZmIzYWMiLz4KICAgPHBvbHlnb24gcG9pbnRzPSIxMDQsMTI4IDEzMiwxMjggMjA0LDE3OCAyMDQsMjA0IDE3OCwyMDQiIGZpbGw9IiNmZjZiNTUiLz48L3N2Zz4=">
 <style>body{margin:0}</style>
-<title>Krafsti Studio · Versión 1.74</title>
+<title>Krafsti Studio · Versión 1.75</title>
 <script>try{const t=localStorage.getItem('krafsti-tema');if(['light','mid','dark'].includes(t))document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>.tmfsw{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #0004;margin:0 3px -1px 2px}</style>
 <style id="krFonts">/* Fuentes de Google Fonts (SIL Open Font License 1.1; Satisfy, Permanent Marker y Special Elite: Apache License 2.0), subconjunto latino, vía Fontsource: van dentro para que todo funcione sin internet */
@@ -796,7 +796,7 @@ header{position:relative}
 
 <div class="wrap">
   <header>
-    <h1>Krafsti <span>Studio</span> <small class="ver" id="ver">Versión 1.74</small></h1>
+    <h1>Krafsti <span>Studio</span> <small class="ver" id="ver">Versión 1.75</small></h1>
     <div class="hundo"><button id="hNew" title="Empezar de nuevo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>Nuevo</button><span class="hsplit" id="hOpenWrap"><button id="hOpen" title="Abrir un proyecto (Ctrl+O)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5V9"/><path d="M3 6.5V19h15.5l2.5-9H6l-3 9"/></svg><span>Abrir</span></button><button id="hOpenMore" class="hmore" aria-label="Más formas de abrir" aria-haspopup="true" aria-expanded="false" title="Más formas de abrir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></span><span class="hsplit" id="hSaveWrap"><button id="hSave" title="Guardar (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12.5L20 7.5V20H4z"/><path d="M8 4v5h7V4M7.5 20v-6.5h9V20"/><path d="M12.5 5.6v1.8"/></svg><span id="hSaveTx">Guardar</span><i class="hdot" id="hSaveDot" hidden></i></button><button id="hSaveMore" class="hmore" aria-label="Más formas de guardar y nombre del proyecto" aria-haspopup="true" aria-expanded="false" title="Guardar en una carpeta, como archivo o como paquete; nombre del proyecto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></span><button id="hUndo" class="hicon" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13.5 4 8.5l5-5"/><path d="M4 8.5h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="hRedo" class="hicon" title="Rehacer (Ctrl+Y)" aria-label="Rehacer" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 13.5 5-5-5-5"/><path d="M20 8.5H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button id="hGuide" title="Guía: cómo se hace cada cosa, paso a paso"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M12 7.2a2 2 0 1 1 2.4 2c-.6.2-1.1.6-1.1 1.3v.6M13.3 13.6h0"/></svg>Guía</button><button id="hPers" title="Personalizar: colores de la ventana y tu firma" aria-label="Personalizar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button><button id="hAsis" hidden title="Conectar con asistentes de IA (Claude, ChatGPT…)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 7.6l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z"/></svg>Asistentes</button></div>
     <div class="hpop" id="hOpenPop" hidden role="menu" aria-label="Abrir">
       <div class="hpoplist">
@@ -817,7 +817,7 @@ header{position:relative}
       </div>
       <button id="edProjNew" hidden>Proyecto nuevo</button>
       <label class="check" id="edDirAutoWrap" hidden><input type="checkbox" id="edDirAuto" checked><span>Guardar solo en la carpeta cada vez que cambie algo</span></label>
-      <input type="file" id="edProjFile" accept=".krafsti,.json,.zip,application/json,application/zip" hidden>
+      <input type="file" id="edProjFile" accept=".krafsti,.psd,.psb,.json,.zip,application/json,application/zip" hidden>
       <p class="hint" id="edProjHint">En una <b>carpeta</b> se guardan juntos el proyecto (<span class="num">.krafsti</span>), todas sus imágenes (en <span class="num">imagenes/</span>) y lo que exportes (PNG y SVG). Como <b>archivo</b>, todo va dentro de un solo <span class="num">.krafsti</span>. Como <b>paquete</b>, un <span class="num">.zip</span> con el proyecto y sus imágenes, para mandarlo por email (se abre con «Abrir»). Además, cada pocos segundos se guarda una copia de seguridad en el navegador.</p>
     </div>
     <nav class="mtabs" role="tablist" aria-label="Herramienta">
@@ -872,7 +872,7 @@ header{position:relative}
           o toca para elegirla · también puedes pegarla
           <small>JPG, PNG, WEBP</small>
         </div>
-        <input type="file" id="file" accept="image/*,.heic,.heif,.krafsti" hidden>
+        <input type="file" id="file" accept="image/*,.heic,.heif,.psd,.psb,.krafsti" hidden>
         <button type="button" class="pastebtn" id="vecPaste" title="Pega la imagen que hayas copiado (Ctrl+V)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M9 5.5H6.5A1.5 1.5 0 0 0 5 7v12.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H15"/><path d="M8.5 16.5l2.5-3 2 2 1.5-2 1.5 3z"/></svg>Pegar imagen</button>
         <div class="file-name" id="fileName">Ejemplo: colibrí</div>
         <div class="ampbox"><div class="amprow"><button class="ampbtn" id="vecAmp" title="Para imágenes pequeñas o borrosas: bordes nítidos antes de quitar el fondo o vectorizar">✨ Ampliar con IA</button><select id="vecAmpF" aria-label="Cuánto ampliar"><option value="2r">×2</option><option value="4r" selected>×4</option><option value="4n">×4 más nítida (lenta)</option></select></div>
@@ -1124,9 +1124,9 @@ header{position:relative}
         <div class="drop" id="cDrop" tabindex="0" role="button" aria-label="Elegir archivos para convertir">
           <strong>Arrastra aquí tus archivos</strong>
           o toca para elegirlos · varios a la vez
-          <small>Fotos (también HEIC de iPhone), PDF, SVG, DXF y AI</small>
+          <small>Fotos (también HEIC de iPhone), PSD, PDF, SVG, DXF y AI</small>
         </div>
-        <input type="file" id="cFile" accept="image/*,.svg,.dxf,.ai,.heic,.heif,.pdf,application/pdf" multiple hidden>
+        <input type="file" id="cFile" accept="image/*,.psd,.psb,.svg,.dxf,.ai,.heic,.heif,.pdf,application/pdf" multiple hidden>
         <button id="cClear" disabled>Quitar todos</button>
         <p class="hint">Todo se hace en este ordenador: tus archivos no se suben a ningún sitio.</p>
       </div>
@@ -1219,7 +1219,7 @@ header{position:relative}
           o toca para elegirla · también puedes pegarla
           <small>JPG, PNG, WEBP</small>
         </div>
-        <input type="file" id="bgFile" accept="image/*,.heic,.heif" hidden>
+        <input type="file" id="bgFile" accept="image/*,.heic,.heif,.psd,.psb" hidden>
         <button type="button" class="pastebtn" id="bgPaste" title="Pega la imagen que hayas copiado (Ctrl+V)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M9 5.5H6.5A1.5 1.5 0 0 0 5 7v12.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H15"/><path d="M8.5 16.5l2.5-3 2 2 1.5-2 1.5 3z"/></svg>Pegar imagen</button>
         <div class="file-name" id="bgFileName">Sin imagen</div>
         <div class="ampbox"><div class="amprow"><button class="ampbtn" id="bgAmp" disabled title="Para imágenes pequeñas o borrosas: bordes nítidos antes de quitar el fondo o vectorizar">✨ Ampliar con IA</button><select id="bgAmpF" aria-label="Cuánto ampliar"><option value="2r">×2</option><option value="4r" selected>×4</option><option value="4n">×4 más nítida (lenta)</option></select></div>
@@ -1505,9 +1505,9 @@ header{position:relative}
         <div class="drop" id="edDrop" tabindex="0" role="button" aria-label="Añadir una imagen como capa nueva">
           <strong>Arrastra aquí una imagen</strong>
           o toca para elegirla
-          <small>JPG, PNG, WEBP · SVG, DXF, PDF y AI entran como dibujo editable</small>
+          <small>JPG, PNG, WEBP · PSD con sus capas · SVG, DXF, PDF y AI como dibujo editable</small>
         </div>
-        <input type="file" id="edFile" accept="image/*,.heic,.heif,.svg,.pdf,.ai,.dxf" multiple hidden>
+        <input type="file" id="edFile" accept="image/*,.heic,.heif,.svg,.pdf,.ai,.dxf,.psd,.psb" multiple hidden>
         <div class="btnrow addrow">
           <button type="button" class="pastebtn" id="edPaste" title="Pega la imagen que hayas copiado (Ctrl+V)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M9 5.5H6.5A1.5 1.5 0 0 0 5 7v12.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H15"/><path d="M8.5 16.5l2.5-3 2 2 1.5-2 1.5 3z"/></svg>Pegar imagen</button>
           <button id="edFromVec" title="Trae como capa la imagen que tienes en Vectorizar">Traer de Vectorizar</button>
@@ -2093,16 +2093,17 @@ header{position:relative}
           <select id="ed3mfPlace"><option value="montado">Montadas, cada una a su altura (imprimir en varios colores)</option><option value="separadas">Por separado, tumbadas en la cama (imprimir y pegar)</option></select></div>
         <button id="ed3mf">Exportar en colores (.3mf)</button>
         <p class="hint" id="ed3mfInfo">Una parte por color (la base con el color de la línea de corte y encima lo que se ve: formas, trazos y letras). En Bambu Studio y OrcaSlicer cada color sale ya en su filamento; las imágenes no entran.</p>
-        <div class="label">Imagen (PNG o JPG)</div>
-        <div class="seg seg2" role="radiogroup" aria-label="Formato">
+        <div class="label">Imagen (PNG, JPG o PSD)</div>
+        <div class="seg seg3" role="radiogroup" aria-label="Formato">
           <input type="radio" name="edFmt" id="ef-png" value="png" checked><label for="ef-png">PNG</label>
           <input type="radio" name="edFmt" id="ef-jpg" value="jpg"><label for="ef-jpg">JPG</label>
+          <input type="radio" name="edFmt" id="ef-psd" value="psd"><label for="ef-psd" title="Con todas las capas, para Photoshop, Photopea, GIMP, Krita o Affinity">PSD</label>
         </div>
         <div class="btns">
           <button class="primary" id="edDl">Exportar la imagen</button>
           <button id="edToVec">Llevar a Vectorizar</button>
         </div>
-        <p class="hint">PNG guarda la transparencia. JPG pesa menos; si el fondo es transparente, sale blanco.</p>
+        <p class="hint">PNG guarda la transparencia. JPG pesa menos; si el fondo es transparente, sale blanco. PSD lleva todas las capas, para Photoshop o Photopea (textos y formas, pintados).</p>
         <div class="label">Para imprenta (CMYK)</div>
         <p class="hint">Un <b>PDF en CMYK</b>, como lo piden las imprentas: a la medida real del lienzo, a 300 ppp o más y con el perfil de color dentro. (Para la eufyMake no hace falta: usa el PNG o «Exportar para láser + eufyMake».)</p>
         <div class="field"><label for="edCmykProf">Perfil de color (pregunta a tu imprenta cuál usan)</label>
@@ -3703,7 +3704,7 @@ window.krAsk=function(msg,o){ o=o||{};
     (c,f,s)=>{ const n=S.name; loadSrc(c.toDataURL('image/png'),n+'_x'+f); $('fileName').textContent=n+` (ampliada ×${f}: ${c.width} × ${c.height} px)`; toast(`Imagen ampliada ×${f} en ${s} s. Ya puedes vectorizarla.`); },
     t=>toast(t)));
   function loadFile(f){
-    if(f && esHeic(f)){ toast('Abriendo la foto de iPhone…'); heicAJpg(f).then(loadFile).catch(e=>toast(e.message||String(e))); return; }   // (1.72)
+    if(f && esHeic(f)){ toast('Abriendo «'+f.name+'»…'); heicAJpg(f).then(loadFile).catch(e=>toast(e.message||String(e))); return; }   // (1.72)
     if(f && /\.krafsti$/i.test(f.name)){ f.text().then(t=>{ let o=null; try{ o=JSON.parse(t); }catch(e){} if(o && o.kind==='vectorizar') return vecLoadWork(o); edOpenFile(f); }).catch(e=>toast(e.message)); return; }
     if(!f || !f.type.startsWith('image/')){ toast('Ese archivo no es una imagen.'); return; }
     const r=new FileReader();
@@ -3734,7 +3735,7 @@ window.krAsk=function(msg,o){ o=o||{};
     if(u[0]===0x89&&u[1]===0x50) return ['image/png','png']; if(u[0]===0xFF&&u[1]===0xD8) return ['image/jpeg','jpg'];
     if(s.startsWith('GIF8')) return ['image/gif','gif']; if(s.startsWith('RIFF')&&s.slice(8,12)==='WEBP') return ['image/webp','webp'];
     if(s.startsWith('BM')) return ['image/bmp','bmp']; if(/^\s*</.test(s)) return ['image/svg+xml','svg']; return ['image/png','png']; }
-  const PASTE_EXT=/\.(png|jpe?g|webp|gif|bmp|svg|pdf|ai|dxf|krafsti|zip)$/i;
+  const PASTE_EXT=/\.(png|jpe?g|webp|gif|bmp|svg|pdf|ai|dxf|psd|psb|krafsti|zip)$/i;
   async function pasteFromApp(){
     const A=window.__krafstiApp, c=await A.inv('portapapeles_contenido');
     if(c.tipo==='imagen'){ const b=await A.inv('portapapeles_imagen'); return [new File([b],'pegada.png',{type:'image/png'})]; }
@@ -4937,8 +4938,8 @@ window.krAsk=function(msg,o){ o=o||{};
   // ---------- guardar archivos ----------
   // Devuelve true si se guardó. Con la ventana «Guardar como» (aplicación, Chrome, Edge) se elige dónde;
   // si no hay ventana, o falla, se guarda como descarga normal.
-  const SAVE_KIND={svg:'Dibujo SVG',png:'Imagen PNG',jpg:'Imagen JPG',jpeg:'Imagen JPG',webp:'Imagen WEBP',gif:'Imagen GIF',bmp:'Imagen BMP',krafsti:'Proyecto de Krafsti Studio',json:'Archivo JSON',stl:'Pieza 3D (STL)','3mf':'Pieza 3D en colores (3MF)'};
-  const SAVE_MIME={svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',krafsti:'application/json',json:'application/json',stl:'model/stl','3mf':'model/3mf'};
+  const SAVE_KIND={psd:'Photoshop (PSD)',svg:'Dibujo SVG',png:'Imagen PNG',jpg:'Imagen JPG',jpeg:'Imagen JPG',webp:'Imagen WEBP',gif:'Imagen GIF',bmp:'Imagen BMP',krafsti:'Proyecto de Krafsti Studio',json:'Archivo JSON',stl:'Pieza 3D (STL)','3mf':'Pieza 3D en colores (3MF)'};
+  const SAVE_MIME={psd:'image/vnd.adobe.photoshop',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',krafsti:'application/json',json:'application/json',stl:'model/stl','3mf':'model/3mf'};
   // (1.35) apunta dentro del PNG (bloque pHYs) o del JPG (cabecera JFIF) la resolución en ppp, para que eufyMake Studio,
   // LightBurn y demás lo abran a su tamaño real. El navegador no la escribe: sin ella suponen 72 o 96 ppp.
   const CRC_T=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c= c&1 ? 0xedb88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
@@ -5182,10 +5183,11 @@ window.krAsk=function(msg,o){ o=o||{};
   }
   // (1.65) se entrega descodificada del todo (en WebKitGTK, a veces se dibujaba a medias)
   function loadImg(url){ return new Promise((ok,ko)=>{ const im=new Image(); im.onload=()=>{ (im.decode ? im.decode().catch(()=>{}) : Promise.resolve()).then(()=>ok(im)); }; im.onerror=()=>ko(new Error('No se pudo abrir la imagen.')); im.src=url; }); }
-  const esHeic=f=>/\.(heic|heif|hif)$/i.test(f.name||'') || /^image\/hei[cf]/i.test(f.type||'');
+  const esHeic=f=>/\.(heic|heif|hif)$/i.test(f.name||'') || /^image\/hei[cf]/i.test(f.type||'') || esPsd(f);   // (1.75) y PSD: los dos se pasan antes a una imagen normal
   const esPdf=f=>/\.(pdf|ai)$/i.test(f.name||'') || f.type==='application/pdf';
   // foto HEIC → JPG de máxima calidad, para que la abra cualquier parte de la app. sinPreguntar: el asistente no espera respuesta
   async function heicAJpg(f,sinPreguntar){
+    if(esPsd(f)) return psdAPng(f);
     if(!(await window.krHEIC.listo()) && !sinPreguntar && !(await krAsk('Para abrir las fotos de iPhone (HEIC) hace falta descargar una vez un lector (1,5 MB). Después funciona sin internet, y tus fotos no salen de este ordenador. ¿Descargarlo ahora?',{ok:'Descargar',no:'Ahora no'}))) throw new Error('Hace falta el lector de fotos HEIC para abrirla.');
     const r=await window.krHEIC.abrir(await f.arrayBuffer()), c=document.createElement('canvas'); c.width=r.w; c.height=r.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.d),r.w,r.h),0,0);
     const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.97)); return new File([b],(f.name||'foto').replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'}); }
@@ -5261,7 +5263,7 @@ window.krAsk=function(msg,o){ o=o||{};
       extra=(info.physical?` · ${(info.win*25.4).toFixed(1)} × ${(info.hin*25.4).toFixed(1)} mm a ${Math.round(ppp)} ppp`:'')+extra;
     }else if(it.pdf){ const r=await ivPdfCanvas(it.pdf,it.pag,o.dpi/72); im=r.c; W=im.width; H=im.height; ppp=r.k*72; ptW=r.w;
     }else{
-      if(!it.src){ const u=new Uint8Array(await it.file.arrayBuffer()); it.gps=cvGps(u); it.ppp= u[0]===0x89 ? scPngDpi(u) : u[0]===0xFF ? scJpgDpi(u) : 0; it.src= it.heic ? await heicAJpg(it.file,o.auto) : it.file; }
+      if(!it.src){ if(it.heic&&esPsd(it.file)) it.src=await psdAPng(it.file); const u=new Uint8Array(await (it.src||it.file).arrayBuffer()); it.gps=cvGps(u); it.ppp= u[0]===0x89 ? scPngDpi(u) : u[0]===0xFF ? scJpgDpi(u) : 0; it.src=it.src||(it.heic ? await heicAJpg(it.file,o.auto) : it.file); }
       const url=URL.createObjectURL(it.src); try{ im=await loadImg(url); }catch(e){ throw new Error('No se pudo abrir: puede estar dañada o ser de un tipo que no conozco.'); } finally{ URL.revokeObjectURL(url); }
       W=im.naturalWidth; H=im.naturalHeight; ppp=it.ppp||0; if(it.gps) extra=' · llevaba tu ubicación: quitada'; }
     if(!it.isSvg){ const M=Math.max(W,H), t=o.max&&M>o.max?o.max:M>16000?16000:0; if(t){ const k=t/M; W=Math.max(1,Math.round(W*k)); H=Math.max(1,Math.round(H*k)); ppp*=k; } }
@@ -5315,7 +5317,7 @@ window.krAsk=function(msg,o){ o=o||{};
         }catch(e){ cToast(`«${f.name}»: `+(e.message||e)); } continue; }
       if(/\.dwg$/i.test(f.name)){ cToast('Los DWG no se pueden leer: en tu programa de CAD, guárdalo como DXF.'); continue; }
       if(!isSvg && !isDxf && !heic && !f.type.startsWith('image/')){ cToast(`«${f.name}» no es de un tipo que sepa convertir.`); continue; }
-      if(heic && !(await window.krHEIC.listo())){ try{ if(!(await krAsk('Para abrir las fotos de iPhone (HEIC) hace falta descargar una vez un lector (1,5 MB). Después funciona sin internet, y tus fotos no salen de este ordenador. ¿Descargarlo ahora?',{ok:'Descargar',no:'Ahora no'}))) continue; cToast('Descargando el lector de fotos HEIC…'); await window.krHEIC.descargar(); cToast(''); }catch(e){ cToast(e.message||String(e)); continue; } }
+      if(heic && !esPsd(f) && !(await window.krHEIC.listo())){ try{ if(!(await krAsk('Para abrir las fotos de iPhone (HEIC) hace falta descargar una vez un lector (1,5 MB). Después funciona sin internet, y tus fotos no salen de este ordenador. ¿Descargarlo ahora?',{ok:'Descargar',no:'Ahora no'}))) continue; cToast('Descargando el lector de fotos HEIC…'); await window.krHEIC.descargar(); cToast(''); }catch(e){ cToast(e.message||String(e)); continue; } }
       const it={id:++CV.seq,file:f,isSvg,heic,base}; if(isSvg) it.text=await f.text(); if(isDxf) it.dxf=await dxfTexto(f); CV.items.push(it); }
     reconvertAll(true); }
   window.__convAdd=convAdd;
@@ -5383,7 +5385,7 @@ window.krAsk=function(msg,o){ o=o||{};
   function bgToast(t){ $('bgToast').textContent=t; clearTimeout(bgToast._t); bgToast._t=setTimeout(()=>$('bgToast').textContent='',4000); }
 
   function bgLoadFile(f){
-    if(f && esHeic(f)){ bgToast('Abriendo la foto de iPhone…'); heicAJpg(f).then(bgLoadFile).catch(e=>bgToast(e.message||String(e))); return; }   // (1.72)
+    if(f && esHeic(f)){ bgToast('Abriendo «'+f.name+'»…'); heicAJpg(f).then(bgLoadFile).catch(e=>bgToast(e.message||String(e))); return; }   // (1.72)
     if(!f || !f.type.startsWith('image/')){ bgToast('Ese archivo no es una imagen.'); return; }
     const url=URL.createObjectURL(f);
     loadImg(url).then(im=>{ URL.revokeObjectURL(url); $('bgFileName').textContent=f.name; BG.edLink=null; bgSyncLink(); bgSetImage(im, f.name.replace(/\.[^.]+$/,'')); })
@@ -7223,6 +7225,7 @@ window.krAsk=function(msg,o){ o=o||{};
     edToast(first ? `Imagen añadida. El lienzo toma su tamaño: ${w} × ${h} px (${(w/ED.ppi*2.54).toFixed(1).replace('.',',')} × ${(h/ED.ppi*2.54).toFixed(1).replace('.',',')} cm a ${ED.ppi} ppp; se cambia en Lienzo).` : circ && ED.layers.length===1 ? 'Imagen añadida: cubre el círculo. Muévela o cambia su tamaño para encuadrarla; el lienzo no cambia.' : 'Imagen añadida encima de las demás.');
   }
   function edAddFile(f){
+    if(f && esPsd(f)){ edImportPsd(f); return; }   // (1.75) con sus capas
     if(f && esHeic(f)){ edToast('Abriendo la foto de iPhone…'); heicAJpg(f).then(edAddFile).catch(e=>edToast(e.message||String(e))); return; }   // (1.72)
     if(f && /\.(krafsti|zip)$/i.test(f.name)){ edOpenFile(f); return; }
     if(f && (/\.(svg|pdf|ai|dxf|dwg)$/i.test(f.name) || f.type==='image/svg+xml' || f.type==='application/pdf')){ edImportVec(f); return; }   // (1.39) como dibujo editable
@@ -9409,6 +9412,7 @@ window.krAsk=function(msg,o){ o=o||{};
   const edAskLose=()=> !(edDirty && ED.layers.length) || krAsk('Hay cambios sin guardar en el proyecto que tienes abierto.\nSi sigues, se pierden. ¿Seguir de todos modos?',{ok:'Seguir sin guardar'});
   async function edOpenFile(f,handle,asked){
     if(!asked && !(await edAskLose())) return;
+    if(esPsd(f)){ const L=await edImportPsd(f,true); if(L){ edDir=null; edFH=null; ED.name=f.name.replace(/\.[^.]+$/,''); edDirSync(); edTitle(); } return; }   // (1.75) como proyecto nuevo
     try{ if(isZipFile(f)){ await edOpenZip(f); return; } await edLoadProject(await f.text(),handle||null); edToast('Proyecto abierto: '+f.name); }
     catch(e){ edToast(e.message||'No se pudo abrir el proyecto.'); }
   }
@@ -9639,8 +9643,8 @@ window.krAsk=function(msg,o){ o=o||{};
   async function edOpenProject(){
     if(window.showOpenFilePicker && !framed){
       try{ if(!(await edAskLose())) return;
-        const [h]=await window.showOpenFilePicker({types:[{description:'Proyecto de Krafsti Studio',accept:{'application/json':['.krafsti','.json'],'application/zip':['.zip']}}]});
-        const f=await h.getFile(); if(isZipFile(f)){ await edOpenZip(f); return; }
+        const [h]=await window.showOpenFilePicker({types:[{description:'Proyecto de Krafsti Studio',accept:{'application/json':['.krafsti','.json'],'application/zip':['.zip'],'image/vnd.adobe.photoshop':['.psd','.psb']}}]});
+        const f=await h.getFile(); if(esPsd(f)){ await edOpenFile(f,null,true); return; } if(isZipFile(f)){ await edOpenZip(f); return; }
         await edLoadProject(await f.text(),h); edToast('Proyecto abierto: '+f.name); }
       catch(e){ if(e && e.name==='AbortError') return; edToast(e.message||'No se pudo abrir el proyecto.'); }
       return;
@@ -9754,8 +9758,8 @@ window.krAsk=function(msg,o){ o=o||{};
     return blobWithDpi(blob, ED.ppi);   // (1.35) con su resolución dentro
   }
   $('edDl').addEventListener('click',async()=>{
-    try{ const fmt=document.querySelector('input[name=edFmt]:checked').value, b=await edBlob(fmt);
-      await edExport((edDir?ED.name:'composicion')+'.'+fmt, b, b.type, ` (${ED.W} × ${ED.H} px)`); }
+    try{ const fmt=document.querySelector('input[name=edFmt]:checked').value, P= fmt==='psd' ? (edToast('Preparando el PSD…'),await edBuildPsd()) : null, b= P ? P.blob : await edBlob(fmt);
+      await edExport((edDir?ED.name:'composicion')+'.'+fmt, b, b.type, ` (${ED.W} × ${ED.H} px${P?`, ${P.n} ${P.n===1?'capa':'capas'}. Los textos y formas van como imagen: para cambiarlos aquí, guarda también el proyecto`:''})`); }
     catch(e){ edToast(e.message); }
   });
   $('edToVec').addEventListener('click',async()=>{
@@ -11912,6 +11916,158 @@ window.krAsk=function(msg,o){ o=o||{};
         ([...notes,...extra].length?' '+[...notes,...extra].join(' '):''));
       return news;
   }
+  // ==================== (1.75) Photoshop: abrir y guardar PSD con sus capas ====================
+  // Lector y escritor propios (formato público de Adobe, «Photoshop File Formats Specification»). Leer: PSD y PSB, RGB, grises y CMYK, 8 o 16 bits.
+  // Entran como capas las imágenes y los textos (pintados) y, como trazo editable, las formas de color liso. Los grupos pasan a carpetas.
+  const PSD_BM={'norm':'normal','diss':'dissolve','dark':'darken','mul ':'multiply','idiv':'color-burn','lbrn':'linear-burn','dkCl':'darker-color','lite':'lighten','scrn':'screen','div ':'color-dodge','lddg':'linear-dodge','lgCl':'lighter-color','over':'overlay','sLit':'soft-light','hLit':'hard-light','vLit':'vivid-light','lLit':'linear-light','pLit':'pin-light','hMix':'hard-mix','diff':'difference','smud':'exclusion','fsub':'subtract','fdiv':'divide','hue ':'hue','sat ':'saturation','colr':'color','lum ':'luminosity'};
+  const PSD_AJ=new Set(['levl','curv','hue2','hue ','blnc','brit','nvrt','post','thrs','selc','mixr','grdm','phfl','expA','vibA','blwh','clrL']);
+  const esPsd=f=>/\.(psd|psb)$/i.test(f.name||'') || /photoshop/i.test(f.type||'');
+  const psdCanvas=(w,h)=>{ const c=document.createElement('canvas'); c.width=Math.max(1,w); c.height=Math.max(1,h); return c; };
+  function psdFlujo(buf){ const u=new Uint8Array(buf), v=new DataView(buf); let p=0;
+    const R={u,v,get p(){ return p; },set p(x){ p=x; },n:u.length,u8:()=>u[p++],u16:()=>{ p+=2; return v.getUint16(p-2); },i16:()=>{ p+=2; return v.getInt16(p-2); },u32:()=>{ p+=4; return v.getUint32(p-4); },i32:()=>{ p+=4; return v.getInt32(p-4); },f64:()=>{ p+=8; return v.getFloat64(p-8); },u64:()=>{ p+=8; return v.getUint32(p-8)*4294967296+v.getUint32(p-4); },
+      s:n=>{ let s=''; for(let i=0;i<n;i++) s+=String.fromCharCode(u[p+i]); p+=n; return s; }, salta:()=>{ const n=R.u32(); p+=n; }, us:()=>{ const n=R.u32(); let s=''; for(let i=0;i<n;i++) s+=String.fromCharCode(R.u16()); return s.replace(/\0+$/,''); }};
+    return R; }
+  // los «descriptores» de Photoshop (colores de relleno, efectos): a objetos corrientes
+  function psdDesc(R){ const id=()=>{ const n=R.u32(); return R.s(n||4).trim(); };
+    const obj=()=>{ const nm=R.us(), o={_n:nm,_c:id()}; for(let n=R.u32();n>0;n--){ const k=id(); o[k]=val(R.s(4)); } return o; };
+    const val=t=>{ switch(t){ case 'Objc': case 'GlbO': return obj(); case 'VlLs': { const L=[]; for(let n=R.u32();n>0;n--) L.push(val(R.s(4))); return L; } case 'doub': return R.f64(); case 'UntF': { const u=R.s(4); return R.f64(); } case 'UnFl': { R.s(4); const L=[]; for(let n=R.u32();n>0;n--) L.push(R.f64()); return L; }
+      case 'TEXT': return R.us(); case 'enum': id(); return id(); case 'long': return R.i32(); case 'comp': return R.u64(); case 'bool': return !!R.u8(); case 'type': case 'GlbC': R.us(); return id(); case 'alis': case 'tdta': case 'Pth ': R.salta(); return null; } throw new Error('descriptor '+t); };
+    return obj(); }
+  const psdHex=c=>{ if(!c) return null; const q=v=>Math.max(0,Math.min(255,Math.round(v))), h=(...a)=>'#'+a.map(v=>q(v).toString(16).padStart(2,'0')).join(''); if(c.Rd!==undefined) return h(c.Rd,c.Grn,c.Bl); if(c.redFloat!==undefined) return h(c.redFloat*255,c.greenFloat*255,c.blueFloat*255); if(c.Cyn!==undefined){ const k=1-c.Blck/100; return h(255*(1-c.Cyn/100)*k,255*(1-c.Mgnt/100)*k,255*(1-c.Ylw/100)*k); } if(c.Gry!==undefined){ const g=255*(1-c.Gry/100); return h(g,g,g); }
+    if(c.H!==undefined && c.Strt!==undefined){ const x=c.H/60, s=c.Strt/100, v=c.Brgh/100*255, f=n=>{ const k=(n+x)%6; return v-v*s*Math.max(0,Math.min(k,4-k,1)); }; return h(f(5),f(3),f(1)); } return null; };
+  async function psdLee(buf,opt){ opt=opt||{};
+    const R=psdFlujo(buf); if(R.n<30 || R.s(4)!=='8BPS') throw new Error('Ese archivo no es un PSD de Photoshop.');
+    const ver=R.u16(), big=ver===2; R.p+=6; const nch=R.u16(), H=R.u32(), W=R.u32(), bits=R.u16(), modo=R.u16(), len=()=>big?R.u64():R.u32();
+    if(![1,3,4].includes(modo)) throw new Error('Ese PSD está en un modo de color que no sé leer. En Photoshop: Imagen › Modo › Color RGB, y guárdalo otra vez.');
+    if(bits!==8 && bits!==16) throw new Error(`Ese PSD es de ${bits} bits. En Photoshop: Imagen › Modo › 8 bits por canal, y guárdalo otra vez.`);
+    R.salta(); let ppi=0, luz=120, mezcla=true; { const fin=R.u32()+R.p; while(R.p+12<=fin){ if(R.s(4)!=='8BIM') break; const id=R.u16(), nl=R.u8(); R.p+=nl+(nl%2?0:1); const n=R.u32(), q=R.p; if(id===1005) ppi=R.u32()/65536; else if(id===1037) luz=R.i32(); else if(id===1057){ R.u32(); mezcla=!!R.u8(); } R.p=q+n+(n&1); } R.p=fin; }
+    const infla=async u8=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), nB=bits/8;
+    // un canal (o varios seguidos, en la imagen final) → bytes de 8 bits
+    async function canal(w,h,fin,n){ n=n||1; const cmp=R.u16(), tot=w*h*n, out=new Uint8Array(tot), filas=h*n, bf=w*nB; if(!tot) return out;
+      let raw; if(cmp===0) raw=R.u.subarray(R.p,R.p+bf*filas);
+      else if(cmp===1){ const L=[]; for(let i=0;i<filas;i++) L.push(big?R.u32():R.u16()); raw=new Uint8Array(bf*filas); let p=R.p; const u=R.u; for(let i=0;i<filas;i++){ const e=p+L[i]; let o=i*bf; const oe=o+bf; while(p<e && o<oe){ const c=u[p++]; if(c<128){ for(let k=0;k<=c&&o<oe;k++) raw[o++]=u[p++]; } else if(c>128){ const b=u[p++]; for(let k=257-c;k>0&&o<oe;k--) raw[o++]=b; } } p=e; } R.p=p; }
+      else if(cmp===2||cmp===3){ raw=await infla(R.u.slice(R.p,fin)); if(cmp===3) for(let y=0;y<filas;y++){ const a=y*bf; if(nB===1) for(let x=1;x<w;x++) raw[a+x]=(raw[a+x]+raw[a+x-1])&255; else for(let x=1;x<w;x++){ const q=a+x*2, s=((raw[q]<<8|raw[q+1])+(raw[q-2]<<8|raw[q-1]))&65535; raw[q]=s>>8; raw[q+1]=s&255; } } }
+      else throw new Error('Una capa usa una compresión que no conozco.');
+      if(nB===1) out.set(raw.subarray(0,tot)); else for(let i=0;i<tot;i++) out[i]=raw[i*2]; return out; }
+    const pinta=(w,h,C,A)=>{ const c=psdCanvas(w,h); if(!w||!h) return c; const g=c.getContext('2d'), I=g.createImageData(w,h), d=I.data; for(let i=0,n=w*h;i<n;i++){ const j=i*4; if(modo===3){ d[j]=C[0]?C[0][i]:0; d[j+1]=C[1]?C[1][i]:0; d[j+2]=C[2]?C[2][i]:0; } else if(modo===1){ d[j]=d[j+1]=d[j+2]=C[0]?C[0][i]:0; } else { const k=C[3]?C[3][i]/255:1; d[j]=(C[0]?C[0][i]:255)*k; d[j+1]=(C[1]?C[1][i]:255)*k; d[j+2]=(C[2]?C[2][i]:255)*k; } d[j+3]=A?A[i]:255; } g.putImageData(I,0,0); return c; };
+    const LL=len(), finLM=R.p+LL, G8=new Set(['LMsk','Lr16','Lr32','Layr','Mt16','Mt32','Mtrn','Alph','FMsk','lnk2','FEid','FXid','PxSD']); let recs=[], alfaMez=false;
+    const bloques=(fin,al)=>{ const B={}; while(R.p+12<=fin){ const s=R.s(4); if(s!=='8BIM'&&s!=='8B64'){ R.p-=3; if(R.p+12>fin) break; continue; } const k=R.s(4), n=big&&G8.has(k)?R.u64():R.u32(); B[k]=[R.p,n]; R.p+=n; if(al) R.p+=(al-n%al)%al; } R.p=fin; return B; };
+    async function capas(){ let n=R.i16(); if(n<0){ alfaMez=true; n=-n; } const L=[];
+      for(let i=0;i<n;i++){ const r={t:R.i32(),l:R.i32(),b:R.i32(),r:R.i32(),ch:[]}; for(let c=R.u16();c>0;c--) r.ch.push([R.i16(),len()]); R.p+=4; r.bm=R.s(4); r.op=R.u8(); r.clip=R.u8(); r.fl=R.u8(); R.p++; const fin=R.u32()+R.p;
+        const m=R.u32(), q=R.p; if(m>=18){ r.m={t:R.i32(),l:R.i32(),b:R.i32(),r:R.i32(),def:R.u8(),fl:R.u8()}; if(m>=36) r.m2={fl:R.u8(),def:R.u8(),t:R.i32(),l:R.i32(),b:R.i32(),r:R.i32()};
+          if(r.m.fl&16 && R.p<q+m){ const k=R.u8(), d=[255,255]; if(k&1) d[0]=R.u8(); if(k&2) R.p+=8; if(k&4) d[1]=R.u8(); r.m.den=d[0]; if(r.m2) r.m2.den=d[0]; r.denV=d[1]; if(k&10) r.difu=true; } } R.p=q+m; R.salta(); const nl=R.u8(); r.name=R.s(nl); R.p+=(4-(nl+1)%4)%4; r.B=bloques(fin); L.push(r); }
+      if(!opt.soloMezcla) for(const r of L){ r.w=r.r-r.l; r.h=r.b-r.t; const C={}; for(const [id,n] of r.ch){ const fin=R.p+n; let w=r.w,h=r.h; const M= id===-3 ? r.m2||r.m : id===-2 ? r.m : null; if(id<-1){ w=M?M.r-M.l:0; h=M?M.b-M.t:0; } if(n>2 && w>0 && h>0 && w*h<4e8) C[id]=await canal(w,h,fin); R.p=fin; } r.C=C;
+          if(r.w>0&&r.h>0&&C[0]) r.c=pinta(r.w,r.h,C,C[-1]); [[-2,r.m],[-3,r.m2]].forEach(([id,M])=>{ if(M && (C[id]||M.def!==255) && !(M.fl&2) && !(id===-2 && M.fl&8 && (r.B.vmsk||r.B.vsms))) (r.mk=r.mk||[]).push({...M,w:M.r-M.l,h:M.b-M.t,d:C[id]}); }); if(C[-3]) r.mk=(r.mk||[]).slice(-1); r.C=null; if(opt.prog) await opt.prog(L.indexOf(r)+1,L.length); }
+      return L; }
+    if(LL){ const n=len(), q=R.p; if(n) recs=await capas(); R.p=q+n; if(R.p+4<=finLM){ const g=R.u32(); R.p+=g; const B=bloques(finLM,4), k=B.Lr16||B.Layr; if(!recs.length && k && k[1]){ R.p=k[0]; recs=await capas(); } } } R.p=finLM;
+    // la imagen final, ya mezclada por Photoshop
+    let final=null; if((!recs.length || opt.soloMezcla) && mezcla && R.p+2<R.n){ const k=modo===3?3:modo===4?4:1, X=await canal(W,H,R.n,nch), t=W*H, C=[...Array(k)].map((_,i)=>X.subarray(i*t,(i+1)*t)), A= nch>k && alfaMez ? X.subarray(k*t,(k+1)*t) : null;
+      if(A && modo!==4) C.forEach(c=>{ for(let i=0;i<t;i++){ const a=A[i]; if(a && a<255) c[i]=Math.max(0,Math.min(255,(c[i]-255+a)*255/a)); } }); final=pinta(W,H,C,A); }
+    const lee=(r,...ks)=>{ for(const k of ks){ const b=r.B[k]; if(!b) continue; try{ R.p=b[0]; if(k==='vscg') R.s(4); if(k==='lfx2') R.u32(); R.u32(); return psdDesc(R); }catch(e){ } } return null; };
+    recs.forEach(r=>{ if(r.B.luni){ R.p=r.B.luni[0]; r.name=R.us()||r.name; } if(r.B.lsct||r.B.lsdk){ R.p=(r.B.lsct||r.B.lsdk)[0]; r.sec=R.u32(); } if(r.B.iOpa) r.fop=R.u[r.B.iOpa[0]]; r.vis=!(r.fl&2); r.texto=!!r.B.TySh; r.ajuste=Object.keys(r.B).find(k=>PSD_AJ.has(k)); });
+    recs.forEach(r=>{ const v=r.B.vsms||r.B.vmsk; if(v){ R.p=v[0]+4; const f=R.u32(), fin=v[0]+v[1], S=[]; let s=null; while(R.p+26<=fin){ const q=R.p, t=R.u16(); if(t===0||t===3){ const n=R.u16(), op=R.i16(); s={cer:t===0,op,k:[]}; if(n) S.push(s); } else if(s && (t===1||t===2||t===4||t===5)){ const P=[]; for(let i=0;i<3;i++){ const y=R.i32()/16777216*H, x=R.i32()/16777216*W; P.push([x,y]); } s.k.push(P); } R.p=q+26; } if(!(f&4) && S.some(x=>x.k.length)) r.vec={S:S.filter(x=>x.k.length),inv:!!(f&1)}; }
+      const d=lee(r,'SoCo','vscg'); if(d && d.Clr) r.col=psdHex(d.Clr); else if(!r.c && (r.B.GdFl||(d&&d.Grad))){ const g=d&&d.Grad?d:lee(r,'GdFl'), c=g&&g.Grad&&g.Grad.Clrs; if(c&&c.length){ const S=c.map(q=>[q.Lctn/4096,psdHex(q.Clr)||'#000000']), A=(g.Grad.Trns||[]).map(q=>[q.Lctn/4096,(q.Opct??100)/100]); if(g.Rvrs){ S.reverse().forEach(q=>q[0]=1-q[0]); A.reverse().forEach(q=>q[0]=1-q[0]); } r.col=S[0][1]; r.grad={S,A,rad:g.Type==='Rdl',ang:-(+g.Angl||0),tr:A.some(q=>q[1]<1),esc:(g.Scl||100)/100}; } }
+      const vs=lee(r,'vstk'); if(vs && r.vec){ if(vs.fillEnabled===false) r.sinRelleno=true; if(vs.strokeEnabled && vs.strokeStyleContent) r.linea={w:(+vs.strokeStyleLineWidth||1)*(ppi||72)/(+vs.strokeStyleResolution||ppi||72),c:psdHex(vs.strokeStyleContent.Clr)||'#000000',des:!/Center$/.test(vs.strokeStyleLineAlignment||'Center')}; }
+      const ab=lee(r,'artb'); if(ab && ab.artboardRect){ const q=ab.artboardRect, t=ab.artboardBackgroundType, c= t===1?'#ffffff':t===2?'#000000':t===3?null:psdHex(ab.Clr); if(c) r.artb={c,k:[[q.Left,q.Top],[q.Rght,q.Top],[q.Rght,q.Btom],[q.Left,q.Btom]]}; }
+      const fx=lee(r,'lfx2'); if(fx && fx.masterFXSwitch!==false){ const s=fx.DrSh||(fx.dropShadowMulti||[])[0]; if(s && s.enab) r.so={ang:Math.round(s.uglg?luz:s.lagl||0),dist:+s.Dstn||0,blur:+s.blur||0,op:Math.round(s.Opct),col:psdHex(s.Clr)||'#000000'}; if(fx.SoFi && fx.SoFi.enab) r.pinta={c:psdHex(fx.SoFi.Clr),a:fx.SoFi.Opct/100}; { const t=fx.FrFX||(fx.frameFXMulti||[])[0]; if(t && t.enab && t.Clr && (!t.PntT||t.PntT==='SClr') && t.Styl!=='InsF' && t.Sz>0) r.trazo={w:t.Styl==='CtrF'?t.Sz/2:+t.Sz,c:psdHex(t.Clr)||'#000000',a:(t.Opct??100)/100}; }
+        r.otros=!r.trazo&&((fx.FrFX&&fx.FrFX.enab)||(fx.frameFXMulti||[]).some(e=>e.enab))||['OrGl','IrSh','IrGl','ebbl','ChFX','GrFl','patternFill'].some(k=>fx[k]&&fx[k].enab)||['innerShadowMulti','gradientFillMulti'].some(k=>(fx[k]||[]).some(e=>e.enab)); } });
+    return {W,H,ppi:ppi>=1?ppi:0,modo,bits,recs,final}; }
+  // el degradado de una capa, con todos sus colores y transparencias
+  function psdGrad(g,q,x,y,w,h){ const en=(L,t,f)=>{ if(!L.length) return f(null,null,0); if(t<=L[0][0]) return f(L[0][1],L[0][1],0); for(let i=1;i<L.length;i++) if(t<=L[i][0]) return f(L[i-1][1],L[i][1],(t-L[i-1][0])/Math.max(1e-6,L[i][0]-L[i-1][0])); const z=L[L.length-1][1]; return f(z,z,0); }, N=t=>[1,3,5].map(i=>parseInt(t.slice(i,i+2),16));
+    const cx=x+w/2, cy=y+h/2, a=q.ang*Math.PI/180, co=Math.cos(a), si=Math.sin(a), l=(Math.abs(w/2*co)+Math.abs(h/2*si))*q.esc, G= q.rad ? g.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)/2*q.esc) : g.createLinearGradient(cx-co*l,cy-si*l,cx+co*l,cy+si*l);
+    for(let i=0;i<=48;i++){ const t=i/48, c=en(q.S,t,(A,B,k)=>{ const m=N(A), n=N(B); return m.map((v,j)=>Math.round(v+(n[j]-v)*k)); }), al=en(q.A,t,(A,B,k)=>A===null?1:A+(B-A)*k); G.addColorStop(t,`rgba(${c.join()},${al.toFixed(3)})`); } return G; }
+  const psdRuta=(g,S)=>{ const d=S.map(s=>{ const K=s.k, n=K.length; let t=`M${K[0][1]}`; for(let i=0;i<(s.cer?n:n-1);i++){ const a=K[i], b=K[(i+1)%n]; t+=`C${a[2]} ${b[0]} ${b[1]}`; } return t+(s.cer?'Z':''); }); return d.map(x=>new Path2D(x)); };
+  function psdZona(r,W,H){   // la máscara vectorial, pintada (con sus sumas, restas y cruces)
+    const c=psdCanvas(W,H), g=c.getContext('2d'); if(r.vec.S[0].op>1) g.fillRect(0,0,W,H); let act=null; const pon=()=>{ if(!act) return; g.globalCompositeOperation= act.op===2?'destination-out':act.op===3?'destination-in':act.op===0?'xor':'source-over'; g.fill(act.p,'evenodd'); };
+    psdRuta(g,r.vec.S).forEach((p,i)=>{ const op=r.vec.S[i].op; if(op===-1 && act) act.p.addPath(p); else { pon(); const q=new Path2D(); q.addPath(p); act={op,p:q}; } }); pon(); if(r.vec.inv){ g.globalCompositeOperation='xor'; g.fillRect(0,0,W,H); } if(r.denV<255){ g.globalCompositeOperation='destination-over'; g.globalAlpha=1-r.denV/255; g.fillRect(0,0,W,H); } return c; }
+  // de las capas del PSD a capas de Krafsti Studio, de abajo arriba
+  function psdArma(D){ const N=new Set(), T=[], pila=[]; let nAj=0, nTx=0, nFx=0, nGr=0, gid=0, ult=null;
+    for(let i=D.recs.length-1;i>=0;i--){ const r=D.recs[i]; if(r.sec===1||r.sec===2){ const P=pila[pila.length-1]; pila.push({id:++gid,name:P?P.name+' › '+r.name:r.name,vis:r.vis&&(!P||P.vis),op:r.op/255*(P?P.op:1),mk:[...(P?P.mk:[]),...(r.mk||[])],artb:r.artb}); if(r.B.lfx2 && (r.so||r.otros||r.trazo||r.pinta)) nFx++; if(!['pass','norm'].includes(r.bm)) N.add('El modo de fusión de los grupos no se trae.'); continue; } if(r.sec===3){ const q=pila.pop(); if(q&&q.artb) T.unshift({name:'Fondo de '+q.name,op:255,vis:true,col:q.artb.c,vec:{S:[{cer:true,op:1,k:q.artb.k.map(p=>[p,p,p])}]},g:q,bm:'norm',B:{}}); continue; } r.g=pila[pila.length-1]||null; T.unshift(r); }
+    const out=[]; let base=null; const W=D.W, H=D.H;
+    for(const r of T){ if(r.ajuste && !r.c){ nAj++; continue; } if(!r.clip) base=null;
+      const op=r.op/255*(r.fop===undefined?1:r.fop/255)*(r.g?r.g.op:1), mk=[...(r.mk||[]),...(r.g?r.g.mk:[])], o={name:(r.name||'Capa').slice(0,80),vis:r.vis&&(!r.g||r.g.vis),op:Math.round(op*100),bm:PSD_BM[r.bm]||'normal',g:r.g,so:r.so};
+      const liso=r.col && (r.vec||!r.c); let S=r.vec&&r.vec.S; if(liso && !S) S=[{cer:true,op:1,k:[[0,0],[W,0],[W,H],[0,H]].map(p=>[p,p,p])}];
+      const caja=s=>{ const X=s.k.map(k=>k[1][0]), Y=s.k.map(k=>k[1][1]); return [Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]; }, B=S?S.map(caja):[], facil=S && !(r.vec&&r.vec.inv) && S.every((s,i)=>s.op===-1||s.op===0||i===0&&s.op!==2||s.op===1&&B.slice(0,i).every(b=>b[0]>=B[i][2]||b[2]<=B[i][0]||b[1]>=B[i][3]||b[3]<=B[i][1])||s.op===2&&i>0&&B[i][0]>=B[0][0]&&B[i][1]>=B[0][1]&&B[i][2]<=B[0][2]&&B[i][3]<=B[0][3]&&S.length===2);
+      if(r.difu) N.add('El borde difuminado de alguna máscara no se trae.'); if(r.trazo && liso && !r.linea){ r.linea={w:r.trazo.w*2,c:r.trazo.c}; r.trazo=null; } if(liso && facil && !(r.grad&&(r.grad.tr||r.grad.S.length>3)) && !(r.denV<255) && !mk.length && !(r.clip&&base)){ o.S=S; o.fill=r.sinRelleno?null:r.pinta&&r.pinta.a===1?r.pinta.c:r.col; o.linea=r.linea; if(r.linea&&r.linea.des&&r.linea.w>1.5) N.add('El trazo de alguna forma queda centrado en su borde (en Photoshop iba por dentro o por fuera).'); if(r.grad && o.fill===r.col){ const q=r.grad.S, z=q.length; o.fill={t:r.grad.rad?'radial':'linear',c1:q[0][1],c2:q[z>2?1:z-1][1],c3:q[z-1][1],three:z>2,ang:Math.round(r.grad.ang)}; } if(!r.clip){ base={vec:r.vec,W,H}; if(!r.vec) base=null; } }
+      else { let c=r.c, x=r.l, y=r.t; if(liso){ c=psdCanvas(W,H); const g=c.getContext('2d'); const q=S?S.map(caja):[[0,0,W,H]], a=Math.min(...q.map(v=>v[0])), b=Math.min(...q.map(v=>v[1])); g.fillStyle= r.grad ? psdGrad(g,r.grad,a,b,Math.max(1,Math.max(...q.map(v=>v[2]))-a),Math.max(1,Math.max(...q.map(v=>v[3]))-b)) : r.col; g.fillRect(0,0,W,H); x=y=0; }  if(!c) continue;
+        if(!liso){ const n=psdCanvas(c.width,c.height); n.getContext('2d').drawImage(c,0,0); c=n; } const g=c.getContext('2d'), corta=(im,ix,iy)=>{ g.globalCompositeOperation='destination-in'; g.drawImage(im,ix-x,iy-y); g.globalCompositeOperation='source-over'; };
+        if(r.vec) corta(psdZona(r,W,H),0,0);
+        for(const m of mk){ const t=psdCanvas(c.width,c.height), tg=t.getContext('2d'), I=tg.createImageData(t.width,t.height), d=I.data; for(let Y=0,q=3;Y<t.height;Y++) for(let X=0;X<t.width;X++,q+=4){ const a=X+x-m.l, b=Y+y-m.t; let v= a>=0&&b>=0&&a<m.w&&b<m.h&&m.d ? m.d[b*m.w+a] : m.def; if(m.fl&4) v=255-v; d[q]= m.den===undefined ? v : 255-(255-v)*m.den/255; } tg.putImageData(I,0,0); corta(t,x,y); }
+        if(r.clip && base){ if(base.c) corta(psdEnc(base,c.width,c.height,x,y),x,y); else corta(psdZona(base,W,H),0,0); }
+        if(r.pinta){ g.globalCompositeOperation='source-atop'; g.globalAlpha=r.pinta.a; g.fillStyle=r.pinta.c; g.fillRect(0,0,c.width,c.height); g.globalAlpha=1; }
+        if(!r.clip) base={c,x,y};
+        if(r.trazo){ const w=r.trazo.w, m=Math.ceil(w)+1, q=psdCanvas(c.width+2*m,c.height+2*m), h=q.getContext('2d'); for(let R=w;R>0;R-=Math.max(2,w/3)){ const n=Math.max(12,Math.ceil(2*Math.PI*R/1.5)); for(let i=0;i<n;i++) h.drawImage(c,m+R*Math.cos(i/n*2*Math.PI),m+R*Math.sin(i/n*2*Math.PI)); }
+          h.globalCompositeOperation='source-in'; h.globalAlpha=r.trazo.a; h.fillStyle=r.trazo.c; h.fillRect(0,0,q.width,q.height); h.globalAlpha=1; h.globalCompositeOperation='source-over'; h.drawImage(c,m,m); c=q; x-=m; y-=m; }
+        o.c=c; o.x=x; o.y=y; if(r.texto) nTx++; }
+      if(r.otros) nFx++; out.push(o); }
+    if(nTx) N.add(nTx===1?'Un texto entró como imagen (ya no se puede escribir en él).':`${nTx} textos entraron como imagen (ya no se puede escribir en ellos).`); if(nAj) N.add(nAj===1?'Una capa de ajuste no se trajo: los colores pueden cambiar.':`${nAj} capas de ajuste no se trajeron: los colores pueden cambiar.`); if(nFx) N.add('Algunos efectos (resplandor, bisel, sombra interior…) no se traen; la sombra paralela y el trazo exterior sí.'); if(D.modo===4) N.add('Era CMYK: los colores en pantalla son aproximados.');
+    return {capas:out,notas:[...N]}; }
+  const psdEnc=(b,w,h,x,y)=>{ const c=psdCanvas(w,h); c.getContext('2d').drawImage(b.c,b.x-x,b.y-y); return c; };
+  async function edImportPsd(f,nuevo){
+    edToast(`Abriendo «${f.name}»…`); await new Promise(r=>setTimeout(r,20));
+    try{ return await psdColoca(await f.arrayBuffer(),f.name.replace(/\.[^.]+$/,''),nuevo); }
+    catch(e){ console.error(e); edToast('No se pudo abrir el PSD: '+(e instanceof RangeError?'está incompleto o dañado.':e.message||e)); } }
+  async function psdColoca(buf,name,nuevo,sinLienzo){
+    const D=await psdLee(buf,{prog:async(i,n)=>{ if(n>4 && i%4===0){ edToast(`Leyendo las capas: ${i} de ${n}…`); await new Promise(r=>setTimeout(r)); } }}), A=psdArma(D);
+    if(!A.capas.length){ if(!D.final){ D.final=(await psdLee(buf,{soloMezcla:true})).final; } if(!D.final) throw new Error('no tiene capas ni imagen que traer.'); A.capas.push({name,vis:true,op:100,bm:'normal',c:D.final,x:0,y:0}); }
+    edSetTool('move'); edFlush(); edBefore(); if(nuevo){ ED.layers=[]; ED.selection=null; }
+    const primero=!ED.layers.length && !sinLienzo && (nuevo||ED.shape!=='circle'); let k=1, dx=0, dy=0;
+    if(primero){ k=Math.min(1,8000/Math.max(D.W,D.H)); ED.W=Math.max(16,Math.round(D.W*k)); ED.H=Math.max(16,Math.round(D.H*k)); ED.shape='rect'; if(nuevo){ ED.bg='trans'; ED.gv=[]; ED.gh=[]; } if(D.ppi) ED.ppi=Math.round(Math.max(30,Math.min(2400,D.ppi*k))); }
+    else { k=Math.min(1,ED.W/D.W,ED.H/D.H); dx=(ED.W-D.W*k)/2; dy=(ED.H-D.H*k)/2; }
+    const R2=v=>Math.round(v*100)/100, news=[]; let fold=null, gAnt=null;
+    for(const o of A.capas){ if((o.g&&o.g.id)!==gAnt){ gAnt=o.g?o.g.id:null; fold=o.g?edFoldNew():null; } let L;
+      if(o.S){ let X=[],Y=[]; o.S.forEach(s=>s.k.forEach(q=>q.forEach(p=>{ X.push(p[0]); Y.push(p[1]); }))); const mn=a=>a.reduce((m,v)=>v<m?v:m,Infinity), mx=a=>a.reduce((m,v)=>v>m?v:m,-Infinity), cx=(mn(X)+mx(X))/2, cy=(mn(Y)+mx(Y))/2, P=s=>s.k.map(q=>({x:R2((q[1][0]-cx)*k),y:R2((q[1][1]-cy)*k),ix:R2((q[0][0]-q[1][0])*k),iy:R2((q[0][1]-q[1][1])*k),ox:R2((q[2][0]-q[1][0])*k),oy:R2((q[2][1]-q[1][1])*k),smooth:false}));
+        L={id:++ED.seq,type:'path',x:R2(cx*k+dx),y:R2(cy*k+dy),s:1,rot:0,fh:false,fv:false,op:o.op,vis:o.vis,lock:false,bname:o.name,p:{pts:P(o.S[0]),closed:o.S[0].cer,fill:o.fill&&o.fill.t?o.fill:o.fill?{t:'solid',c1:o.fill,c2:'#f2a541',c3:'#1f4e5f',three:false,ang:0}:{t:'none',c1:'#ffffff',c2:'#f2a541',c3:'#1f4e5f',three:false,ang:0},sw:o.linea?R2(o.linea.w*k):0,sc:o.linea?o.linea.c:'#1c1a17'}}; if(o.S.length>1) L.p.more=o.S.slice(1).map(P); ED.layers.push(L); }
+      else { const c=o.c, q=Math.min(1,8000/Math.max(c.width,c.height)); let cc=c; if(q<1){ cc=psdCanvas(Math.round(c.width*q),Math.round(c.height*q)); cc.getContext('2d').drawImage(c,0,0,cc.width,cc.height); } L=edAddImgLayer(cc,o.name,R2((o.x+c.width/2)*k+dx),R2((o.y+c.height/2)*k+dy),ED.layers.length); L.s=+(k*c.width/cc.width).toFixed(5); L.op=o.op; L.vis=o.vis; }
+      if(o.bm!=='normal') L.blend=o.bm; if(o.so) L.so={...o.so,dist:R2(o.so.dist*k),blur:R2(o.so.blur*k)}; if(fold){ L.fold=fold; L.foldName=o.g.name.slice(0,80); } news.push(L); }
+    ED.sel=news[news.length-1].id; ED.msel=new Set(); if(primero) edSyncCanvasUI(); edFlush(); edSelChanged(); if(primero) edFit(); edDraw();
+    const mm=v=>String(Math.round(v*25.4/ED.ppi*10)/10).replace('.',','), nc=new Set(A.capas.filter(o=>o.g).map(o=>o.g.id)).size;
+    edToast(`«${name}» abierto: ${news.length} ${news.length===1?'capa':'capas'}${nc?` (${nc} ${nc===1?'carpeta':'carpetas'})`:''}. `+(primero?`El lienzo toma su tamaño: ${ED.W} × ${ED.H} px (${mm(ED.W)} × ${mm(ED.H)} mm a ${ED.ppi} ppp).`:k<1?`Reducido al ${Math.round(k*100)} % para que quepa.`:'A su tamaño.')+(A.notas.length?' '+A.notas.join(' '):''));
+    return news; }
+  async function psdAPng(f){   // para Convertir, Vectorizar y Retocar: la imagen tal como se ve
+    const buf=await f.arrayBuffer(); let D; try{ D=await psdLee(buf,{soloMezcla:true}); let c=D.final;
+      if(!c){ D=await psdLee(buf); const A=psdArma(D); c=psdCanvas(D.W,D.H); const g=c.getContext('2d'); for(const o of A.capas) if(o.vis){ g.globalAlpha=o.op/100; g.globalCompositeOperation=ED_BLEND_NATIVE.has(o.bm)?o.bm:'source-over'; if(o.c) g.drawImage(o.c,o.x,o.y); else if(o.fill){ const p=new Path2D(); psdRuta(g,o.S).forEach(q=>p.addPath(q)); g.fillStyle=o.fill.t?o.fill.c1:o.fill; g.fill(p,'evenodd'); } } }
+      const b=await cvBlob(c,'image/png'); if(!b) throw new Error('Ese PSD es demasiado grande para este navegador.'); return new File([D.ppi?await blobWithDpi(b,D.ppi):b],f.name.replace(/\.[^.]+$/,'')+'.png',{type:'image/png'}); }
+    catch(e){ if(e instanceof RangeError) throw new Error('Ese PSD está incompleto o dañado.'); throw e; } }
+
+  // ---------- guardar: cada capa pintada como se ve, con su nombre, su sitio, su opacidad, su fusión y su carpeta ----------
+  function psdRle(u,w,h,paso,ini,out){   // PackBits, fila a fila; out: {b,p}. Devuelve los tamaños
+    const T=new Uint16Array(h); for(let y=0;y<h;y++){ const p0=out.p, a=ini+y*w*paso; let x=0; if(out.p+w*2+4>out.b.length){ const n=new Uint8Array(Math.max(out.b.length*2,out.p+w*2+65536)); n.set(out.b); out.b=n; } const b=out.b;
+      while(x<w){ const v=u[a+x*paso]; let n=1; while(x+n<w && n<128 && u[a+(x+n)*paso]===v) n++; if(n>=3||(n===2&&x+2>=w)){ b[out.p++]=257-n; b[out.p++]=v; x+=n; } else { const s=out.p++; let c=0; while(x<w && c<128){ const q=u[a+x*paso]; if(x+2<w && q===u[a+(x+1)*paso] && q===u[a+(x+2)*paso]) break; b[out.p++]=q; x++; c++; } b[s]=c-1; } }
+      T[y]=out.p-p0; } return T; }
+  function psdEscribe(W,H,ppi,capas,final,transp){   // capas de abajo arriba: {name,c,x,y,op,vis,bm,fold,foldName,abierta}
+    const P=[]; let n=0; const pon=u=>{ P.push(u); n+=u.length; }, bs=(...a)=>pon(Uint8Array.from(a)), u16=v=>bs(v>>8&255,v&255), u32=v=>bs(v>>>24,v>>>16&255,v>>>8&255,v&255), s=t=>pon(Uint8Array.from(t,c=>c.charCodeAt(0)&255));
+    const seccion=f=>{ const i=P.length; P.push(null); n+=4; const a=n; f(); if((n-a)&1) bs(0); const l=n-a; P[i]=Uint8Array.of(l>>>24,l>>>16&255,l>>>8&255,l&255); };
+    const BM=Object.fromEntries(Object.entries(PSD_BM).map(([k,v])=>[v,k])), canales=(d,w,h,orden)=>orden.map((c,i)=>{ const o={b:new Uint8Array(w*h/4+4096|0),p:0}, T=psdRle(d,w,h,4,c,o), r=new Uint8Array(2+h*2+o.p); r[1]=1; for(let y=0;y<h;y++){ r[2+y*2]=T[y]>>8; r[3+y*2]=T[y]&255; } r.set(o.b.subarray(0,o.p),2+h*2); return r; });
+    s('8BPS'); u16(1); pon(new Uint8Array(6)); u16(transp?4:3); u32(H); u32(W); u16(8); u16(3); u32(0);
+    seccion(()=>{ s('8BIM'); u16(1005); u16(0); u32(16); const r=Math.round(ppi*65536); u32(r); u16(1); u16(2); u32(r); u16(1); u16(2); });
+    const L=[]; for(let i=0;i<capas.length;i++){ const c=capas[i], a=capas[i-1], d=capas[i+1]; if(c.fold && (!a||a.fold!==c.fold)) L.push({name:'</Layer group>',sec:3,op:100,vis:true}); L.push(c); if(c.fold && (!d||d.fold!==c.fold)) L.push({name:c.foldName||'Carpeta',sec:c.abierta?1:2,op:100,vis:true}); }
+    const datos=[];
+    seccion(()=>{ seccion(()=>{ u16((transp?-L.length:L.length)&65535);
+        for(const c of L){ let w=0,h=0,D; if(c.c){ w=c.c.width; h=c.c.height; D=canales(c.c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,w,h,[3,0,1,2]); c.c=null; } else D=[0,1,2,3].map(()=>new Uint8Array(2)); datos.push(...D);
+          u32(c.y||0); u32(c.x||0); u32((c.y||0)+h); u32((c.x||0)+w); u16(4); [-1,0,1,2].forEach((id,i)=>{ u16(id&65535); u32(D[i].length); }); s('8BIM'); s(c.sec===1||c.sec===2?'pass':BM[c.bm]||'norm'); bs(Math.round(c.op*2.55),0,(c.vis?0:2)|8,0);
+          seccion(()=>{ u32(0); u32(0); const nm=c.name.slice(0,120).replace(/[^\x20-\x7e]/g,q=>q.normalize('NFD').replace(/[^\x20-\x7e]/g,'')||'_'); bs(nm.length); s(nm); pon(new Uint8Array((4-(nm.length+1)%4)%4)); s('8BIMluni'); seccion(()=>{ u32(c.name.length); for(let i=0;i<c.name.length;i++) u16(c.name.charCodeAt(i)); if(c.name.length&1) u16(0); });
+            if(c.sec){ s('8BIMlsct'); seccion(()=>{ u32(c.sec); if(c.sec<3){ s('8BIM'); s('pass'); } }); } }); }
+        datos.forEach(pon); }); u32(0); });
+    // la imagen final (la que enseñan los programas que no leen capas)
+    { const fg=final.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data; for(let i=0;i<fg.length;i+=4){ const a=fg[i+3]; if(a<255) for(let k=0;k<3;k++) fg[i+k]=Math.round(fg[i+k]*a/255+255-a); }
+      const D=canales(fg,W,H,transp?[0,1,2,3]:[0,1,2]); u16(1); D.forEach(d=>pon(d.subarray(2,2+H*2))); D.forEach(d=>pon(d.subarray(2+H*2))); }
+    return new Blob(P,{type:'image/vnd.adobe.photoshop'}); }
+  async function edBuildPsd(){
+    const arr=ED.layers.filter(L=>!L.ref && !L.tz && !L.pad), out=[], W=ED.W, H=ED.H; if(!arr.length) throw new Error('El lienzo está vacío: añade una imagen o un texto.');
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    if(ED.bg!=='trans'){ const c=psdCanvas(W,H), g=c.getContext('2d'); if(ED.shape==='circle'){ g.beginPath(); edDocPath(g,0,0,W,H); g.clip(); } g.fillStyle=ED.bg==='color'?ED.bgCol:'#ffffff'; g.fillRect(0,0,W,H); out.push({name:'Fondo',c,x:0,y:0,op:100,vis:true,bm:'normal'}); }
+    for(let i=0;i<arr.length;i++){ const L=arr[i]; if(edIsMask(L)) continue; const cs=edCorners(L); if(!cs) continue; const m= L.so ? L.so.dist+L.so.blur*2 : 0, X=cs.map(p=>p.x), Y=cs.map(p=>p.y);
+      const x0=Math.floor(Math.max(-W,Math.min(...X)-m-2)), y0=Math.floor(Math.max(-H,Math.min(...Y)-m-2)), x1=Math.ceil(Math.min(2*W,Math.max(...X)+m+2)), y1=Math.ceil(Math.min(2*H,Math.max(...Y)+m+2)); if(x1<=x0||y1<=y0) continue;
+      const w=x1-x0, h=y1-y0, solo=psdCanvas(w,h), sg=solo.getContext('2d',{willReadFrequently:true}); sg.setTransform(1,0,0,1,-x0,-y0); sg.imageSmoothingEnabled=true; sg.imageSmoothingQuality='high'; edDrawLayer(sg,{...L,op:100,blend:undefined},1,true); sg.setTransform(1,0,0,1,-x0,-y0);
+      const nom=edName(L).replace(/[«»]/g,'')||'Capa', mete=(c,name)=>{ const g=c.getContext('2d',{willReadFrequently:true}); g.setTransform(1,0,0,1,-x0,-y0); const N=arr[i+1]; if(N && N.vis && edIsMask(N) && N.clip==='below') edApplyMask(g,N); for(let j=i+1;j<arr.length;j++) if(arr[j].vis && edIsMask(arr[j]) && arr[j].clip==='all') edApplyMask(g,arr[j]);
+        if(ED.shape==='circle'){ g.save(); g.globalCompositeOperation='destination-in'; g.beginPath(); edDocPath(g,0,0,W,H); g.fill(); g.restore(); }
+        const d=g.getImageData(0,0,w,h).data; let a0=w,b0=h,a1=-1,b1=-1; for(let y=0,q=3;y<h;y++) for(let x=0;x<w;x++,q+=4) if(d[q]){ if(x<a0)a0=x; if(x>a1)a1=x; if(y<b0)b0=y; if(y>b1)b1=y; } if(a1<0) return;
+        const t=psdCanvas(a1-a0+1,b1-b0+1); t.getContext('2d').drawImage(c,-a0,-b0); out.push({name,c:t,x:x0+a0,y:y0+b0,op:L.op,vis:L.vis,bm:edBlendOf(L)||'normal',fold:edFoldOK(L)?L.fold:null,foldName:L.foldName,abierta:ED.foldOpen.has(L.fold)}); };
+      if(L.so){ const c=psdCanvas(w,h), g=c.getContext('2d'), a=L.so.ang*Math.PI/180, F=w+h+4000, X=L.so.col.replace('#',''); g.shadowColor=`rgba(${[0,2,4].map(q=>parseInt(X.slice(q,q+2),16)).join()},${L.so.op/100})`; g.shadowOffsetX=F-Math.cos(a)*L.so.dist; g.shadowOffsetY=Math.sin(a)*L.so.dist; g.shadowBlur=L.so.blur; g.drawImage(solo,-F,0); g.shadowColor='transparent'; mete(c,'Sombra de '+nom); }   // la sombra, en su propia capa: así con los modos de fusión se ve igual
+      mete(solo,nom); if(i%5===4) await new Promise(r=>setTimeout(r)); }
+    if(!out.length) throw new Error('No hay nada pintado que guardar en el PSD.'); const F=edRender(false), n=out.length; return {blob:psdEscribe(W,H,ED.ppi,out,F,ED.bg==='trans'||ED.shape==='circle'),n}; }
+
   $('edImpVec').addEventListener('click',()=>$('edVecFile').click());
   $('edVecFile').addEventListener('change',async e=>{ for(const f of [...e.target.files]) await edImportVec(f); e.target.value=''; });
 
@@ -12544,7 +12700,9 @@ window.krAsk=function(msg,o){ o=o||{};
   };
   MCP.anadir_imagen=async a=>{
     let blob;
-    if(a.ruta){ if(/\.pdf$/i.test(a.ruta)) throw mcpErr('Es un PDF: usa anadir_pdf.'); blob=await mcpApp().readPath(String(a.ruta)).catch(e=>{ throw mcpErr('No se pudo leer la imagen: '+(e.message||e)); }); if(/\.(heic|heif)$/i.test(a.ruta)) blob=await heicAJpg(new File([blob],'foto.heic'),true).catch(e=>{ throw mcpErr(e.message||String(e)); }); }
+    if(a.ruta){ if(/\.pdf$/i.test(a.ruta)) throw mcpErr('Es un PDF: usa anadir_pdf.'); blob=await mcpApp().readPath(String(a.ruta)).catch(e=>{ throw mcpErr('No se pudo leer la imagen: '+(e.message||e)); });
+      if(/\.(psd|psb)$/i.test(a.ruta)){ const nb=a.nombre||String(a.ruta).split(/[\\/]/).pop().replace(/\.[^.]+$/,''); const L=await psdColoca(await blob.arrayBuffer(),nb,false,!a.lienzo_como_la_imagen).catch(e=>{ throw mcpErr('No se pudo abrir el PSD: '+(e.message||e)); }); return $('edToast').textContent+` Ids, de abajo arriba: ${L.slice(0,60).map(x=>x.id+' '+edName(x)).join(', ')}.`; }
+      if(/\.(heic|heif)$/i.test(a.ruta)) blob=await heicAJpg(new File([blob],'foto.heic'),true).catch(e=>{ throw mcpErr(e.message||String(e)); }); }
     else if(a.base64){ const s=String(a.base64).replace(/^data:[^,]*,/,''), bin=atob(s), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); blob=new Blob([u]); }
     else throw mcpErr('Falta «ruta» o «base64».');
     const url=URL.createObjectURL(blob); let im; try{ im=await loadImg(url); }catch(e){ throw mcpErr('Ese archivo no es una imagen que se pueda abrir.'); } finally{ URL.revokeObjectURL(url); }
@@ -12714,7 +12872,7 @@ window.krAsk=function(msg,o){ o=o||{};
     return msg.replace(/«Deshacer»/g,'«deshacer»')+' Resultado: '+mcpShort(R)+'.';
   };
   MCP.exportar=async a=>{
-    const fmt=String(a.formato||'').toLowerCase(); if(!['svg','dxf','png','jpg'].includes(fmt)) throw mcpErr('«formato» tiene que ser svg, dxf, png o jpg.');
+    const fmt=String(a.formato||'').toLowerCase(); if(!['svg','dxf','png','jpg','psd'].includes(fmt)) throw mcpErr('«formato» tiene que ser svg, dxf, png, jpg o psd.');
     let data, extra='';
     if(fmt==='dxf'){ if(a.circulo_de_corte!==undefined) $('edSvgRing').checked=!!a.circulo_de_corte; const s=await edBuildDxf().catch(e=>{ throw mcpErr(e.message); }); data=s.dxf; extra=` (contornos en mm, lienzo de ${s.mw} × ${s.mh} mm)`+(s.notes.length?'. Avisos: '+s.notes.join(' '):''); }else
     if(fmt==='svg'){
@@ -12722,6 +12880,7 @@ window.krAsk=function(msg,o){ o=o||{};
       if(!r.checked){ r.checked=true; r.dispatchEvent(new Event('change')); }
       if(a.circulo_de_corte!==undefined) $('edSvgRing').checked=!!a.circulo_de_corte;
       const s=await edBuildSvg().catch(e=>{ throw mcpErr(e.message); }); data=s.svg; extra=` (${s.mw} × ${s.mh} mm)`+(s.notes.length?'. Avisos: '+s.notes.join(' '):'');
+    }else if(fmt==='psd'){ const P=await edBuildPsd().catch(e=>{ throw mcpErr(e.message); }); data=P.blob; extra=` (${ED.W} × ${ED.H} px, ${P.n} ${P.n===1?'capa':'capas'}; textos y formas van pintados)`;
     }else{ data=await edBlob(fmt).catch(e=>{ throw mcpErr(e.message); }); extra=` (${ED.W} × ${ED.H} px, ${pxMm(ED.W)} × ${pxMm(ED.H)} mm a ${ED.ppi} ppp)`; }
     const A=mcpApp(); let path;
     if(a.ruta){ path=mcpPathIn(a.ruta); if(!new RegExp('\\.'+(fmt==='jpg'?'jpe?g':fmt)+'$','i').test(path)) path+='.'+fmt; }
@@ -13080,7 +13239,7 @@ window.krAsk=function(msg,o){ o=o||{};
       if(!W.length) throw mcpErr('Di qué buscar con alguna palabra más concreta (por ejemplo «fondo», «llavero», «láser»).');
       const stem=w=>w.length>5 ? w.slice(0,-2) : w.length>4 ? w.slice(0,-1) : w;
       // cómo lo dice la gente → cómo lo dice la Guía
-      const SIN={dxf:['dxf'],autocad:['dxf'],fusion:['dxf'],cnc:['dxf'],plano:['dxf','plano'],illustr:['illustrator'],heic:['iphone','heic'],iphone:['iphone','heic'],convert:['convertir'],pdf:['pdf'],liger:['ligera'],pesa:['ligera','peso'],gps:['ubicacion'],ubicac:['ubicacion'],pagin:['pdf','pagina'],calc:['calcar','50'],tema:['personalizar','colores'],oscur:['personalizar','colores'],firma:['personalizar','firma'],copyright:['firma'],autor:['firma'],patron:['patrones','rejilla'],repet:['patrones','repetir'],repit:['patrones','repetir'],rejill:['patrones','rejilla'],malla:['mallas','agujeros'],panal:['patrones','mallas'],roset:['patrones','circulo'],rompecab:['rompecabezas'],puzz:['rompecabezas'],puzl:['rompecabezas'],medid:['cotas','medidas','exactas'],agujer:['cotas','agujeros'],centr:['cotas','centrar'],punt:['puntos','varios'],vari:['varios','puntos'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
+      const SIN={psd:['photoshop'],photoshop:['photoshop'],photopea:['photoshop'],gimp:['photoshop'],krita:['photoshop'],dxf:['dxf'],autocad:['dxf'],fusion:['dxf'],cnc:['dxf'],plano:['dxf','plano'],illustr:['illustrator'],heic:['iphone','heic'],iphone:['iphone','heic'],convert:['convertir'],pdf:['pdf'],liger:['ligera'],pesa:['ligera','peso'],gps:['ubicacion'],ubicac:['ubicacion'],pagin:['pdf','pagina'],calc:['calcar','50'],tema:['personalizar','colores'],oscur:['personalizar','colores'],firma:['personalizar','firma'],copyright:['firma'],autor:['firma'],patron:['patrones','rejilla'],repet:['patrones','repetir'],repit:['patrones','repetir'],rejill:['patrones','rejilla'],malla:['mallas','agujeros'],panal:['patrones','mallas'],roset:['patrones','circulo'],rompecab:['rompecabezas'],puzz:['rompecabezas'],puzl:['rompecabezas'],medid:['cotas','medidas','exactas'],agujer:['cotas','agujeros'],centr:['cotas','centrar'],punt:['puntos','varios'],vari:['varios','puntos'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
         laser:['corte','lightburn','vectoriz'],cort:['laser','corte'],grab:['laser','lineas','vectoriz'],dibuj:['lineas','vectoriz'],lapiz:['lineas'],
         impres:['eufymake','imprimir'],eufy:['eufymake','imprimir'],uv:['eufymake','imprimir'],'3d':['stl','3mf','impresora'],filament:['3mf','colores'],bambu:['3mf'],
         letra:['texto','fuente'],nombr:['texto','nombres'],tarta:['topper'],pastel:['topper'],boda:['topper','tema'],navidad:['adorno','tema'],
@@ -14641,6 +14800,10 @@ ksExtras169Init();
     {t:'Traer un plano DXF, o sacar el diseño en DXF', d:'Componer: abrir planos de AutoCAD o Fusion y exportar los contornos', s:[
       {el:'#edImpVec', go:['#tabEd','#edPTabs [data-pane=add]'], tx:'Pulsa <b>Importar dibujo</b> y elige el DXF (o arrástralo). Las líneas que se tocan se unen en un solo contorno. Si no dice sus unidades, te pregunta cuánto mide.'},
       {el:'#edDxf', go:['#edPTabs [data-pane=save]'], tx:'Para sacarlo: <b>Exportar › DXF</b>. Lleva solo los contornos, en milímetros; las letras también salen como contornos.'}]},
+    {t:'Abrir un PSD de Photoshop, o guardar uno con capas', d:'Componer: traer y llevar diseños por capas', s:[
+      {el:'#edDrop', go:['#tabEd','#edPTabs [data-pane=add]'], tx:'Arrastra aquí el <b>PSD</b>. Cada capa entra con su nombre, su sitio, su opacidad y su fusión; los grupos, como carpetas. Las formas de color liso se pueden editar; los textos entran como imagen.'},
+      {el:'#ef-psd', go:['#edPTabs [data-pane=save]'], tx:'Para sacarlo, en <b>Exportar</b> elige <b>PSD</b>: lleva una capa por cada capa tuya, y se abre en Photoshop, Photopea, GIMP o Krita.'},
+      {el:'#edDl', tx:'Pulsa <b>Exportar la imagen</b>. Los textos van pintados: si quieres volver a cambiarlos aquí, guarda también el proyecto.'}]},
     {t:'Traer una página de un PDF', d:'Componer: elegir la página y traerla como imagen o como dibujo editable', s:[
       {el:'#edImpVec', go:['#tabEd','#edPTabs [data-pane=add]'], tx:'Pulsa <b>Importar dibujo</b> y elige el PDF (o arrástralo).'},
       {el:'#edImpVec', tx:'Si tiene varias páginas, fotos o textos, se abre una ventana con las páginas en pequeño. Toca la que quieras; con <b>Elegir varias páginas</b> traes más de una.'},

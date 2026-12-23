@@ -6,7 +6,7 @@ Uso:   python3 pruebas_krafsti.py Krafsti_Studio_v1.32.html  [--capturas carpeta
 
 (1.38) «Quitar fondo con IA» descarga el modelo de https://krafsti.github.io/krafsti-studio/ia/: la prueba lo sirve desde la carpeta
 ia/ que está junto al HTML (sin internet). Esa parte tarda un par de minutos; con --sin-ia se salta.
-Hace falta:  pip install playwright pillow pikepdf ezdxf  y  playwright install chromium
+Hace falta:  pip install playwright pillow pikepdf ezdxf psd-tools  y  playwright install chromium
 
 Para llegar por dentro a la herramienta, la prueba hace una copia del HTML con un «gancho» (window.__T) dentro de Componer.
 Al final escribe cuántas comprobaciones pasaron y sale con error si alguna falló.
@@ -708,7 +708,7 @@ async def main():
         # (1.49) pulido
         check('(1.49) la primera vez se abre sola la guía con la bienvenida, y la segunda ya no', guia0 == [True, 'Bienvenido a Krafsti Studio', False], guia0)
         r = await T("()=>({ed:[...document.querySelectorAll('#pageEd [data-pane=save] .label')].map(x=>x.textContent), btn:['edPair','edSvg','edDl','edCmykPdf','dl','bgDl','cAll'].map(i=>document.getElementById(i).textContent.trim())})")
-        check('(1.49) Exportar: primero la plancha, láser + eufyMake y SVG, al final imprenta', r['ed'] == ['Plancha: colocar las piezas', 'Láser + eufyMake', 'SVG para la láser', 'Impresora 3D', 'Imagen (PNG o JPG)', 'Para imprenta (CMYK)'], r['ed'])
+        check('(1.49) Exportar: primero la plancha, láser + eufyMake y SVG, al final imprenta', r['ed'] == ['Plancha: colocar las piezas', 'Láser + eufyMake', 'SVG para la láser', 'Impresora 3D', 'Imagen (PNG, JPG o PSD)', 'Para imprenta (CMYK)'], r['ed'])
         check('(1.49) los botones de sacar archivos dicen «Exportar…»', all(t.startswith('Exportar') for t in r['btn']), r['btn'])
         r = await T("()=>({pen:document.getElementById('edPenBtn').hidden, vw:document.querySelector('.vecwork').hidden, bu:document.getElementById('bgUndo').hidden, pu:document.getElementById('bgPUndo').parentElement.hidden, eg:!!document.getElementById('edEmptyGuide')})")
         check('(1.49) fuera los duplicados (pluma, guardar/abrir de Vectorizar, deshacer de Retocar)', all(r.values()), r)
@@ -1833,6 +1833,33 @@ async def main():
           o.a=await M('convertir_archivos',{rutas:['/f/placa.dxf','/f/foto.jpg'],formato:'svg'}); o.b=await M('convertir_archivos',{rutas:['/f/adorno.svg'],formato:'dxf'}); o.c=await M('anadir_dibujo',{ruta:'/f/placa.dxf'}); o.n=__T.ED.layers.length; o.d=await M('exportar',{formato:'dxf',ruta:'/g/pieza'}); o.e=await M('anadir_dibujo',{ruta:'/f/foto.jpg'}); o.h=await M('guia',{buscar:'pasar dxf a svg'}); o.i=await M('guia',{buscar:'abrir plano de autocad'}); o.G=Object.keys(G); window.__krafstiApp=A0; return o; }""", FI)
         check('(1.73) el asistente convierte, trae y exporta DXF, y encuentra las recetas', not any(r[k][0] for k in 'abcd') and r['e'][0] and r['n'] >= 7 and r['G'] == ['/f/placa.svg', '/f/adorno.dxf', '/g/pieza.dxf'] and 'Vectorizar' in r['a'][1] and 'Un texto' in r['a'][1] and 'Illustrator a SVG' in r['h'][1] and 'plano DXF' in r['i'][1], r)
         await clear()
+
+        # ---------- (1.75) PSD de Photoshop ----------
+        print('PSD'); import numpy as _np; from psd_tools import PSDImage as _PS
+        PSDF = lambda n: {'name': n, 'mimeType': 'image/vnd.adobe.photoshop', 'buffer': (FIX / n).read_bytes()}
+        capas = "()=>__T.ED.layers.map(L=>[L.type,L.name||L.bname,L.op,L.vis,L.foldName||'',L.blend||''])"
+        await pg.click('#tabEd'); await clear(); await ev("()=>__T.edPane('add')"); await pg.set_input_files('#edFile', files=[PSDF('formas.psd')]); await pg.wait_for_function("()=>__T.ED.layers.length>=9", timeout=20000); r = await ev(capas); t = await toast(); W = await ev("()=>[__T.ED.W,__T.ED.H]")
+        check('(1.75) abre un PSD: nombres, formas editables, degradado y el lienzo a su tamaño', W == [32, 32] and [x[1] for x in r][:4] == ['Gradient Fill 1', 'Rectangle 1', 'Rounded Rectangle 1', 'Ellipse 1'] and all(x[0] == 'path' for x in r[1:6]) and any(x[0] == 'img' for x in r) and '10 capas' in t, [W, r, t])
+        await pg.set_input_files('#edFile', files=[PSDF('mesas.psd')]); await pg.wait_for_function("()=>__T.ED.layers.length>=13", timeout=20000); r = await ev(capas); t = await toast(); check('(1.75) con algo ya en el lienzo, el PSD entra encima, reducido, y los grupos como carpetas', len(r) == 14 and [x[4] for x in r[-4:]] == ['Artboard 1'] * 2 + ['Artboard 2'] * 2 and 'Reducido' in t and await ev("()=>__T.ED.W") == 32, [r[-4:], t])
+        await ev("()=>document.getElementById('hUndo').click()"); check('(1.75) y se deshace de una vez', await ev("()=>__T.ED.layers.length") == 10)
+        # exportar: capas, carpeta, fusión, opacidad, oculta, máscara, sombra y texto
+        await clear(); await ev("""async()=>{ const T=__T, E=T.ED; E.W=600; E.H=400; E.ppi=300; T.edSyncCanvasUI(); T.edAddShape('rect'); let L=T.edSelL(); Object.assign(L,{x:200,y:200,op:50,lname:'Caja «ñ» 日本'}); T.edAddShape('ellipse'); L=T.edSelL(); Object.assign(L,{x:350,y:200,blend:'multiply',fold:'f1',foldName:'Grupo ñ',so:{ang:120,dist:10,blur:8,op:60,col:'#000000'}}); T.edAddText(); L=T.edSelL(); Object.assign(L,{x:300,y:120,rot:20,fold:'f1',foldName:'Grupo ñ'}); T.edAddShape('star'); L=T.edSelL(); L.vis=false; T.edSelChanged(); await document.fonts.ready; }""")
+        d = _b64.b64decode(await ev("async()=>{ const P=await __T.edBuildPsd(); return await (" + B64 + ")(P.blob); }")); png = _b64.b64decode(await ev("async()=>await (" + B64 + ")(await __T.edBlob('png'))")); ps = _PS.open(_io2.BytesIO(d)); ds = [(l.name, l.kind, l.opacity, l.visible, str(l.blend_mode).split('.')[-1]) for l in ps.descendants()]
+        def sobre(im): im = im.convert('RGBA'); b = _Im.new('RGBA', im.size, 'white'); b.alpha_composite(im); return _np.asarray(b.convert('RGB')).astype(int)
+        rec = sobre(ps.composite(force=True)); orig = sobre(_Im.open(_io2.BytesIO(png))); fin = _np.asarray(ps.topil().convert('RGBA') if ps.topil().mode == 'RGBA' else ps.topil().convert('RGB')); fin = sobre(ps.topil())
+        SHOTS and _Im.fromarray(_np.hstack([orig, rec, fin]).astype('uint8')).save(SHOTS / 'psd.png')
+        check('(1.75) PSD exportado, leído con otro programa: capas, carpeta, opacidad, fusión, oculta y nombres con ñ', [x[0] for x in ds][0] == 'Caja ñ 日本' and ds[0][2] in (127, 128) and ds[1][1] == 'group' and ds[1][0] == 'Grupo ñ' and ds[2][0] == 'Sombra de Círculo' and ds[3][4] == 'MULTIPLY' and ds[-1][3] is False and len(ds) == 6 and ps.size == (600, 400) and round(ps.image_resources.get_data(1005).horizontal / 65536 if ps.image_resources.get_data(1005).horizontal > 5000 else ps.image_resources.get_data(1005).horizontal) == 300, ds)
+        check('(1.75) y se ve igual: por capas y en la imagen final', abs(rec - orig).mean() < 0.6 and abs(fin - orig).mean() < 0.3, [abs(rec - orig).mean(), abs(fin - orig).mean()])
+        await ev("async()=>{ const P=await __T.edBuildPsd(); window.__p0=__T.edRender(false); await __T.psdColoca(await P.blob.arrayBuffer(),'vuelta',true); }"); r = await ev("""()=>{ const a=window.__p0, b=__T.edRender(false), d=c=>c.getContext('2d').getImageData(0,0,600,400).data, A=d(a), B=d(b); let s=0; for(let i=0;i<A.length;i++) s+=Math.abs(A[i]-B[i]); return [s/A.length,__T.ED.layers.map(L=>[L.name,L.op,L.vis,L.foldName||'',L.blend||'']),__T.ED.ppi]; }"""); check('(1.75) ida y vuelta: el PSD guardado se abre igual', r[0] < 0.6 and r[1][0][:2] == ['Caja ñ 日本', 50] and r[1][1][3:] == ['Grupo ñ', 'multiply'] and r[1][4][2] is False and r[2] == 300, r)
+        # máscara de Krafsti
+        await clear(); await ev("()=>{ const T=__T; T.ED.W=300; T.ED.H=300; T.edAddShape('rect'); Object.assign(T.edSelL(),{x:150,y:150}); T.edAddShape('ellipse'); Object.assign(T.edSelL(),{x:150,y:150,clip:'all',s:0.5}); T.edSelChanged(); }"); d = _b64.b64decode(await ev("async()=>await (" + B64 + ")((await __T.edBuildPsd()).blob)")); png = _b64.b64decode(await ev("async()=>await (" + B64 + ")(await __T.edBlob('png'))")); ps = _PS.open(_io2.BytesIO(d)); check('(1.75) las máscaras van ya aplicadas', len(list(ps)) == 1 and abs(sobre(ps.composite(force=True)) - sobre(_Im.open(_io2.BytesIO(png)))).mean() < 0.5, [l.name for l in ps])
+        # Convertir, Vectorizar, dañado, asistente
+        await clear(); await pg.click('#tabConv'); (await pg.is_enabled('#cClear')) and await pg.click('#cClear'); await pg.click('label[for=cf-png]'); await pg.set_input_files('#cFile', files=[PSDF('mesas.psd'), {'name': 'roto.psd', 'mimeType': '', 'buffer': (FIX / 'mesas.psd').read_bytes()[:3000]}]); await espera(); i = _Im.open(_io2.BytesIO(await sal())); r = await ev("()=>__T.CV.items.map(i=>[i.err,i.out&&i.out.name])"); check('(1.75) PSD a PNG en Convertir; uno roto avisa', i.size == (750, 550) and i.convert('RGB').getpixel((20, 20))[2] > 150 and r[0] == ['', 'mesas.png'] and 'PSD' in r[1][0], [i.size, r]); await pg.click('#cClear'); await pg.click('label[for=cf-jpg]')
+        await pg.click('#tabEd'); await clear(); FI = {'/f/mesas.psd': _b64.b64encode((FIX / 'mesas.psd').read_bytes()).decode()}
+        r = await pg.evaluate("""async F=>{ const A0=window.__krafstiApp, G={}, by=s=>{ const b=atob(s),u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }, M=async(n,a)=>{ const q=await window.__krafstiMCP.llamar(n,a); return [!!q.isError,q.content.map(c=>c.text||'').join(' ')]; };
+          window.__krafstiApp={readPath:async p=>new File([by(F[p])],p.split('/').pop()),writePath:async(p,b)=>{ G[p]=b; },inv:async()=>({}),parent:p=>p.split('/').slice(0,-1).join('/'),base:p=>p.split('/').pop(),join:(a,b)=>a+'/'+b}; const o={};
+          o.a=await M('anadir_imagen',{ruta:'/f/mesas.psd'}); o.b=await M('exportar',{formato:'psd',ruta:'/g/sale'}); o.h=await M('guia',{buscar:'abrir archivo de photoshop'}); o.G=Object.keys(G); window.__krafstiApp=A0; return o; }""", FI)
+        check('(1.75) el asistente trae y saca PSD, y encuentra la receta', not r['a'][0] and 'Ids' in r['a'][1] and not r['b'][0] and '4 capas' in r['b'][1] and r['G'] == ['/g/sale.psd'] and 'PSD de Photoshop' in r['h'][1], r); await clear()
 
         # ---------- (1.71) PDF con varias páginas, fotos y textos ----------
         print('PDF')

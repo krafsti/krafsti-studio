@@ -1,5 +1,11 @@
 # Novedades de Krafsti Studio
 
+## 1.75 — 2026-12-23
+- **Abre los PSD de Photoshop con sus capas:** nombre, sitio, opacidad, modo de fusión, visibilidad y sombra paralela; los grupos entran como carpetas. Las formas de color liso quedan editables y los textos entran como imagen. También PSB, 16 bits, grises y CMYK (con color aproximado). Lo que no se puede traer, lo dice.
+- **Exporta PSD con todas las capas**, para Photoshop, Photopea, GIMP, Krita o Affinity.
+- **Convertir, Vectorizar y Retocar** aceptan PSD: usan la imagen tal como se ve.
+- **Asistentes de IA:** `anadir_imagen` trae un PSD por capas y `exportar` los saca.
+
 ## 1.74 — 2026-12-23
 - **Galería de Plantillas con fotos.** Cada plantilla (topper, llavero, imán, pin, posavasos, pendientes y adorno) se ve como una pieza terminada, en lugar del dibujo esquemático.
 - **Nuevo ejemplo en Vectorizar:** un colibrí de colores planos.
