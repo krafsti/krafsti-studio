@@ -1,5 +1,10 @@
 # Novedades de Krafsti Studio
 
+## 1.76 — 2026-12-23
+- **Pegatinas con el contorno más suave.** El recorte sale sin dientes ni picos, con la línea oscura y el borde blanco redondeados. El control nuevo «Contorno más suave» dice cuánto.
+- **«Llevar a Componer con su corte ✂»:** la pegatina llega a Componer con su línea de corte ya puesta, lista para la láser y la eufyMake.
+- **Asistentes de IA:** ya manejan Retocar: `estilo_pegatina`, `pasar_a_lineas` y `ampliar_imagen` (38 herramientas).
+
 ## 1.75 — 2026-12-23
 - **Abre los PSD de Photoshop con sus capas:** nombre, sitio, opacidad, modo de fusión, visibilidad y sombra paralela; los grupos entran como carpetas. Las formas de color liso quedan editables y los textos entran como imagen. También PSB, 16 bits, grises y CMYK (con color aproximado). Lo que no se puede traer, lo dice.
 - **Exporta PSD con todas las capas**, para Photoshop, Photopea, GIMP, Krita o Affinity.

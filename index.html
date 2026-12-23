@@ -29,7 +29,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cmVjdCB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgcng9IjU2IiBmaWxsPSIjMWIxYTE3Ii8+CiAgIDxyZWN0IHg9IjU4IiB5PSI1MiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjE1MiIgcng9IjYiIGZpbGw9IiNlY2U3ZGMiLz4KICAgPHBvbHlnb24gcG9pbnRzPSIxMDQsMTI4IDE3OCw1MiAyMDQsNTIgMjA0LDc4IDEzMiwxMjgiIGZpbGw9IiMzZmIzYWMiLz4KICAgPHBvbHlnb24gcG9pbnRzPSIxMDQsMTI4IDEzMiwxMjggMjA0LDE3OCAyMDQsMjA0IDE3OCwyMDQiIGZpbGw9IiNmZjZiNTUiLz48L3N2Zz4=">
 <style>body{margin:0}</style>
-<title>Krafsti Studio · Versión 1.75</title>
+<title>Krafsti Studio · Versión 1.76</title>
 <script>try{const t=localStorage.getItem('krafsti-tema');if(['light','mid','dark'].includes(t))document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>.tmfsw{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #0004;margin:0 3px -1px 2px}</style>
 <style id="krFonts">/* Fuentes de Google Fonts (SIL Open Font License 1.1; Satisfy, Permanent Marker y Special Elite: Apache License 2.0), subconjunto latino, vía Fontsource: van dentro para que todo funcione sin internet */
@@ -450,7 +450,7 @@ button.danger{color:var(--cut)}
 .seg.seg4{grid-template-columns:repeat(4,1fr)}
 .seg.seg4 label{border-bottom:0;font-size:.8rem;padding:7px 2px;font-weight:500}
 .seg.seg4 label:nth-of-type(3n){border-right:1px solid var(--line)}
-.seg.seg4 label:last-of-type{grid-column:auto;border-right:0}.seg.seg4.seg5{grid-template-columns:repeat(5,1fr)}
+.seg.seg4 label:last-of-type{grid-column:auto;border-right:0}#bgStkEd{flex:1 0 100%;grid-column:1/-1}#bgStkUndo[hidden]~#bgStkEd{display:none}.seg.seg4.seg5{grid-template-columns:repeat(5,1fr)}
 /* V19: cabecera compacta (todas las pestañas) */
 .wrap{max-width:1800px;padding-block:10px 24px;gap:10px}
 header{align-items:center;padding-bottom:8px;gap:8px 18px;justify-content:flex-start}
@@ -796,7 +796,7 @@ header{position:relative}
 
 <div class="wrap">
   <header>
-    <h1>Krafsti <span>Studio</span> <small class="ver" id="ver">Versión 1.75</small></h1>
+    <h1>Krafsti <span>Studio</span> <small class="ver" id="ver">Versión 1.76</small></h1>
     <div class="hundo"><button id="hNew" title="Empezar de nuevo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>Nuevo</button><span class="hsplit" id="hOpenWrap"><button id="hOpen" title="Abrir un proyecto (Ctrl+O)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5V9"/><path d="M3 6.5V19h15.5l2.5-9H6l-3 9"/></svg><span>Abrir</span></button><button id="hOpenMore" class="hmore" aria-label="Más formas de abrir" aria-haspopup="true" aria-expanded="false" title="Más formas de abrir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></span><span class="hsplit" id="hSaveWrap"><button id="hSave" title="Guardar (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12.5L20 7.5V20H4z"/><path d="M8 4v5h7V4M7.5 20v-6.5h9V20"/><path d="M12.5 5.6v1.8"/></svg><span id="hSaveTx">Guardar</span><i class="hdot" id="hSaveDot" hidden></i></button><button id="hSaveMore" class="hmore" aria-label="Más formas de guardar y nombre del proyecto" aria-haspopup="true" aria-expanded="false" title="Guardar en una carpeta, como archivo o como paquete; nombre del proyecto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></span><button id="hUndo" class="hicon" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13.5 4 8.5l5-5"/><path d="M4 8.5h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="hRedo" class="hicon" title="Rehacer (Ctrl+Y)" aria-label="Rehacer" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 13.5 5-5-5-5"/><path d="M20 8.5H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button id="hGuide" title="Guía: cómo se hace cada cosa, paso a paso"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M12 7.2a2 2 0 1 1 2.4 2c-.6.2-1.1.6-1.1 1.3v.6M13.3 13.6h0"/></svg>Guía</button><button id="hPers" title="Personalizar: colores de la ventana y tu firma" aria-label="Personalizar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button><button id="hAsis" hidden title="Conectar con asistentes de IA (Claude, ChatGPT…)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 7.6l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z"/></svg>Asistentes</button></div>
     <div class="hpop" id="hOpenPop" hidden role="menu" aria-label="Abrir">
       <div class="hpoplist">
@@ -1237,13 +1237,15 @@ header{position:relative}
         </div>
         <div class="stkbox">
           <div class="label">Estilo pegatina</div>
-          <p class="hint">Colores planos, contorno oscuro y <b>borde blanco</b> alrededor, como una pegatina. Va mejor después de «Quitar fondo con IA» (pestaña Herramienta). Luego, «Llevar a Vectorizar» para cortarla.</p>
+          <p class="hint">Colores planos, contorno oscuro y <b>borde blanco</b> alrededor, como una pegatina. Va mejor después de «Quitar fondo con IA» (pestaña Herramienta). Luego, «Llevar a Componer con su corte» le pone la línea para la láser.</p>
           <div class="field"><div class="row"><label for="bgStkN">Colores</label><output id="bgStkNOut">6</output></div><input type="range" id="bgStkN" min="2" max="16" step="1" value="6"></div>
           <div class="field"><div class="row"><label for="bgStkLine">Grosor del contorno</label><output id="bgStkLineOut">4</output></div><input type="range" id="bgStkLine" min="0" max="12" step="1" value="4"></div>
           <div class="field"><div class="row"><label for="bgStkBrd">Borde blanco</label><output id="bgStkBrdOut">5</output></div><input type="range" id="bgStkBrd" min="0" max="12" step="1" value="5"></div>
+          <div class="field"><div class="row"><label for="bgStkSm">Contorno más suave</label><output id="bgStkSmOut">5</output></div><input type="range" id="bgStkSm" min="0" max="10" step="1" value="5">
+            <p class="hint">Quita dientes y picos del recorte y redondea los entrantes: más fácil de cortar y de despegar. En 0 sigue la figura de cerca.</p></div>
           <label class="check"><input type="checkbox" id="bgStkDark" checked><span>Contorno casi negro (si no, el color más oscuro del dibujo, oscurecido)</span></label>
           <div class="field"><div class="row"><label for="bgStkSrc">Líneas de dentro</label></div><select id="bgStkSrc"><option value="">Entre los colores (sin IA)</option><option value="fino">Dibujadas con IA, finas</option><option value="boceto">Dibujadas con IA, boceto</option></select></div>
-          <div class="btnrow"><button class="primary" id="bgStk">Aplicar estilo pegatina</button><button id="bgStkUndo" hidden>Quitar el estilo pegatina</button></div>
+          <div class="btnrow"><button class="primary" id="bgStk">Aplicar estilo pegatina</button><button id="bgStkUndo" hidden>Quitar el estilo pegatina</button><button id="bgStkEd" title="Lleva la pegatina a Componer y le pone la línea de corte ✂ en el borde blanco, para la láser">Llevar a Componer con su corte ✂</button></div>
         </div>
       </div>
 
@@ -5435,16 +5437,6 @@ window.krAsk=function(msg,o){ o=o||{};
   // 1) suavizado ligero; 2) k-means a N colores (edKMeans) sobre lo que se ve; 3) limpieza de manchitas (mayoría 5×5, dos pasadas);
   // 4) contorno: los bordes entre zonas (finos) y el de la silueta (grueso), en el color más oscuro oscurecido;
   // 5) borde blanco alrededor de la silueta (la imagen crece lo que haga falta). Se puede quitar con «Quitar el estilo pegatina».
-  function stkDist(mask,W,H){   // distancia (chaflán 3-4, en px ×3) de cada píxel al más cercano con mask=1
-    const INF=1e9, d=new Float32Array(W*H);
-    for(let i=0;i<d.length;i++) d[i]=mask[i]?0:INF;
-    for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const i=y*W+x; let v=d[i]; if(!v) continue;
-      if(x>0) v=Math.min(v,d[i-1]+3); if(y>0){ v=Math.min(v,d[i-W]+3); if(x>0) v=Math.min(v,d[i-W-1]+4); if(x<W-1) v=Math.min(v,d[i-W+1]+4); } d[i]=v; }
-    for(let y=H-1;y>=0;y--) for(let x=W-1;x>=0;x--){ const i=y*W+x; let v=d[i]; if(!v) continue;
-      if(x<W-1) v=Math.min(v,d[i+1]+3); if(y<H-1){ v=Math.min(v,d[i+W]+3); if(x<W-1) v=Math.min(v,d[i+W+1]+4); if(x>0) v=Math.min(v,d[i+W-1]+4); } d[i]=v; }
-    for(let i=0;i<d.length;i++) d[i]/=3;
-    return d;
-  }
   // (1.67) distancia euclídea exacta (Felzenszwalb y Huttenlocher) de cada píxel al más cercano con mask=1, en px
   function stkEdt(mask,W,H){
     const INF=1e20, N=W*H, f=new Float64Array(Math.max(W,H)), d=new Float64Array(Math.max(W,H)), v=new Int32Array(Math.max(W,H)), z=new Float64Array(Math.max(W,H)+1), G=new Float64Array(N);
@@ -5458,7 +5450,7 @@ window.krAsk=function(msg,o){ o=o||{};
     for(let y=0;y<H;y++){ for(let x=0;x<W;x++) f[x]=G[y*W+x]; pass(W); for(let x=0;x<W;x++) out[y*W+x]=Math.sqrt(d[x]); }
     return out; }
   function stkMake(src,W0,H0,o){   // src: RGBA (alfa = lo que se ve). Devuelve {d,W,H}
-    const sc=Math.min(W0,H0), line=o.line>0 ? Math.max(1,o.line*sc/400) : 0, brd=o.border>0 ? Math.max(2,o.border*sc/120) : 0, pad=Math.ceil(brd*2.2+line+4);
+    const sc=Math.min(W0,H0), line=o.line>0 ? Math.max(1,o.line*sc/400) : 0, brd=o.border>0 ? Math.max(2,o.border*sc/120) : 0, sua=Math.max(0,Math.min(10,o.suave??5)), rs=Math.round(sc*0.002*sua), ext=brd+line*0.5, Rb=Math.max(1,brd*sua/5), pad=Math.ceil(ext+(brd>0?Rb:0)+rs+5);
     const W=W0+2*pad, H=H0+2*pad, N=W*H, A=new Uint8Array(N), rgb=new Float32Array(N*3);
     for(let y=0;y<H0;y++) for(let x=0;x<W0;x++){ const i=(y*W0+x)*4, j=(y+pad)*W+x+pad; A[j]=src[i+3]>=128?1:0; rgb[j*3]=src[i]; rgb[j*3+1]=src[i+1]; rgb[j*3+2]=src[i+2]; }
     // 1) suavizado (caja 3×3 entre píxeles opacos; más pasadas si la imagen es grande)
@@ -5491,44 +5483,47 @@ window.krAsk=function(msg,o){ o=o||{};
           if(n<minA && nb.size){ let bi=-1,bv=-1; nb.forEach((c,v)=>{ if(c>bv){ bv=c; bi=v; } }); for(const j of mem) lab[j]=bi; changed++; } }
         if(!changed) break; } }
     // 4) contornos
-    const inner=new Uint8Array(N), outer=new Uint8Array(N);
+    const inner=new Uint8Array(N);
     for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ const j=y*W+x; if(lab[j]<0) continue;
       const a=lab[j-1], b=lab[j+1], c=lab[j-W], d=lab[j+W];
-      if(a<0||b<0||c<0||d<0) outer[j]=1; else if(a!==lab[j]||b!==lab[j]||c!==lab[j]||d!==lab[j]) inner[j]=1; }
+      if(a<0||b<0||c<0||d<0) continue; if(a!==lab[j]||b!==lab[j]||c!==lab[j]||d!==lab[j]) inner[j]=1; }
     const sil=new Uint8Array(N); for(let j=0;j<N;j++) sil[j]=lab[j]>=0?1:0;
     if(o.ai){   // (1.59) líneas de dentro dibujadas por la IA (o.ai: grises W0×H0, negro = línea) en vez de los bordes entre colores
       inner.fill(0); const a=o.ai, th=o.aiTh||110;
       for(let y=0;y<H0;y++) for(let x=0;x<W0;x++){ const j=(y+pad)*W+x+pad; if(lab[j]>=0 && a[(y*W0+x)*4]<th) inner[j]=1; } }
-    const dOut=stkDist(outer,W,H), dIn=line>0?stkDist(inner,W,H):null, dSil=(brd>0||line>0)?stkDist(sil,W,H):null;
-    // (1.67) borde blanco liso, como un troquel: se agranda la silueta (borde + R) y se vuelve a encoger R. Así el contorno sale
-    // redondeado, sin escalones, y las muescas estrechas (menos de 2R) se rellenan. El canto exterior va suavizado (alfa).
+    // (1.76) la silueta, como distancia con signo (fuera, positiva) alisada: así desaparecen los dientes y picos del recorte y el
+    // contorno, la línea oscura y el borde blanco salen redondeados. «suave» (0 a 10) dice cuánto; 5 = normal. Los cantos van suavizados.
+    const lim=v=>v<0?0:v>1?1:v, no=m=>{ const q=new Uint8Array(N); for(let j=0;j<N;j++) q[j]=m[j]?0:1; return q; };
+    const liso=(f,r)=>{ if(r<1) return f; const n=2*r+1, t=new Float32Array(N); for(let ps=0;ps<2;ps++){
+        for(let y=0;y<H;y++){ const a=y*W; let q=0; for(let x=-r;x<=r;x++) q+=f[a+Math.max(0,Math.min(W-1,x))]; for(let x=0;x<W;x++){ t[a+x]=q/n; q+=f[a+Math.min(W-1,x+r+1)]-f[a+Math.max(0,x-r)]; } }
+        for(let x=0;x<W;x++){ let q=0; for(let y=-r;y<=r;y++) q+=t[Math.max(0,Math.min(H-1,y))*W+x]; for(let y=0;y<H;y++){ f[y*W+x]=q/n; q+=t[Math.min(H-1,y+r+1)*W+x]-t[Math.max(0,y-r)*W+x]; } } } return f; };
+    const signo=m=>{ const a=stkEdt(m,W,H), b=stkEdt(no(m),W,H), f=new Float32Array(N); for(let j=0;j<N;j++) f[j]=(m[j]?0.5:-0.5)+a[j]-b[j]; return f; };
+    let sd=signo(sil); if(rs>0){ liso(sd,rs); const m=new Uint8Array(N); for(let j=0;j<N;j++) m[j]=sd[j]<0?1:0; sd=signo(m); } liso(sd,1);   // se mide otra vez: así la línea guarda su grosor en los entrantes
+    const dIn=line>0?liso(stkEdt(inner,W,H),1):null, wIn=o.ai?line*0.2:line*0.45;
+    // lo que el alisado mete dentro de la silueta toma el color de al lado
+    for(let ps=0;ps<2*rs+3;ps++){ const nl=[]; for(let j=W+1;j<N-W-1;j++) if(lab[j]<0 && sd[j]<1.5){ const v=Math.max(lab[j-1],lab[j+1],lab[j-W],lab[j+W]); if(v>=0) nl.push(j,v); } if(!nl.length) break; for(let q=0;q<nl.length;q+=2) lab[nl[q]]=nl[q+1]; }
+    // (1.67) borde blanco liso, como un troquel: se agranda la silueta (borde + Rb) y se vuelve a encoger Rb: las muescas estrechas (menos de 2·Rb) se rellenan
     let brdA=null;
-    if(brd>0){ const R=Math.max(2,brd*(o.smooth??1)), ext=brd+line*0.5, e1=stkEdt(sil,W,H), D=new Uint8Array(N), notD=new Uint8Array(N);
-      for(let j=0;j<N;j++){ if(e1[j]<=ext+R) D[j]=1; else notD[j]=1; }
+    if(brd>0){ const D=new Uint8Array(N), notD=new Uint8Array(N); for(let j=0;j<N;j++){ if(sd[j]<=ext+Rb) D[j]=1; else notD[j]=1; }
       { const seen=new Uint8Array(N), st=new Int32Array(N); let sp=0;   // huecos cerrados (no llegan al borde de la imagen): se rellenan
         const push=j=>{ if(notD[j] && !seen[j]){ seen[j]=1; st[sp++]=j; } };
         for(let x=0;x<W;x++){ push(x); push((H-1)*W+x); } for(let y=0;y<H;y++){ push(y*W); push(y*W+W-1); }
         while(sp){ const j=st[--sp], x=j%W; if(x>0) push(j-1); if(x<W-1) push(j+1); if(j>=W) push(j-W); if(j<N-W) push(j+W); }
         for(let j=0;j<N;j++) if(notD[j] && !seen[j]){ notD[j]=0; D[j]=1; } }
-      const e2=stkEdt(notD,W,H); brdA=new Float32Array(N);
-      for(let j=0;j<N;j++) if(D[j]) brdA[j]=Math.max(0,Math.min(1,e2[j]-R+0.5)); }
-    let dark=Cs.reduce((m,c)=>(c[0]*.3+c[1]*.59+c[2]*.11)<(m[0]*.3+m[1]*.59+m[2]*.11)?c:m,Cs[0]);
+      const e2=stkEdt(notD,W,H); for(let j=0;j<N;j++) e2[j]-=Rb; liso(e2,Math.max(1,Math.round(brd*sua*0.07))); brdA=new Float32Array(N); for(let j=0;j<N;j++) brdA[j]=lim(e2[j]+0.5); }
+    const dark=Cs.reduce((m,c)=>(c[0]*.3+c[1]*.59+c[2]*.11)<(m[0]*.3+m[1]*.59+m[2]*.11)?c:m,Cs[0]);
     const lc= o.lineCol ? [parseInt(o.lineCol.slice(1,3),16),parseInt(o.lineCol.slice(3,5),16),parseInt(o.lineCol.slice(5,7),16)] : dark.map(v=>v*0.45);
-    const out=new Uint8ClampedArray(N*4);
-    for(let j=0;j<N;j++){ const k=j*4;
-      if(lab[j]>=0){
-        const C=Cs[lab[j]]; out[k]=C[0]; out[k+1]=C[1]; out[k+2]=C[2]; out[k+3]=255;
-        if(line>0 && (dOut[j]<=line || dIn[j]<=(o.ai?line*0.2:line*0.45))){ out[k]=lc[0]; out[k+1]=lc[1]; out[k+2]=lc[2]; }
-      } else if(dSil){
-        const ds=dSil[j];
-        if(line>0 && ds<=line*0.5){ out[k]=lc[0]; out[k+1]=lc[1]; out[k+2]=lc[2]; out[k+3]=255; }       // el contorno sale un poco por fuera
-        else if(brdA && brdA[j]>0){ out[k]=255; out[k+1]=255; out[k+2]=255; out[k+3]=Math.round(brdA[j]*255); }      // borde blanco (1.67: liso y suavizado)
-      }
-    }
-    return {d:out,W,H,n:Cs.length};
+    // se quita el margen de sobra, igual por los cuatro lados (así la imagen no se mueve de sitio)
+    const cut=pad-Math.ceil(ext+3), W2=W-2*cut, H2=H-2*cut, out=new Uint8ClampedArray(W2*H2*4);
+    for(let y=0;y<H2;y++) for(let x=0;x<W2;x++){ const j=(y+cut)*W+x+cut, k=(y*W2+x)*4; let R=255,G=255,B=255,A2=brdA?brdA[j]:0;
+      const pon=(c,a)=>{ if(a<=0) return; const n=a+A2*(1-a); R=(c[0]*a+R*A2*(1-a))/n; G=(c[1]*a+G*A2*(1-a))/n; B=(c[2]*a+B*A2*(1-a))/n; A2=n; };
+      if(lab[j]>=0) pon(Cs[lab[j]],lim(0.5-sd[j]));
+      if(line>0){ let a=lim(line*0.5-sd[j]+0.5)*lim(line+sd[j]+0.5); if(sd[j]<0) a=Math.max(a,lim(wIn-dIn[j]+0.5)); pon(lc,a); }
+      out[k]=R; out[k+1]=G; out[k+2]=B; out[k+3]=Math.round(A2*255); }
+    return {d:out,W:W2,H:H2,n:Cs.length,crece:W2-W0};
   }
-  function stkUI(){ ['bgStkN','bgStkLine','bgStkBrd'].forEach(id=>{ const o=$(id+'Out'); if(o) o.textContent=$(id).value; }); }
-  ['bgStkN','bgStkLine','bgStkBrd'].forEach(id=>$(id).addEventListener('input',stkUI));
+  function stkUI(){ ['bgStkN','bgStkLine','bgStkBrd','bgStkSm'].forEach(id=>{ const o=$(id+'Out'); if(o) o.textContent=$(id).value; }); }
+  ['bgStkN','bgStkLine','bgStkBrd','bgStkSm'].forEach(id=>$(id).addEventListener('input',stkUI));
   $('bgStk').addEventListener('click',async()=>{
     if(!BG.src){ bgToast('Elige primero una imagen.'); return; }
     const b=$('bgStk'); b.disabled=true; const old=b.textContent; b.textContent='Haciendo la pegatina…'; await new Promise(r=>setTimeout(r,30));
@@ -5544,11 +5539,11 @@ window.krAsk=function(msg,o){ o=o||{};
         const c0=document.createElement('canvas'); c0.width=W0; c0.height=H0; c0.getContext('2d').putImageData(new ImageData(src,W0,H0),0,0);
         const L=await krLin.lineas(c0,est,Math.min(1024,Math.max(W0,H0)));
         ai=L.c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W0,H0).data; b.textContent='Haciendo la pegatina…'; }
-      const r=stkMake(src,W0,H0,{n:bgVal('bgStkN'),line:bgVal('bgStkLine'),border:bgVal('bgStkBrd'),lineCol:$('bgStkDark').checked?'#1c1a17':null,ai});
+      const r=stkMake(src,W0,H0,{n:bgVal('bgStkN'),line:bgVal('bgStkLine'),border:bgVal('bgStkBrd'),suave:bgVal('bgStkSm'),lineCol:$('bgStkDark').checked?'#1c1a17':null,ai});
       const prev={src:BG.src,keep:BG.keep,orig:BG.orig,W:BG.W,H:BG.H,name:BG.name,undo:BG.undo,redo:BG.redo};
       const c=document.createElement('canvas'); c.width=r.W; c.height=r.H; c.getContext('2d').putImageData(new ImageData(r.d,r.W,r.H),0,0);
       bgSetImage(c,BG.name); BG.stkPrev=prev; $('bgStkUndo').hidden=false; if(window.bgPane) bgPane('img');
-      bgToast(`Estilo pegatina: ${r.n} colores, contorno y borde blanco. Si no te gusta, «Quitar el estilo pegatina». Para cortarla: «Llevar a Vectorizar» o a Componer.`);
+      bgToast(`Estilo pegatina: ${r.n} colores, contorno y borde blanco. Si no te gusta, «Quitar el estilo pegatina». Para cortarla: «Llevar a Componer con su corte».`);
     }catch(e){ console.error(e); bgToast('No se pudo: '+(e.message||e)); }
     finally{ b.disabled=false; b.textContent=old; }
   });
@@ -7300,6 +7295,18 @@ window.krAsk=function(msg,o){ o=o||{};
       showPage('ed'); edAddSource(im, BG.name+' sin fondo'); }
     catch(e){ bgToast(e.message); }
   });
+
+  // ---------- (1.76) línea de corte de una pegatina: su borde de fuera, alisado y un pelo hacia dentro (así no asoma papel sin blanco) ----------
+  async function stkCorte(L,dentro){ if(!CL()) throw new Error('No se pudo preparar la herramienta de formas.'); const C=CL(), PG=C.EndType.etClosedPolygon, k=bsPx(0.4), d=bsPx(dentro===undefined?0.3:dentro);
+    let Z=bsOuter(await bqRegion(L,new Set())); if(!Z.length) throw new Error('No encontré nada visible en la pegatina.');
+    Z=bqOffset(Z,k,PG); Z=bqOffset(Z,-2*k,PG); Z=bqOffset(Z,k-d,PG); Z=bsOuter(Z);
+    const N=edRingsToLayer(Z,{bname:'Corte de la pegatina ✂',cut:true,p:{fill:{t:'solid',c1:'#ffffff',c2:'#f2a541',c3:'#1f4e5f',three:false,ang:0},sw:0,sc:'#1c1a17'}}); if(!N) throw new Error('La pegatina es demasiado pequeña para sacarle el corte.');
+    const i=ED.layers.indexOf(L); if(L.fold){ N.fold=L.fold; N.foldName=L.foldName; } ED.layers.splice(i,0,N); return N; }
+  $('bgStkEd').addEventListener('click',async()=>{ if(!BG.out) return; const b=$('bgStkEd'); b.disabled=true;
+    try{ let L; if(BG.edLink){ const id=BG.edLink.id; $('bgBackEd').click(); L=edById(id)||edSelL(); } else { const q=await bgBlob(), u=URL.createObjectURL(q.blob), im=await loadImg(u); URL.revokeObjectURL(u); showPage('ed'); edAddSource(im,'Pegatina '+BG.name); L=edSelL(); }
+      edFlush(); edBefore(); const N=await stkCorte(L); ED.sel=N.id; ED.msel=new Set([L.id]); edFlush(); edKeepMulti=true; edSelChanged(); edKeepMulti=false; edDraw();
+      const q=edPBox(N.p), m=v=>String(Math.round(v*N.s*25.4/ED.ppi*10)/10).replace('.',','); edToast(`Pegatina con su línea de corte (✂), de ${m(q.x1-q.x0)} × ${m(q.y1-q.y0)} mm. Las dos quedan elegidas: agrándalas juntas y sácalas con «Exportar para láser + eufyMake».`); }
+    catch(e){ console.error(e); ($('pageEd').hidden?bgToast:edToast)('No se pudo: '+(e.message||e)); } finally{ b.disabled=false; } });
 
   // ---------- acciones sobre la capa elegida ----------
   function edDup(){
@@ -13007,6 +13014,34 @@ window.krAsk=function(msg,o){ o=o||{};
     return mcpSetSrc(L,c,`Fondo quitado con IA en ${((performance.now()-t0)/1000).toFixed(1)} s: se quitó el ${Math.round(k/M.length*100)} % de la imagen (capa ${L.id})`+(cl?`, con el color del borde limpio (${cl} px)`:'')+`. Mira el resultado con captura: si partes claras del objeto (botones, brillos) quedaron medio transparentes, deshacer y usar recortar_objeto. «deshacer» lo deja como estaba.`+
       (ED.bg!=='trans'?' Ojo: el lienzo tiene fondo; para verlo transparente, cambiar_lienzo con fondo «transparente».':''));
   };
+  // (1.76) Retocar para los asistentes: pegatina, líneas y ampliar, sobre una capa de imagen y sin moverla de sitio
+  function mcpImgVista(a,max){ const {L}=mcpImgLayer(a), C=edSrc(L); if(!C) throw mcpErr('No encuentro la imagen de esa capa.'); const k=Math.min(1,(max||4096)/Math.max(C.c.width,C.c.height)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(C.c.width*k)); c.height=Math.max(1,Math.round(C.c.height*k)); const g=c.getContext('2d',{willReadFrequently:true}); g.imageSmoothingQuality='high'; g.drawImage(C.c,0,0,c.width,c.height); return {L,c,s:L.s*C.w/c.width}; }
+  function mcpImgPon(L,c,s){ const sid=++edSrcSeq; EDSRC.set(sid,c); edFlush(); edBefore(); delete L.mask; delete L.fx; Object.assign(L,{src:sid,s:+s.toFixed(5),crop:{l:0,r:0,t:0,b:0},adj:{br:0,ct:0,sat:0}}); if(BG.edLink && BG.edLink.id===L.id){ BG.edLink=null; bgSyncLink(); } }
+  async function mcpModelo(M,arg,que){ if(!M) throw mcpErr(`La IA de ${que} no está disponible.`); if(await M.listo(arg)) return; const mb=Math.max(1,Math.round(await M.mbFaltan(arg)));
+    if(!(await krAsk(`Un asistente quiere usar la IA de ${que}: hay que descargar una vez el modelo (unos ${mb} MB). Después funciona sin internet. ¿Descargarlo ahora?`,{ok:'Descargar',no:'Ahora no'}))) throw mcpErr(`El usuario no quiso descargar ahora el modelo de IA (unos ${mb} MB, una sola vez). Pregúntale si quiere hacerlo.`); }
+  MCP.estilo_pegatina=async a=>{
+    const V=mcpImgVista(a,2400), {L,c}=V, W=c.width, H=c.height, est={entre_colores:'',ia_finas:'fino',ia_boceto:'boceto'}[a.lineas_de_dentro===undefined?'entre_colores':a.lineas_de_dentro]; if(est===undefined) throw mcpErr('«lineas_de_dentro» puede ser entre_colores, ia_finas o ia_boceto.');
+    const d=c.getContext('2d').getImageData(0,0,W,H).data; let op=0; for(let i=3;i<d.length;i+=4) if(d[i]>=128) op++; const entera=op/(W*H)>0.985;
+    const o={n:mcpNum(a,'colores',2,16)??6,line:mcpNum(a,'contorno',0,12)??4,border:mcpNum(a,'borde_blanco',0,12)??5,suave:mcpNum(a,'suavidad',0,10)??5,lineCol:a.contorno_negro===false?null:'#1c1a17'};
+    if(est){ await mcpModelo(window.krLin,est,'dibujo de líneas'); edToast('Asistente: dibujando las líneas con IA…'); o.ai=(await krLin.lineas(c,est,Math.min(1024,Math.max(W,H)))).c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data; }
+    edToast('Asistente: haciendo la pegatina…'); await new Promise(r=>setTimeout(r,30)); let q; try{ q=stkMake(d,W,H,o); }catch(e){ throw mcpErr(e.message||String(e)); }
+    const cv=document.createElement('canvas'); cv.width=q.W; cv.height=q.H; cv.getContext('2d').putImageData(new ImageData(q.d,q.W,q.H),0,0);
+    mcpImgPon(L,cv,V.s); let N=null; const corte=a.linea_de_corte!==false; if(corte) try{ N=await stkCorte(L); }catch(e){ edFlush(); edSelChanged(); throw mcpErr('La pegatina está hecha, pero no su línea de corte: '+(e.message||e)); }
+    ED.sel=L.id; ED.msel=new Set(); edFlush(); edSelChanged(); edDraw(); const B=edInkBox(L), sale=B&&(B.x0<-1||B.y0<-1||B.x1>ED.W+1||B.y1>ED.H+1); edToast('Asistente: pegatina hecha');
+    return `Pegatina hecha en la capa ${L.id}: ${q.n} colores${o.line?', contorno':''}${o.border?' y borde blanco':''}. ${B?`Mide ${pxMm(B.x1-B.x0)} × ${pxMm(B.y1-B.y0)} mm. `:''}`+(N?`Línea de corte ✂: capa ${N.id} (si cambias el tamaño o el sitio, hazlo con las dos). Para la láser y la eufyMake: exportar con formato laser_eufymake. `:'')+
+      (entera?'OJO: la imagen no tenía el fondo quitado, así que la pegatina es el rectángulo entero; seguramente querrás deshacer, quitar_fondo y repetir. ':'')+(sale?'Se sale del lienzo: agranda el lienzo o achica las dos capas. ':'')+(Math.max(W,H)<500?'La imagen es pequeña: con ampliar_imagen antes, saldría más nítida. ':'')+'Mírala con captura; «deshacer» lo deja como estaba.'; };
+  MCP.pasar_a_lineas=async a=>{
+    const est=String(a.estilo||'fino'); if(!['fino','boceto'].includes(est)) throw mcpErr('«estilo» puede ser fino o boceto.'); const V=mcpImgVista(a,4096), {L,c}=V, k=mcpNum(a,'intensidad',0,100)??50, W=c.width, H=c.height; await mcpModelo(window.krLin,est,'dibujo de líneas'); edToast('Asistente: pasando a líneas con IA…');
+    const q=await krLin.lineas(c,est,a.mas_detalle?1024:640).catch(e=>{ throw mcpErr('No se pudo pasar a líneas: '+(e.message||e)); }), raw=q.c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data, al=c.getContext('2d').getImageData(0,0,W,H), d=al.data, gam=Math.pow(2,(50-k)/25), white=a.fondo_blanco===true;
+    for(let i=0;i<d.length;i+=4){ let dk=1-raw[i]/255; dk=dk<=0.04?0:Math.min(1,Math.pow((dk-0.04)/0.96,gam)*(1+k/200)); const ve=d[i+3]/255; dk*=ve; if(white){ d[i]=d[i+1]=d[i+2]=Math.round(255*(1-dk)); } else { d[i]=d[i+1]=d[i+2]=28; d[i+3]=Math.round(255*dk); } }
+    c.getContext('2d').putImageData(al,0,0); mcpImgPon(L,c,V.s); edFlush(); edSelChanged(); edDraw(); edToast('Asistente: pasada a líneas');
+    return `Capa ${L.id} pasada a líneas (${est}, ${q.s} s)${white?', con fondo blanco':', solo las líneas sobre transparente'}. Para grabarla: vectorizar con id_capa ${L.id} y modo lineas o grabado. Si salen pocas líneas, deshacer y repetir con más «intensidad» o «mas_detalle». «deshacer» la deja como estaba.`; };
+  MCP.ampliar_imagen=async a=>{
+    const {L,S0}=mcpImgLayer(a), f=mcpNum(a,'veces',2,4)??4, modo=a.mas_nitida?'nitida':'rapida'; if(f!==2&&f!==4) throw mcpErr('«veces» puede ser 2 o 4.'); if(!window.krAmp) throw mcpErr('La IA de ampliar no está disponible.');
+    if(Math.max(S0.width,S0.height)>krAmp.MAXIN[modo]) throw mcpErr(`La imagen ya es grande (${S0.width} × ${S0.height} px): ampliar es para imágenes de hasta ${krAmp.MAXIN[modo]} px de lado. No hace falta.`);
+    await mcpModelo(window.krAmp,modo,'ampliar'); const {c}=mcpSrcData(S0), t=performance.now(), q=await krAmp.ampliar(c,f,(p,tx)=>edToast(`Asistente: ampliando… ${Math.round(p*100)} %`),()=>false,modo).catch(e=>{ throw mcpErr('No se pudo ampliar: '+(e.message||e)); });
+    const s=L.s*S0.width/q.width; mcpSetSrc(L,q,''); L.s=+s.toFixed(5); if(L.mask){ const m=q.width/S0.width; edFlat(L.mask.pts).forEach(p=>['x','y','ix','iy','ox','oy'].forEach(z=>{ if(p[z]!==undefined) p[z]*=m; })); if(L.mask.f) L.mask.f*=m; } edFlush(); edSelChanged(); edDraw(); edToast('Asistente: imagen ampliada');
+    return `Imagen de la capa ${L.id} ampliada ×${f} con IA: de ${S0.width} × ${S0.height} a ${q.width} × ${q.height} px (${Math.round((performance.now()-t)/1000)} s). En el lienzo sigue del mismo tamaño y en su sitio, pero más nítida. «deshacer» la deja como estaba.`; };
   MCP.recortar_objeto=async a=>{
     const {L,S0}=mcpImgLayer(a), P=Array.isArray(a.puntos)?a.puntos:[];
     if(!P.length) throw mcpErr('Falta «puntos»: al menos uno encima del objeto, en mm del lienzo (mira dónde está con captura).');
@@ -13270,7 +13305,7 @@ window.krAsk=function(msg,o){ o=o||{};
     anadir_texto:'añade un texto',anadir_forma:'añade una forma',anadir_imagen:'añade una imagen',cambiar_capa:'cambia una capa',duplicar_capa:'duplica una capa',borrar_capas:'borra capas',
     ordenar_capa:'cambia el orden',anadir_fondo:'pone un fondo',combinar_formas:'combina formas',exportar:'exporta',guardar_proyecto:'guarda el proyecto',abrir_proyecto:'abre un proyecto',deshacer:'deshace',rehacer:'rehace',
     lista_de_plantillas:'mira las plantillas',crear_plantilla:'crea una pieza con una plantilla',editar_plantilla:'cambia una plantilla',pieza_para_cortar:'hace la base para cortar',
-    quitar_fondo:'quita el fondo con IA',recortar_objeto:'recorta un objeto con IA',colocar_en_plancha:'coloca las piezas en la plancha',vectorizar:'vectoriza una imagen',exportar_vectorizado:'guarda lo vectorizado',vectorizar_a_componer:'lleva lo vectorizado a Componer',vista_3d:'mira la pieza en 3D',crear_patron:'hace un patrón',anadir_pdf:'trae un PDF',anadir_dibujo:'trae un dibujo',convertir_archivos:'convierte archivos'};
+    estilo_pegatina:'hace una pegatina',pasar_a_lineas:'pasa una imagen a líneas',ampliar_imagen:'amplía una imagen con IA',quitar_fondo:'quita el fondo con IA',recortar_objeto:'recorta un objeto con IA',colocar_en_plancha:'coloca las piezas en la plancha',vectorizar:'vectoriza una imagen',exportar_vectorizado:'guarda lo vectorizado',vectorizar_a_componer:'lleva lo vectorizado a Componer',vista_3d:'mira la pieza en 3D',crear_patron:'hace un patrón',anadir_pdf:'trae un PDF',anadir_dibujo:'trae un dibujo',convertir_archivos:'convierte archivos'};
   let mcpQueue=Promise.resolve();
   window.__krafstiMCP={
     nombres:Object.keys(MCP),
@@ -14656,9 +14691,10 @@ ksExtras169Init();
       {el:'#bgDrop', go:['#tabBg','#pageBg .ptabs [data-pane=img]'], tx:'Trae la foto o el dibujo.'},
       {el:'#bgAI', go:['#pageBg .ptabs [data-pane=tool]'], tx:'Primero quita el fondo (<b>Quitar fondo con IA</b>), para que el borde blanco siga la figura y no el rectángulo de la foto.'},
       {el:'#bgStkN', go:['#pageBg .ptabs [data-pane=img]'], tx:'En Imagen, <b>Estilo pegatina</b>: «Colores» dice con cuántos colores planos queda (pocos = más de dibujo), «Grosor del contorno» la línea oscura y «Borde blanco» el margen de alrededor.'},
+      {el:'#bgStkSm', tx:'<b>Contorno más suave</b> quita dientes y picos y redondea los entrantes: súbelo si la láser tiene que hacer muchos recovecos.'},
       {el:'#bgStkSrc', tx:'En «Líneas de dentro» puedes elegir <b>Dibujadas con IA</b>: en vez de una raya entre cada color, la IA dibuja las líneas de la figura (ojos, pelo, pliegues), como un dibujo hecho a mano.'},
       {el:'#bgStk', tx:'Pulsa <b>Aplicar estilo pegatina</b>. Si no te gusta, «Quitar el estilo pegatina», cambia las barras y vuelve a aplicarlo.'},
-      {el:'#bgDl', go:['#pageBg .ptabs [data-pane=save]'], tx:'Guárdala o llévala a <b>Vectorizar</b> o a <b>Componer</b>: el borde de fuera es la línea de corte.'}]},
+      {el:'#bgStkEd', miss:'Este botón sale después de aplicar el estilo pegatina.', tx:'<b>Llevar a Componer con su corte</b>: la pegatina llega con su línea de corte ✂ ya puesta en el borde blanco. Allí dale su tamaño y pulsa <b>Exportar para láser + eufyMake</b>.'}]},
     {t:'Elegir un objeto tocándolo', d:'Retocar: la IA marca el objeto que tocas (una persona, un animal, una taza…) para quedarte solo con él o quitarlo', s:[
       {el:'#bgDrop', go:['#tabBg','#pageBg .ptabs [data-pane=img]'], tx:'Trae la foto (o, desde Componer, «Retocar esta capa»).'},
       {el:'label[for=bt-sam]', go:['#pageBg .ptabs [data-pane=tool]'], tx:'En Herramienta, elige <b>✨ Tocar objeto</b>. La primera vez descarga el modelo (unos 20 MB, una sola vez); luego mira la imagen unos segundos.'},

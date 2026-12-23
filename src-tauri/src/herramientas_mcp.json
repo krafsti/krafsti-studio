@@ -1220,6 +1220,122 @@
   }
  },
  {
+  "name": "estilo_pegatina",
+  "title": "Convertir una imagen en pegatina",
+  "description": "Convierte una capa de imagen en una pegatina: colores planos, contorno oscuro, borde blanco liso alrededor y su línea de corte ✂. Con una foto, primero quitar_fondo o recortar_objeto (si no, sale el rectángulo entero). Pasos típicos: anadir_imagen, quitar_fondo, estilo_pegatina, y exportar con formato laser_eufymake. No mueve la capa.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer",
+     "description": "Id de la capa de imagen."
+    },
+    "colores": {
+     "type": "number",
+     "description": "Cuántos colores planos: 2 a 16 (6). Pocos = más de dibujo; para una cara, 8 a 12."
+    },
+    "contorno": {
+     "type": "number",
+     "description": "Grosor de la línea oscura: 0 a 12 (4); 0 = sin contorno."
+    },
+    "borde_blanco": {
+     "type": "number",
+     "description": "Ancho del borde blanco: 0 a 12 (5)."
+    },
+    "suavidad": {
+     "type": "number",
+     "description": "Cuánto se alisa y redondea el contorno: 0 a 10 (5). Más = más fácil de cortar."
+    },
+    "contorno_negro": {
+     "type": "boolean",
+     "description": "true (por defecto): casi negro; false: el color más oscuro del dibujo."
+    },
+    "lineas_de_dentro": {
+     "type": "string",
+     "enum": [
+      "entre_colores",
+      "ia_finas",
+      "ia_boceto"
+     ],
+     "description": "entre_colores por defecto; ia_*: las dibuja la IA (ojos, pelo, pliegues). La primera vez pide descargar el modelo."
+    },
+    "linea_de_corte": {
+     "type": "boolean",
+     "description": "Poner la línea de corte ✂ (true por defecto)."
+    }
+   },
+   "required": [
+    "id"
+   ]
+  }
+ },
+ {
+  "name": "pasar_a_lineas",
+  "title": "Pasar una imagen a dibujo de líneas con IA",
+  "description": "Pasa una foto o dibujo a líneas, como hecho a lápiz, con IA: para grabar con la láser (después, vectorizar con id_capa), colorear o calcar. La primera vez la aplicación pide descargar el modelo.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer",
+     "description": "Id de la capa de imagen."
+    },
+    "estilo": {
+     "type": "string",
+     "enum": [
+      "fino",
+      "boceto"
+     ],
+     "description": "fino por defecto."
+    },
+    "intensidad": {
+     "type": "number",
+     "description": "0 a 100 (50): más = más trazo."
+    },
+    "mas_detalle": {
+     "type": "boolean",
+     "description": "Más detalle, pero más lenta."
+    },
+    "fondo_blanco": {
+     "type": "boolean",
+     "description": "true: con fondo blanco; si no, solo las líneas sobre transparente."
+    }
+   },
+   "required": [
+    "id"
+   ]
+  }
+ },
+ {
+  "name": "ampliar_imagen",
+  "title": "Ampliar una imagen con IA",
+  "description": "Hace más nítida una imagen pequeña o borrosa (hasta 1024 px de lado) con IA, sin cambiar su tamaño en el lienzo: logos, dibujos y textos, mejor que fotos. Conviene antes de estilo_pegatina o vectorizar. La primera vez la aplicación pide descargar el modelo.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer",
+     "description": "Id de la capa de imagen."
+    },
+    "veces": {
+     "type": "integer",
+     "enum": [
+      2,
+      4
+     ],
+     "description": "4 por defecto."
+    },
+    "mas_nitida": {
+     "type": "boolean",
+     "description": "Algo más de detalle, unas 8 veces más lenta."
+    }
+   },
+   "required": [
+    "id"
+   ]
+  }
+ },
+ {
   "name": "colocar_en_plancha",
   "title": "Colocar las piezas en la plancha",
   "description": "Coloca todas las piezas (cada carpeta o grupo de capas que se pisan) en filas dentro de una plancha de material, sin pisarse, y hace del lienzo la plancha. Después se exporta toda la plancha (laser_eufymake con toda_la_plancha) y la plantilla de colocación para la eufyMake.",
