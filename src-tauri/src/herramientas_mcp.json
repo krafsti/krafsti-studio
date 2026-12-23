@@ -462,6 +462,35 @@
   }
  },
  {
+  "name": "anadir_pdf",
+  "title": "Traer una página de un PDF",
+  "description": "Trae a Componer una página de un PDF del ordenador: como imagen (la página tal cual) o como dibujo editable (solo las figuras, para cortar o cambiar; sin fotos ni textos sin pasar a curvas). Dice cuántas páginas tiene.",
+  "inputSchema": {
+   "type": "object",
+   "required": [
+    "ruta"
+   ],
+   "properties": {
+    "ruta": {
+     "type": "string",
+     "description": "Ruta completa del PDF."
+    },
+    "pagina": {
+     "type": "number",
+     "description": "Qué página (1 si no se dice)."
+    },
+    "como": {
+     "type": "string",
+     "enum": [
+      "imagen",
+      "dibujo"
+     ],
+     "description": "imagen si no se dice."
+    }
+   }
+  }
+ },
+ {
   "name": "anadir_fondo",
   "title": "Poner un fondo",
   "description": "Pone (o cambia) el fondo: una capa que llena todo el lienzo (rectangular o redondo), va detrás de todo y sigue al lienzo si cambia de tamaño. De un color o con un degradado.",
@@ -1319,6 +1348,92 @@
       "lado"
      ],
      "description": "Desde dónde se mira (normal: en diagonal)."
+    }
+   }
+  }
+ },
+ {
+  "name": "convertir_archivos",
+  "title": "Convertir archivos",
+  "description": "Cambia el formato de uno o muchos archivos del ordenador y los guarda, sin tocar los originales ni el diseño abierto: fotos de iPhone (HEIC), JPG, PNG, WEBP, SVG y PDF a jpg, png, pdf, webp, tiff, bmp, gif o ico. Sirve para juntar fotos en un PDF, sacar las páginas de un PDF como imágenes, aligerar fotos y quitarles los datos ocultos (ubicación GPS), que se quitan siempre. No pisa archivos que ya existan.",
+  "inputSchema": {
+   "type": "object",
+   "required": [
+    "rutas",
+    "formato"
+   ],
+   "properties": {
+    "rutas": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Rutas completas de los archivos (hasta 200). En un PDF, el orden de las páginas."
+    },
+    "formato": {
+     "type": "string",
+     "enum": [
+      "jpg",
+      "png",
+      "pdf",
+      "webp",
+      "tiff",
+      "bmp",
+      "gif",
+      "ico"
+     ]
+    },
+    "carpeta": {
+     "type": "string",
+     "description": "Dónde guardar. Sin decirlo, en la carpeta del primer archivo."
+    },
+    "lado_max_px": {
+     "type": "number",
+     "description": "Reduce la imagen si su lado mayor pasa de esto."
+    },
+    "peso_max_mb": {
+     "type": "number",
+     "description": "jpg y webp: peso máximo de cada archivo."
+    },
+    "calidad": {
+     "type": "number",
+     "description": "jpg, webp y pdf: 10 a 100 (92)."
+    },
+    "ppp": {
+     "type": "number",
+     "description": "Puntos por pulgada que lleva escritos el archivo (png, jpg, tiff, bmp)."
+    },
+    "ppp_de_pdf_y_svg": {
+     "type": "number",
+     "description": "Resolución al pasar un PDF o un SVG a imagen (300)."
+    },
+    "paginas": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "De un PDF, qué páginas (todas si no se dice)."
+    },
+    "un_solo_pdf": {
+     "type": "boolean",
+     "description": "A pdf: todo en un archivo (sí si no se dice) o uno por foto."
+    },
+    "nombre_pdf": {
+     "type": "string",
+     "description": "Nombre del PDF que las junta."
+    },
+    "hoja": {
+     "type": "string",
+     "enum": [
+      "foto",
+      "carta",
+      "a4"
+     ],
+     "description": "A pdf: tamaño de la hoja (foto = a la medida de cada una)."
+    },
+    "fondo": {
+     "type": "string",
+     "description": "#rrggbb para lo transparente en jpg, pdf y bmp (blanco)."
     }
    }
   }

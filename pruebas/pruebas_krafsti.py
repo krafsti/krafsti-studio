@@ -27,6 +27,7 @@ TEST.write_text(src.replace(MARK, HOOK + MARK, 1), encoding='utf-8')
 
 OK, FAIL, NET, ERRS = [], [], [], []
 IA_DIR = HTML.parent / 'ia'; IA_URL = 'https://krafsti.github.io/krafsti-studio/ia/'; IA_PEDIDOS = []
+HEIC_URL = 'https://krafsti.github.io/krafsti-studio/heic/'; HEIC_PEDIDOS = []
 PDF_DIR = HTML.parent / 'pdf'; PDF_URL = 'https://krafsti.github.io/krafsti-studio/pdf/'; PDF_PEDIDOS = []
 COLOR_DIR = HTML.parent / 'color'; COLOR_URL = 'https://krafsti.github.io/krafsti-studio/color/'; COLOR_PEDIDOS = []
 FIX = pathlib.Path(__file__).resolve().parent   # dibujos de prueba (adorno.svg, adorno.pdf)
@@ -42,6 +43,8 @@ async def route(r):
         IA_PEDIDOS.append(u[len(IA_URL):]); return await r.fulfill(status=200, path=str(IA_DIR / u[len(IA_URL):]), headers={'access-control-allow-origin': '*'})
     if u.startswith(PDF_URL) and (PDF_DIR / u[len(PDF_URL):]).is_file():   # (1.39) el lector de PDF, desde la carpeta pdf/
         PDF_PEDIDOS.append(u[len(PDF_URL):]); return await r.fulfill(status=200, path=str(PDF_DIR / u[len(PDF_URL):]), headers={'access-control-allow-origin': '*'})
+    if u.startswith(HEIC_URL) and (HTML.parent / 'heic' / u[len(HEIC_URL):]).is_file():   # (1.72) el lector de HEIC
+        HEIC_PEDIDOS.append(u[len(HEIC_URL):]); return await r.fulfill(status=200, path=str(HTML.parent / 'heic' / u[len(HEIC_URL):]), headers={'access-control-allow-origin': '*'})
     if u.startswith(COLOR_URL) and (COLOR_DIR / u[len(COLOR_URL):]).is_file():   # (1.43) el motor de color y los perfiles, desde la carpeta color/
         COLOR_PEDIDOS.append(u[len(COLOR_URL):]); return await r.fulfill(status=200, path=str(COLOR_DIR / u[len(COLOR_URL):]), headers={'access-control-allow-origin': '*'})
     NET.append(u); await r.abort()
@@ -1745,6 +1748,50 @@ async def main():
             r = await T("()=>{ const c=__T.edRender(false); return __T.ED.layers.some(x=>x.ref) && c.getContext('2d').getImageData(0,0,c.width,c.height).data.every((v,i)=>i%4!==3||v===0); }")
             check('el escaneo de referencia no sale en lo que se guarda', r)
             pg.remove_listener('dialog', dlg3); await clear()
+
+        # ---------- (1.72) Convertir ----------
+        print('Convertir'); import base64 as _b64, io as _io2, zipfile as _zip, pikepdf as _pk
+        from PIL import Image as _Im
+        async def espera():
+            await pg.wait_for_function("()=>{ const L=__T.CV.items; return L.length && L.every(i=>i.out||i.err); }", timeout=60000)
+        B64 = "async b=>{ const u=new Uint8Array(await b.arrayBuffer()); let s=''; for(let i=0;i<u.length;i+=8000) s+=String.fromCharCode(...u.subarray(i,i+8000)); return btoa(s); }"
+        async def sal(k=0): return _b64.b64decode(await ev("async()=>await (" + B64 + ")(__T.CV.items[%d].out.blob)" % k))
+        await clear(); await pg.click('#tabConv')
+        await pg.set_input_files('#cFile', files=[{'name': 'IMG_0001.HEIC', 'mimeType': '', 'buffer': (FIX / 'iphone.heic').read_bytes()}, {'name': 'IMG_0002.heic', 'mimeType': 'image/heic', 'buffer': (FIX / 'iphone.heic').read_bytes()}])
+        await pg.wait_for_function("()=>__T.CV.items.length===2 || document.getElementById('krAskDlg').open", timeout=30000)
+        if await ev("()=>document.getElementById('krAskDlg').open"): await ev("()=>document.querySelector('#krAskDlg .primary').click()")
+        await pg.wait_for_function("()=>__T.CV.items.length===2", timeout=30000); await pg.click('[data-cv=iphone]'); await espera(); i = _Im.open(_io2.BytesIO(await sal())); i.load()
+        r = await ev("()=>({n:__T.CV.items.map(i=>i.out&&i.out.name),err:__T.CV.items.map(i=>i.err),txt:document.querySelector('.cinfo').textContent})"); q = i.convert('RGB').getpixel((100, 100)), i.convert('RGB').getpixel((600, 100))
+        check('(1.72) HEIC de iPhone a JPG: colores y medida bien, avisa de la ubicación y la quita; el lector se baja una vez', r['n'] == ['IMG_0001.jpg', 'IMG_0002.jpg'] and i.format == 'JPEG' and i.size == (640, 480) and q[0][0] > 190 and q[1][2] > 170 and 'ubicación' in r['txt'] and b'Exif' not in await sal() and sorted(HEIC_PEDIDOS) == ['libheif.js', 'libheif.wasm'], [r, i.size, q, HEIC_PEDIDOS])
+        r = _zip.ZipFile(_io2.BytesIO(_b64.b64decode(await ev("async()=>await (" + B64 + ")(await __T.cvZip(__T.CV.items.map(i=>({out:{...i.out,name:'a.jpg'}}))))")))); check('(1.72) .zip con todos, sin nombres repetidos', r.namelist() == ['a.jpg', 'a (2).jpg'] and r.testzip() is None, r.namelist())
+        await pg.click('#cClear'); GPS = {'name': 'foto.jpg', 'mimeType': 'image/jpeg', 'buffer': (FIX / 'con_gps.jpg').read_bytes()}
+        await pg.set_input_files('#cFile', files=[GPS]); await espera(); d = await sal(); i = _Im.open(_io2.BytesIO(d)); r = await ev("()=>[__T.CV.items[0].out.name,__T.CV.items[0].gps]")
+        check('(1.72) JPG: sin GPS ni Exif, conserva sus 240 ppp y no pisa el original', not i.getexif() and b'Prueba' not in d and round(i.info['dpi'][0]) == 240 and r == ['foto_convertida.jpg', True], [r, i.info.get('dpi')])
+        ruido = _Im.effect_noise((2400, 1800), 90).convert('RGB'); bf = _io2.BytesIO(); ruido.save(bf, 'JPEG', quality=97); await pg.click('#cClear')
+        await pg.set_input_files('#cFile', files=[{'name': 'grande.jpg', 'mimeType': 'image/jpeg', 'buffer': bf.getvalue()}]); await pg.fill('#cPeso', '0.5'); await espera(); d = await sal(); i = _Im.open(_io2.BytesIO(d)); i.load()
+        check('(1.72) peso máximo: de %.1f MB a menos de 0,5' % (len(bf.getvalue()) / 1048576), 100000 < len(d) <= 524288 and abs(i.width / i.height - 4 / 3) < 0.01, [len(d), i.size]); await pg.fill('#cPeso', '')
+        await pg.click('#cClear'); lo = _Im.new('RGBA', (301, 150), (0, 0, 0, 0)); lo.paste((210, 40, 40, 255), (0, 0, 150, 150)); lo.paste((30, 90, 200, 255), (150, 0, 250, 150)); bf = _io2.BytesIO(); lo.save(bf, 'PNG'); await pg.set_input_files('#cFile', files=[{'name': 'logo.png', 'mimeType': 'image/png', 'buffer': bf.getvalue()}]); await pg.fill('#cPpp', '300'); res = {}
+        for f in ('tiff', 'bmp', 'gif', 'ico', 'webp', 'png'):
+            await pg.click('label[for=cf-%s]' % f); await espera(); i = _Im.open(_io2.BytesIO(await sal())); fm = i.format; tam = i.size; dp = i.info.get('dpi'); ico = sorted(i.info.get('sizes', [])) if f == 'ico' else None; i.load(); i = i.convert('RGBA'); w = i.width; m = i.height // 2; res[f] = [fm, tam, i.getpixel((w // 4, m)), i.getpixel((int(w * .65), m)), i.getpixel((w - 3, m)), dp and round(float(dp[0])), ico and len(ico)]
+        ok = all(abs(v[2][0] - 210) < 12 and v[2][1] < 60 and abs(v[3][2] - 200) < 12 for v in res.values()) and [res[k][0] for k in ('tiff', 'bmp', 'gif', 'ico')] == ['TIFF', 'BMP', 'GIF', 'ICO'] and all(res[k][1] == (301, 150) for k in ('tiff', 'bmp', 'gif', 'png')) and all(res[k][4][3] == 0 for k in ('tiff', 'gif', 'ico', 'webp', 'png')) and res['bmp'][4][:3] == (255, 255, 255) and [res[k][5] for k in ('tiff', 'bmp', 'png')] == [300, 300, 300] and res['ico'][6] == 6
+        check('(1.72) TIFF, BMP, GIF, ICO, WEBP y PNG se abren bien fuera: colores, transparencia y ppp', ok, res)
+        await pg.fill('#cPpp', ''); await pg.click('#cClear'); ft = _Im.open(FIX / 'con_gps.jpg'); bf = _io2.BytesIO(); ft.save(bf, 'PNG'); await pg.click('label[for=cf-gif]'); await pg.set_input_files('#cFile', files=[{'name': 'f.png', 'mimeType': 'image/png', 'buffer': bf.getvalue()}]); await espera(); i = _Im.open(_io2.BytesIO(await sal())).convert('RGB'); px = _Im.effect_noise((900, 700), 80).convert('RGB'); bf = _io2.BytesIO(); px.save(bf, 'PNG'); await pg.set_input_files('#cFile', files=[{'name': 'r.png', 'mimeType': 'image/png', 'buffer': bf.getvalue()}]); await espera(); j = _Im.open(_io2.BytesIO(await sal(1))).convert('RGB'); dif = sum(abs(a - b) for a, b in zip(j.tobytes()[::97], px.tobytes()[::97])) / len(j.tobytes()[::97]); check('(1.72) GIF de una foto difícil: bien leído de principio a fin', i.size == (640, 480) and j.size == (900, 700) and dif < 12, dif)
+        await pg.click('#cClear'); await pg.set_input_files('#cFile', files=[GPS, {'name': 'alta.png', 'mimeType': 'image/png', 'buffer': (lambda b: (_Im.new('RGB', (300, 500), (20, 140, 60)).save(b, 'PNG'), b.getvalue())[1])(_io2.BytesIO())}]); await pg.click('[data-cv=unpdf]'); await espera(); await pg.select_option('#cHoja', 'carta'); await espera(); await ev("()=>__T.CV.items[1].card.querySelectorAll('.cact button')[1].click()")
+        pd = _pk.open(_io2.BytesIO(_b64.b64decode(await ev("async()=>await (" + B64 + ")(await __T.cvPdfTodo())")))); r = [[float(v) for v in x.MediaBox] for x in pd.pages]; t = await pg.text_content('#cAll')
+        check('(1.72) fotos en un PDF tamaño Carta, giradas según la foto y en el orden cambiado', r == [[0, 0, 612, 792], [0, 0, 792, 612]] and '2 páginas' in t and not pd.check_pdf_syntax() if hasattr(pd, 'check_pdf_syntax') else r == [[0, 0, 612, 792], [0, 0, 792, 612]] and '2 páginas' in t, [r, t])
+        await pg.click('#cClear'); await pg.set_input_files('#cFile', files=[{'name': 'folleto.pdf', 'mimeType': 'application/pdf', 'buffer': (FIX / 'tres_paginas.pdf').read_bytes()}]); await pg.wait_for_function("()=>document.getElementById('pdfDlg').open || document.getElementById('krAskDlg').open")
+        if await ev("()=>document.getElementById('krAskDlg').open"): await ev("()=>document.querySelector('#krAskDlg .primary').click()"); await pg.wait_for_selector('#pdfDlg[open]')
+        r0 = [await pg.text_content('#pdfOk'), await pg.is_visible('#pdfModo')]; await pg.click('#pdfPags [data-n="2"]'); await pg.click('#pdfOk'); await pg.click('[data-cv=paginas]'); await espera(); i = _Im.open(_io2.BytesIO(await sal(1))); r = await ev("()=>__T.CV.items.map(i=>i.out.name)")
+        check('(1.72) PDF a imágenes, eligiendo páginas', r0 == ['Traer 3 páginas', False] and r == ['folleto_pag1.jpg', 'folleto_pag3.jpg'] and abs(i.width - 600 / 72 * 198) < 2 and round(i.info['dpi'][0]) == 198, [r0, r, i.size, i.info.get('dpi')])
+        await pg.click('#cClear'); await pg.set_input_files('#cFile', files=[{'name': 'rota.heic', 'mimeType': '', 'buffer': b'nada'}, {'name': 'd.svg', 'mimeType': 'image/svg+xml', 'buffer': b'<svg xmlns="http://www.w3.org/2000/svg" width="50mm" height="25mm" viewBox="0 0 2 1"><rect width="1" height="1" fill="#0a0"/></svg>'}]); await pg.click('label[for=cf-png]'); await espera(); r = await ev("()=>__T.CV.items.map(i=>[i.err,i.out&&i.out.W,i.out&&i.out.ppp])"); check('(1.72) una dañada avisa y no para a las demás; el SVG sigue saliendo a su medida', 'HEIC' in r[0][0] and r[1][0] == '' and abs(r[1][1] - 50 / 25.4 * 198) < 2 and r[1][2] == 198, r)
+        await pg.click('#cClear'); await pg.click('#tabEd'); await pg.set_input_files('#edFile', files=[{'name': 'IMG.HEIC', 'mimeType': '', 'buffer': (FIX / 'iphone.heic').read_bytes()}]); await pg.wait_for_function("()=>__T.ED.layers.length===1", timeout=20000); r = await ev("()=>{ const L=__T.ED.layers[0], C=__T.EDSRC.get(L.src); return [L.name,C.width||C.naturalWidth]; }"); check('(1.72) una HEIC se abre directamente en Componer', r[0].startswith('IMG') and r[1] == 640, r)
+        await clear(); FI = {k: _b64.b64encode((FIX / n).read_bytes()).decode() for k, n in {'/f/IMG_1.heic': 'iphone.heic', '/f/foto.jpg': 'con_gps.jpg', '/f/folleto.pdf': 'tres_paginas.pdf'}.items()}
+        r = await pg.evaluate("""async F=>{ const A0=window.__krafstiApp, G={}, by=s=>{ const b=atob(s),u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }, M=async(n,a)=>{ const q=await window.__krafstiMCP.llamar(n,a); return [!!q.isError,q.content.map(c=>c.text||'').join(' ')]; };
+          window.__krafstiApp={readPath:async p=>{ if(!F[p]) throw new Error('no existe'); return new File([by(F[p])],p.split('/').pop()); },writePath:async(p,b)=>{ G[p]=b; },inv:async(n,a)=>{ if(!(a.ruta in F)&&!(a.ruta in G)) throw new Error('no'); return {}; },parent:p=>p.split('/').slice(0,-1).join('/'),base:p=>p.split('/').pop(),join:(a,b)=>a+'/'+b}; const o={};
+          o.a=await M('convertir_archivos',{rutas:['/f/IMG_1.heic','/f/foto.jpg'],formato:'jpg',lado_max_px:320}); o.b=await M('convertir_archivos',{rutas:['/f/IMG_1.heic'],formato:'jpg'}); o.c=await M('convertir_archivos',{rutas:['/f/IMG_1.heic','/f/foto.jpg'],formato:'pdf',nombre_pdf:'album',carpeta:'/g',hoja:'carta'}); o.d=await M('convertir_archivos',{rutas:['/f/folleto.pdf','/f/nada.png'],formato:'png',paginas:[2],ppp_de_pdf_y_svg:72});
+          o.e=await M('anadir_pdf',{ruta:'/f/folleto.pdf',pagina:2,como:'dibujo'}); o.t=__T.ED.layers.map(L=>L.type).join(); o.f=await M('anadir_pdf',{ruta:'/f/folleto.pdf',pagina:9}); o.g=await M('anadir_imagen',{ruta:'/f/IMG_1.heic'}); o.h=await M('guia',{buscar:'pasar fotos del iphone a jpg'}); o.i=await M('guia',{buscar:'pdf varias paginas'}); o.G=Object.keys(G); window.__krafstiApp=A0; return o; }""", FI)
+        check('(1.72) el asistente convierte (sin pisar nada), junta en PDF, trae páginas de un PDF y encuentra las recetas', not any(r[k][0] for k in 'abcdeg') and r['f'][0] and '3 páginas' in r['f'][1] and r['t'] == 'path,path' and r['G'] == ['/f/IMG_1.jpg', '/f/foto_convertida.jpg', '/f/IMG_1 (2).jpg', '/g/album.pdf', '/f/folleto_pag2.png'] and 'GPS' in r['a'][1] and 'nada.png' in r['d'][1] and 'iPhone' in r['h'][1] and 'página de un PDF' in r['i'][1], r)
+        await clear()
 
         # ---------- (1.71) PDF con varias páginas, fotos y textos ----------
         print('PDF')

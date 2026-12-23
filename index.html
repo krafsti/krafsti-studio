@@ -29,7 +29,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cmVjdCB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgcng9IjU2IiBmaWxsPSIjMWIxYTE3Ii8+CiAgIDxyZWN0IHg9IjU4IiB5PSI1MiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjE1MiIgcng9IjYiIGZpbGw9IiNlY2U3ZGMiLz4KICAgPHBvbHlnb24gcG9pbnRzPSIxMDQsMTI4IDE3OCw1MiAyMDQsNTIgMjA0LDc4IDEzMiwxMjgiIGZpbGw9IiMzZmIzYWMiLz4KICAgPHBvbHlnb24gcG9pbnRzPSIxMDQsMTI4IDEzMiwxMjggMjA0LDE3OCAyMDQsMjA0IDE3OCwyMDQiIGZpbGw9IiNmZjZiNTUiLz48L3N2Zz4=">
 <style>body{margin:0}</style>
-<title>Krafsti Studio · Versión 1.71</title>
+<title>Krafsti Studio · Versión 1.72</title>
 <script>try{const t=localStorage.getItem('krafsti-tema');if(['light','mid','dark'].includes(t))document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>.tmfsw{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #0004;margin:0 3px -1px 2px}</style>
 <style id="krFonts">/* Fuentes de Google Fonts (SIL Open Font License 1.1; Satisfy, Permanent Marker y Special Elite: Apache License 2.0), subconjunto latino, vía Fontsource: van dentro para que todo funcione sin internet */
@@ -350,6 +350,11 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
 .conv-empty strong{color:var(--ink);font-size:1rem}
 .conv-empty span{max-width:46ch}
 .conv-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.cvpre{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cvpre button{font-size:.82rem;line-height:1.25;padding:8px 6px}
+.seg.seg4{display:grid;grid-template-columns:repeat(4,1fr)}.seg.seg4 label{border:0!important;box-shadow:0 0 0 .5px var(--line)}
+#cHoja{width:100%;padding:8px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}#cPdfWrap{display:flex;flex-direction:column;gap:8px}
+.cvpie{position:sticky;bottom:-16px;padding-bottom:16px;margin-bottom:-16px;z-index:2;background:var(--panel);box-shadow:0 -10px 14px -10px rgba(0,0,0,.35)}.cvpie .toast:empty{display:none}.cvpie .btns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}#pageConv .field[hidden],#pageConv [hidden]{display:none}
+.cact button[hidden]{display:none}
 .citem{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .cthumb{aspect-ratio:4/3;max-width:100%;display:flex;align-items:center;justify-content:center;padding:10px;
   background-color:var(--bed);
@@ -642,7 +647,7 @@ header{position:relative}
 .pdfpags span{display:flex;align-items:center;justify-content:center;height:140px;width:100%;font-size:.76rem;color:var(--muted)}
 .pdfpags canvas{max-width:100%;max-height:140px;box-shadow:0 0 0 1px var(--line);background:#fff}
 .pdfpags button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
-.pdfmodo{margin:10px 0 14px}
+.pdfmodo{margin:10px 0 14px}.pdfmodo[hidden]{display:none}#pdfTodas{margin:8px 0 14px}#pdfTodas[hidden]{display:none}
 .perstemas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 16px}
 .perstemas button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;font-size:.8rem;line-height:1.2}
 .perstemas i{display:block;width:100%;height:34px;border-radius:5px;border:1px solid var(--line)}
@@ -791,7 +796,7 @@ header{position:relative}
 
 <div class="wrap">
   <header>
-    <h1>Krafsti <span>Studio</span> <small class="ver" id="ver">Versión 1.71</small></h1>
+    <h1>Krafsti <span>Studio</span> <small class="ver" id="ver">Versión 1.72</small></h1>
     <div class="hundo"><button id="hNew" title="Empezar de nuevo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>Nuevo</button><span class="hsplit" id="hOpenWrap"><button id="hOpen" title="Abrir un proyecto (Ctrl+O)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5V9"/><path d="M3 6.5V19h15.5l2.5-9H6l-3 9"/></svg><span>Abrir</span></button><button id="hOpenMore" class="hmore" aria-label="Más formas de abrir" aria-haspopup="true" aria-expanded="false" title="Más formas de abrir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></span><span class="hsplit" id="hSaveWrap"><button id="hSave" title="Guardar (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12.5L20 7.5V20H4z"/><path d="M8 4v5h7V4M7.5 20v-6.5h9V20"/><path d="M12.5 5.6v1.8"/></svg><span id="hSaveTx">Guardar</span><i class="hdot" id="hSaveDot" hidden></i></button><button id="hSaveMore" class="hmore" aria-label="Más formas de guardar y nombre del proyecto" aria-haspopup="true" aria-expanded="false" title="Guardar en una carpeta, como archivo o como paquete; nombre del proyecto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></span><button id="hUndo" class="hicon" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13.5 4 8.5l5-5"/><path d="M4 8.5h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="hRedo" class="hicon" title="Rehacer (Ctrl+Y)" aria-label="Rehacer" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 13.5 5-5-5-5"/><path d="M20 8.5H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button id="hGuide" title="Guía: cómo se hace cada cosa, paso a paso"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M12 7.2a2 2 0 1 1 2.4 2c-.6.2-1.1.6-1.1 1.3v.6M13.3 13.6h0"/></svg>Guía</button><button id="hPers" title="Personalizar: colores de la ventana y tu firma" aria-label="Personalizar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button><button id="hAsis" hidden title="Conectar con asistentes de IA (Claude, ChatGPT…)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 7.6l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z"/></svg>Asistentes</button></div>
     <div class="hpop" id="hOpenPop" hidden role="menu" aria-label="Abrir">
       <div class="hpoplist">
@@ -867,7 +872,7 @@ header{position:relative}
           o toca para elegirla · también puedes pegarla
           <small>JPG, PNG, WEBP</small>
         </div>
-        <input type="file" id="file" accept="image/*,.krafsti" hidden>
+        <input type="file" id="file" accept="image/*,.heic,.heif,.krafsti" hidden>
         <button type="button" class="pastebtn" id="vecPaste" title="Pega la imagen que hayas copiado (Ctrl+V)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M9 5.5H6.5A1.5 1.5 0 0 0 5 7v12.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H15"/><path d="M8.5 16.5l2.5-3 2 2 1.5-2 1.5 3z"/></svg>Pegar imagen</button>
         <div class="file-name" id="fileName">Ejemplo cargado (JPG con compresión)</div>
         <div class="ampbox"><div class="amprow"><button class="ampbtn" id="vecAmp" title="Para imágenes pequeñas o borrosas: bordes nítidos antes de quitar el fondo o vectorizar">✨ Ampliar con IA</button><select id="vecAmpF" aria-label="Cuánto ampliar"><option value="2r">×2</option><option value="4r" selected>×4</option><option value="4n">×4 más nítida (lenta)</option></select></div>
@@ -1118,32 +1123,53 @@ header{position:relative}
         <div class="label">1 · Archivos</div>
         <div class="drop" id="cDrop" tabindex="0" role="button" aria-label="Elegir archivos para convertir">
           <strong>Arrastra aquí tus archivos</strong>
-          o toca para elegirlos · puedes poner varios a la vez
-          <small>SVG, PNG, JPG, WEBP</small>
+          o toca para elegirlos · varios a la vez
+          <small>Fotos de iPhone (HEIC), JPG, PNG, WEBP, SVG y PDF</small>
         </div>
-        <input type="file" id="cFile" accept="image/*,.svg" multiple hidden>
+        <input type="file" id="cFile" accept="image/*,.svg,.heic,.heif,.pdf,application/pdf" multiple hidden>
         <button id="cClear" disabled>Quitar todos</button>
+        <p class="hint">Todo se hace en este ordenador: tus archivos no se suben a ningún sitio.</p>
+      </div>
+
+      <div class="sec">
+        <div class="label">Lo más pedido</div>
+        <div class="cvpre">
+          <button type="button" data-cv="iphone">Foto de iPhone a JPG</button>
+          <button type="button" data-cv="ligera" title="JPG de menos de 1 MB y 2048 px">Foto ligera para enviar</button>
+          <button type="button" data-cv="unpdf">Fotos en un PDF</button>
+          <button type="button" data-cv="paginas">PDF a imágenes</button></div>
       </div>
 
       <div class="sec">
         <div class="label">2 · Convertir a</div>
-        <div class="seg seg3" role="radiogroup" aria-label="Formato de salida">
+        <div class="seg seg4" role="radiogroup" aria-label="Formato de salida">
           <input type="radio" name="cfmt" id="cf-png" value="png" checked><label for="cf-png">PNG</label>
           <input type="radio" name="cfmt" id="cf-jpg" value="jpg"><label for="cf-jpg">JPG</label>
+          <input type="radio" name="cfmt" id="cf-pdf" value="pdf"><label for="cf-pdf">PDF</label>
           <input type="radio" name="cfmt" id="cf-webp" value="webp"><label for="cf-webp">WEBP</label>
+          <input type="radio" name="cfmt" id="cf-tiff" value="tiff"><label for="cf-tiff">TIFF</label>
+          <input type="radio" name="cfmt" id="cf-bmp" value="bmp"><label for="cf-bmp">BMP</label>
+          <input type="radio" name="cfmt" id="cf-gif" value="gif"><label for="cf-gif">GIF</label>
+          <input type="radio" name="cfmt" id="cf-ico" value="ico"><label for="cf-ico">ICO</label>
         </div>
         <p class="hint" id="cFmtHint"></p>
+        <div id="cPdfWrap" hidden>
+          <label class="check"><input type="checkbox" id="cUno" checked><span>Todo en un solo PDF, en el orden de la lista</span></label>
+          <div class="field"><label for="cHoja">Tamaño de la hoja</label><select id="cHoja"><option value="foto">A la medida de cada foto</option><option value="carta">Carta (EE. UU.)</option><option value="a4">A4</option></select></div>
+        </div>
       </div>
 
       <div class="sec">
-        <div class="label">3 · Tamaño</div>
-        <div class="field">
-          <div class="row"><label for="cDpi">Resolución para SVG</label><output class="num" id="cDpiOut">300 ppp</output></div>
-          <input type="range" id="cDpi" min="72" max="600" step="6" value="300">
-          <p class="hint">Un SVG de 100 mm a 300 ppp sale de 1181 px. 300 ppp es calidad de impresión.</p>
+        <div class="label">3 · Tamaño y peso</div>
+        <div class="size">
+          <div class="field"><label for="cMaxW">Lado mayor (px)</label><input id="cMaxW" type="number" min="16" step="1" placeholder="sin límite" inputmode="numeric"></div>
+          <div class="field" id="cPesoWrap"><label for="cPeso">Peso máximo (MB)</label><input id="cPeso" type="number" min="0.02" step="0.1" placeholder="sin límite" inputmode="decimal"></div>
+          <div class="field" id="cPppWrap"><label for="cPpp">Puntos por pulgada</label><input id="cPpp" type="number" min="1" max="2400" step="1" placeholder="igual" inputmode="numeric" title="Solo cambia la medida de impresión que lleva escrita el archivo; los píxeles son los mismos"></div>
         </div>
-        <div class="size one">
-          <div class="field"><label for="cMaxW">Ancho máximo (px, opcional)</label><input id="cMaxW" type="number" min="16" step="1" placeholder="sin límite" inputmode="numeric"></div>
+        <div class="field">
+          <div class="row"><label for="cDpi">Resolución para SVG y PDF</label><output class="num" id="cDpiOut">300 ppp</output></div>
+          <input type="range" id="cDpi" min="72" max="600" step="6" value="300">
+          <p class="hint">300 ppp es calidad de impresión; para pantalla bastan 150.</p>
         </div>
       </div>
 
@@ -1157,11 +1183,13 @@ header{position:relative}
           <div class="row"><label for="cQ">Calidad</label><output class="num" id="cQOut">92</output></div>
           <input type="range" id="cQ" min="50" max="100" step="1" value="92">
         </div>
+        <p class="hint">Los datos ocultos de las fotos (dónde y cuándo se hicieron, con qué cámara) se quitan siempre.</p>
       </div>
 
-      <div class="sec">
+      <div class="sec cvpie">
         <div class="btns">
-          <button class="primary" id="cAll" disabled>Exportar todos…</button>
+          <button class="primary" id="cAll" disabled>Exportar…</button>
+          <button id="cZip" disabled hidden>Todos en un .zip…</button>
         </div>
         <p class="toast" id="cToast" role="status"></p>
       </div>
@@ -1170,7 +1198,7 @@ header{position:relative}
     <section class="stage" aria-label="Archivos convertidos">
       <div class="conv-empty" id="cEmpty">
         <strong>Aún no hay archivos</strong>
-        <span>Arrastra uno o varios archivos al panel de la izquierda. Aquí verás cada uno ya convertido, con su medida en píxeles y su peso, listo para guardar.</span>
+        <span>Arrastra uno o varios archivos al panel de la izquierda: fotos del iPhone, imágenes, SVG o PDF. Aquí verás cada uno ya convertido, con su medida en píxeles y su peso, listo para guardar.</span>
       </div>
       <div class="conv-list" id="cList"></div>
     </section>
@@ -1186,7 +1214,7 @@ header{position:relative}
           o toca para elegirla · también puedes pegarla
           <small>JPG, PNG, WEBP</small>
         </div>
-        <input type="file" id="bgFile" accept="image/*" hidden>
+        <input type="file" id="bgFile" accept="image/*,.heic,.heif" hidden>
         <button type="button" class="pastebtn" id="bgPaste" title="Pega la imagen que hayas copiado (Ctrl+V)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M9 5.5H6.5A1.5 1.5 0 0 0 5 7v12.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H15"/><path d="M8.5 16.5l2.5-3 2 2 1.5-2 1.5 3z"/></svg>Pegar imagen</button>
         <div class="file-name" id="bgFileName">Sin imagen</div>
         <div class="ampbox"><div class="amprow"><button class="ampbtn" id="bgAmp" disabled title="Para imágenes pequeñas o borrosas: bordes nítidos antes de quitar el fondo o vectorizar">✨ Ampliar con IA</button><select id="bgAmpF" aria-label="Cuánto ampliar"><option value="2r">×2</option><option value="4r" selected>×4</option><option value="4n">×4 más nítida (lenta)</option></select></div>
@@ -1474,7 +1502,7 @@ header{position:relative}
           o toca para elegirla
           <small>JPG, PNG, WEBP · SVG, PDF y AI entran como dibujo editable</small>
         </div>
-        <input type="file" id="edFile" accept="image/*,.svg,.pdf,.ai" multiple hidden>
+        <input type="file" id="edFile" accept="image/*,.heic,.heif,.svg,.pdf,.ai" multiple hidden>
         <div class="btnrow addrow">
           <button type="button" class="pastebtn" id="edPaste" title="Pega la imagen que hayas copiado (Ctrl+V)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M9 5.5H6.5A1.5 1.5 0 0 0 5 7v12.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H15"/><path d="M8.5 16.5l2.5-3 2 2 1.5-2 1.5 3z"/></svg>Pegar imagen</button>
           <button id="edFromVec" title="Trae como capa la imagen que tienes en Vectorizar">Traer de Vectorizar</button>
@@ -2183,7 +2211,8 @@ header{position:relative}
     <h3 id="pdfH"></h3><p id="pdfNom"></p>
     <div class="pdfpags" id="pdfPags"></div>
     <label class="check" id="pdfVarias"><input type="checkbox" id="pdfMulti"><span>Elegir varias páginas</span></label>
-    <div class="opts pdfmodo" role="radiogroup" aria-label="Cómo traerla">
+    <button type="button" id="pdfTodas" hidden>Todas o ninguna</button>
+    <div class="opts pdfmodo" id="pdfModo" role="radiogroup" aria-label="Cómo traerla">
       <label class="check"><input type="radio" name="pdfModo" id="pdf-img"><span><b>Como imagen</b>: la página tal cual, con sus fotos y textos.</span></label>
       <label class="check"><input type="radio" name="pdfModo" id="pdf-vec"><span><b>Como dibujo editable</b>: solo las figuras, para cortar o cambiar. Sin fotos, y sin los textos que no estén pasados a curvas.</span></label></div>
     <div class="btnrow"><button type="button" class="primary" id="pdfOk">Traer</button><button type="button" id="pdfNo">Cancelar</button></div>
@@ -3678,6 +3707,7 @@ window.krAsk=function(msg,o){ o=o||{};
     (c,f,s)=>{ const n=S.name; loadSrc(c.toDataURL('image/png'),n+'_x'+f); $('fileName').textContent=n+` (ampliada ×${f}: ${c.width} × ${c.height} px)`; toast(`Imagen ampliada ×${f} en ${s} s. Ya puedes vectorizarla.`); },
     t=>toast(t)));
   function loadFile(f){
+    if(f && esHeic(f)){ toast('Abriendo la foto de iPhone…'); heicAJpg(f).then(loadFile).catch(e=>toast(e.message||String(e))); return; }   // (1.72)
     if(f && /\.krafsti$/i.test(f.name)){ f.text().then(t=>{ let o=null; try{ o=JSON.parse(t); }catch(e){} if(o && o.kind==='vectorizar') return vecLoadWork(o); edOpenFile(f); }).catch(e=>toast(e.message)); return; }
     if(!f || !f.type.startsWith('image/')){ toast('Ese archivo no es una imagen.'); return; }
     const r=new FileReader();
@@ -5004,14 +5034,15 @@ window.krAsk=function(msg,o){ o=o||{};
   $('tabEd').addEventListener('click',()=>showPage('ed'));
   $('tabConv').addEventListener('click',()=>showPage('conv'));
 
-  // ---------- Convertir formato ----------
+  // ---------- Convertir formato (1.72: HEIC, PDF, TIFF, BMP, GIF, ICO, peso máximo, .zip) ----------
+  // cvUna(it,o) convierte un archivo con unas opciones (las de la pestaña, cvOpc(), o las del asistente). Nada sale del ordenador.
   const CV={ items:[], seq:0 };
   const cfmt=()=>document.querySelector('input[name=cfmt]:checked').value;
-  const MIME={png:'image/png',jpg:'image/jpeg',webp:'image/webp'};
-  function cToast(t){ $('cToast').textContent=t; clearTimeout(cToast._t); cToast._t=setTimeout(()=>$('cToast').textContent='',4000); }
-  const fmtKB=b=> b>1048576 ? (b/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(b/1024))+' KB';
+  const MIME={png:'image/png',jpg:'image/jpeg',webp:'image/webp',pdf:'application/pdf',tiff:'image/tiff',bmp:'image/bmp',gif:'image/gif',ico:'image/x-icon'};
+  const CV_SINALFA=['jpg','pdf','bmp'], CV_CALIDAD=['jpg','webp','pdf'];
+  function cToast(t){ $('cToast').textContent=t; clearTimeout(cToast._t); cToast._t=setTimeout(()=>$('cToast').textContent='',6000); }
+  const fmtKB=b=> b>1048576 ? (b/1048576).toFixed(1).replace('.',',')+' MB' : Math.max(1,Math.round(b/1024))+' KB';
   const UNIT_IN={mm:1/25.4, cm:1/2.54, in:1, pt:1/72, pc:1/6, px:1/96, '':1/96};
-
   // Lee el tamaño físico del SVG (width/height con unidades; si no, el viewBox a 96 ppp)
   function svgInfo(text){
     const doc=new DOMParser().parseFromString(text,'image/svg+xml');
@@ -5029,86 +5060,130 @@ window.krAsk=function(msg,o){ o=o||{};
   }
   // (1.65) se entrega descodificada del todo (en WebKitGTK, a veces se dibujaba a medias)
   function loadImg(url){ return new Promise((ok,ko)=>{ const im=new Image(); im.onload=()=>{ (im.decode ? im.decode().catch(()=>{}) : Promise.resolve()).then(()=>ok(im)); }; im.onerror=()=>ko(new Error('No se pudo abrir la imagen.')); im.src=url; }); }
+  const esHeic=f=>/\.(heic|heif|hif)$/i.test(f.name||'') || /^image\/hei[cf]/i.test(f.type||'');
+  const esPdf=f=>/\.pdf$/i.test(f.name||'') || f.type==='application/pdf';
+  // foto HEIC → JPG de máxima calidad, para que la abra cualquier parte de la app. sinPreguntar: el asistente no espera respuesta
+  async function heicAJpg(f,sinPreguntar){
+    if(!(await window.krHEIC.listo()) && !sinPreguntar && !(await krAsk('Para abrir las fotos de iPhone (HEIC) hace falta descargar una vez un lector (1,5 MB). Después funciona sin internet, y tus fotos no salen de este ordenador. ¿Descargarlo ahora?',{ok:'Descargar',no:'Ahora no'}))) throw new Error('Hace falta el lector de fotos HEIC para abrirla.');
+    const r=await window.krHEIC.abrir(await f.arrayBuffer()), c=document.createElement('canvas'); c.width=r.w; c.height=r.h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(r.d),r.w,r.h),0,0);
+    const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.97)); return new File([b],(f.name||'foto').replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'}); }
+  // ¿lleva la ubicación (GPS)? Se busca el bloque Exif, esté donde esté (JPG, HEIC, WEBP)
+  function cvGps(u){
+    for(let p=u.indexOf(0x45);p>=0 && p<u.length-20;p=u.indexOf(0x45,p+1)){ if(u[p+1]!==0x78||u[p+2]!==0x69||u[p+3]!==0x66||u[p+4]||u[p+5]) continue;
+      const t=p+6, le=u[t]===0x49&&u[t+1]===0x49; if(!le && !(u[t]===0x4D&&u[t+1]===0x4D)) continue; const v=new DataView(u.buffer,u.byteOffset);
+      try{ const i=t+v.getUint32(t+4,le), n=v.getUint16(i,le); for(let k=0;k<n;k++) if(v.getUint16(i+2+k*12,le)===0x8825){ const g=t+v.getUint32(i+2+k*12+8,le), m=v.getUint16(g,le); for(let q=0;q<m;q++) if([2,4].includes(v.getUint16(g+2+q*12,le))) return true; } }catch(e){} return false; }
+    return false; }
 
-  async function convertItem(it){
-    const fmt=cfmt(), maxW=parseInt($('cMaxW').value)||0, dpi=+$('cDpi').value;
-    const trans=$('cTrans').checked && fmt!=='jpg';
-    let im, W, H, extra='';
+  // ---- escritores de formatos que el navegador no hace ----
+  const cvLe=(n,f)=>{ const b=new Uint8Array(n), v=new DataView(b.buffer); f(v,b); return b; };
+  function cvBmp(d,W,H,ppp){ const row=(W*3+3)&~3, o=cvLe(54+row*H,(v,b)=>{ b[0]=0x42; b[1]=0x4D; v.setUint32(2,54+row*H,true); v.setUint32(10,54,true); v.setUint32(14,40,true); v.setInt32(18,W,true); v.setInt32(22,H,true); v.setUint16(26,1,true); v.setUint16(28,24,true); v.setUint32(34,row*H,true); const m=Math.round((ppp||96)/0.0254); v.setInt32(38,m,true); v.setInt32(42,m,true);
+      for(let y=0;y<H;y++){ let p=54+(H-1-y)*row, q=y*W*4; for(let x=0;x<W;x++,q+=4){ b[p++]=d[q+2]; b[p++]=d[q+1]; b[p++]=d[q]; } } }); return new Blob([o],{type:MIME.bmp}); }
+  async function cvTiff(d,W,H,ppp,alfa){ const n=alfa?4:3, px=new Uint8Array(W*H*n); for(let i=0,p=0;i<d.length;i+=4){ px[p++]=d[i]; px[p++]=d[i+1]; px[p++]=d[i+2]; if(alfa) px[p++]=d[i+3]; }
+    const z=await edZ(px), dat=z||px, T=[[256,4,1,W],[257,4,1,H],[258,3,n,-1],[259,3,1,z?8:1],[262,3,1,2],[273,4,1,-2],[277,3,1,n],[278,4,1,H],[279,4,1,dat.length],[282,5,1,-3],[283,5,1,-3],[284,3,1,1],[296,3,1,2]]; if(alfa) T.push([338,3,1,2]);
+    const ifd=8, x=ifd+2+T.length*12+4, bits=x, res=x+8, ini=res+8;
+    const h=cvLe(ini,(v,b)=>{ b[0]=b[1]=0x49; v.setUint16(2,42,true); v.setUint32(4,ifd,true); v.setUint16(ifd,T.length,true); T.forEach(([t,ty,c,val],i)=>{ const p=ifd+2+i*12; v.setUint16(p,t,true); v.setUint16(p+2,ty,true); v.setUint32(p+4,c,true); const w= val===-1?bits:val===-2?ini:val===-3?res:val; if(ty===3 && c===1) v.setUint16(p+8,w,true); else v.setUint32(p+8,w,true); });
+      for(let i=0;i<n;i++) v.setUint16(bits+i*2,8,true); v.setUint32(res,Math.round((ppp||96)*100),true); v.setUint32(res+4,100,true); });
+    return new Blob([h,dat],{type:MIME.tiff}); }
+  async function cvIco(cv){ const L=[16,32,48,64,128,256], out=[]; for(const s of L){ const c=document.createElement('canvas'); c.width=c.height=s; const g=c.getContext('2d'), k=s/Math.max(cv.width,cv.height), w=cv.width*k, h=cv.height*k; g.imageSmoothingQuality='high'; g.drawImage(cv,(s-w)/2,(s-h)/2,w,h); out.push(new Uint8Array(await (await new Promise(ok=>c.toBlob(ok,'image/png'))).arrayBuffer())); }
+    let off=6+16*L.length; const h=cvLe(off,(v,b)=>{ v.setUint16(2,1,true); v.setUint16(4,L.length,true); L.forEach((s,i)=>{ const p=6+i*16; b[p]=b[p+1]=s&255; v.setUint16(p+4,1,true); v.setUint16(p+6,32,true); v.setUint32(p+8,out[i].length,true); v.setUint32(p+12,off,true); off+=out[i].length; }); }); return new Blob([h,...out],{type:MIME.ico}); }
+  function cvGif(d,W,H){   // 255 colores (corte por la mediana) + transparente, con difuminado
+    const N=W*H, his=new Map(), st=Math.max(1,Math.floor(N/250000)); let hay=false; for(let i=0;i<N;i++) if(d[i*4+3]<128){ hay=true; break; }
+    for(let i=0;i<N;i+=st){ const q=i*4; if(d[q+3]<128) continue; const k=(d[q]>>3)<<10|(d[q+1]>>3)<<5|d[q+2]>>3, h=his.get(k); if(h){ h[0]+=d[q]; h[1]+=d[q+1]; h[2]+=d[q+2]; h[3]++; } else his.set(k,[d[q],d[q+1],d[q+2],1]); }
+    const P=[...his.values()].map(h=>[h[0]/h[3],h[1]/h[3],h[2]/h[3],h[3]]); let B=[P]; const rango=b=>{ let m=0,e=0; for(let c=0;c<3;c++){ let lo=255,hi=0; for(const p of b){ if(p[c]<lo) lo=p[c]; if(p[c]>hi) hi=p[c]; } if(hi-lo>m){ m=hi-lo; e=c; } } return [m,e]; };
+    let R=[rango(P)]; while(B.length<255){ let bi=-1,bm=0; B.forEach((b,i)=>{ if(b.length<2) return; const s=R[i][0]*Math.sqrt(b.reduce((a,p)=>a+p[3],0)); if(s>bm){ bm=s; bi=i; } }); if(bi<0) break; const e=R[bi][1], b=B[bi].slice().sort((x,y)=>x[e]-y[e]), tot=b.reduce((a,p)=>a+p[3],0); let a=0,k=0; while(k<b.length-1 && a<tot/2) a+=b[k++][3]; k=Math.max(1,k); const u=b.slice(0,k), w=b.slice(k); B.splice(bi,1,u,w); R.splice(bi,1,rango(u),rango(w)); }
+    const pal=B.filter(b=>b.length).map(b=>{ const t=b.reduce((a,p)=>a+p[3],0); return [0,1,2].map(c=>Math.round(b.reduce((a,p)=>a+p[c]*p[3],0)/t)); }); if(!pal.length) pal.push([0,0,0]);
+    const memo=new Int16Array(32768).fill(-1), cerca=(r,g,b)=>{ const k=(r>>3)<<10|(g>>3)<<5|b>>3; if(memo[k]>=0) return memo[k]; let m=0,bd=1e9; for(let i=0;i<pal.length;i++){ const q=(pal[i][0]-r)**2+(pal[i][1]-g)**2+(pal[i][2]-b)**2; if(q<bd){ bd=q; m=i; } } return memo[k]=m; };
+    const difu=his.size>pal.length, idx=new Uint8Array(N), cl=v=>v<0?0:v>255?255:v; let e1=new Float32Array((W+2)*3), e2=new Float32Array((W+2)*3);
+    for(let y=0;y<H;y++){ for(let x=0;x<W;x++){ const i=y*W+x, q=i*4; if(d[q+3]<128){ idx[i]=255; continue; } const o=(x+1)*3, r=cl(d[q]+e1[o]), g=cl(d[q+1]+e1[o+1]), b=cl(d[q+2]+e1[o+2]), m=cerca(r|0,g|0,b|0); idx[i]=m; if(difu){ const D=[r-pal[m][0],g-pal[m][1],b-pal[m][2]]; for(let c=0;c<3;c++){ e1[o+3+c]+=D[c]*7/16; e2[o-3+c]+=D[c]*3/16; e2[o+c]+=D[c]*5/16; e2[o+3+c]+=D[c]/16; } } } e1=e2; e2=new Float32Array((W+2)*3); }
+    const out=[]; const w16=v=>out.push(v&255,v>>8); out.push(...[..."GIF89a"].map(c=>c.charCodeAt(0))); w16(W); w16(H); out.push(0xF7,0,0); for(let i=0;i<256;i++) out.push(...(pal[i]||[0,0,0])); out.push(0x21,0xF9,4,hay?1:0,0,0,255,0,0x2C,0,0,0,0); w16(W); w16(H); out.push(0,8);
+    const partes=[new Uint8Array(out)]; let blk=new Uint8Array(256), bn=0, cur=0, nb=0, sz=9, next=258, tab=new Map(); const byte=b=>{ blk[++bn]=b; if(bn===255){ blk[0]=255; partes.push(blk); blk=new Uint8Array(256); bn=0; } }, cod=c=>{ cur|=c<<nb; nb+=sz; while(nb>=8){ byte(cur&255); cur>>>=8; nb-=8; } };
+    cod(256); let pre=idx[0]; for(let i=1;i<N;i++){ const k=pre<<8|idx[i], f=tab.get(k); if(f!==undefined){ pre=f; continue; } cod(pre); if(next<4096){ tab.set(k,next++); if(next-1===(1<<sz) && sz<12) sz++; } else { cod(256); tab=new Map(); next=258; sz=9; } pre=idx[i]; }
+    cod(pre); cod(257); if(nb>0) byte(cur&255); if(bn){ blk[0]=bn; partes.push(blk.slice(0,bn+1)); } partes.push(new Uint8Array([0,0x3B])); return new Blob(partes,{type:MIME.gif}); }
+  // fotos (JPG) → PDF. hoja: foto (a la medida de cada una), carta o a4 (girada si la foto es apaisada, con 10 mm de margen)
+  async function cvPdf(P,hoja,titulo){
+    const enc=new TextEncoder(), parts=[], offs=[]; let len=0; const put=x=>{ const u=typeof x==='string'?enc.encode(x):x; parts.push(u); len+=u.length; }, obj=(n,f)=>{ offs[n]=len; put(n+' 0 obj\n'); f(); put('\nendobj\n'); }, f=v=>(+v).toFixed(2);
+    put('%PDF-1.4\n'); put(new Uint8Array([37,226,227,207,211,10])); obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>')); obj(2,()=>put(`<< /Type /Pages /Count ${P.length} /Kids [${P.map((_,i)=>4+i*3+' 0 R').join(' ')}] >>`)); obj(3,()=>put(`<< /Title ${pdfHexText(titulo||'Fotos')} /Creator (Krafsti Studio) >>`));
+    for(let i=0;i<P.length;i++){ const p=P[i], n=4+i*3, ap=p.W>p.H; let w,h,m=0; if(hoja==='foto'){ const k= p.ptW ? p.ptW/p.W : 841.89/Math.max(p.W,p.H); w=p.W*k; h=p.H*k; } else { [w,h]=hoja==='a4'?[595.28,841.89]:[612,792]; if(ap) [w,h]=[h,w]; m=28.35; }
+      const k=Math.min((w-2*m)/p.W,(h-2*m)/p.H), iw=p.W*k, ih=p.H*k, c=`q ${f(iw)} 0 0 ${f(ih)} ${f((w-iw)/2)} ${f((h-ih)/2)} cm /I Do Q`, j=new Uint8Array(await p.jpg.arrayBuffer());
+      obj(n,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(w)} ${f(h)}] /Resources << /XObject << /I ${n+2} 0 R >> >> /Contents ${n+1} 0 R >>`)); obj(n+1,()=>put(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`));
+      obj(n+2,()=>{ put(`<< /Type /XObject /Subtype /Image /Width ${p.W} /Height ${p.H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`); put(j); put('\nendstream'); }); }
+    const T=4+P.length*3, x=len; put(`xref\n0 ${T}\n0000000000 65535 f \n`); for(let i=1;i<T;i++) put(String(offs[i]).padStart(10,'0')+' 00000 n \n'); put(`trailer\n<< /Size ${T} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${x}\n%%EOF\n`); return new Blob(parts,{type:MIME.pdf}); }
+
+  const cvOpc=()=>({fmt:cfmt(),max:parseInt($('cMaxW').value)||0,dpi:+$('cDpi').value,ppp:Math.max(0,Math.min(2400,parseInt($('cPpp').value)||0)),trans:$('cTrans').checked,bg:$('cBg').value,q:+$('cQ').value/100,peso:(parseFloat(String($('cPeso').value).replace(',','.'))||0)*1048576,uno:$('cUno').checked,hoja:$('cHoja').value});
+  const cvBlob=(cv,t,q)=>new Promise(ok=>cv.toBlob(ok,t,q));
+  const cvEscala=(cv,k)=>{ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(cv.width*k)); c.height=Math.max(1,Math.round(cv.height*k)); const g=c.getContext('2d'); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage(cv,0,0,c.width,c.height); return c; };
+  async function cvPesa(cv,tipo,q,lim){   // JPG o WEBP que no pase de lim bytes: primero baja la calidad; si no basta, el tamaño
+    let b=await cvBlob(cv,tipo,q); if(!b || b.type!==tipo) throw new Error('Este ordenador no puede crear ese formato. Prueba con JPG o PNG.'); if(!lim || b.size<=lim) return {b,cv};
+    for(let v=0;v<12;v++){ const min=await cvBlob(cv,tipo,0.55); if(min.size<=lim){ let lo=0.55, hi=q; b=min; for(let i=0;i<6;i++){ const m=(lo+hi)/2, x=await cvBlob(cv,tipo,m); if(x.size<=lim){ b=x; lo=m; } else hi=m; } return {b,cv}; } cv=cvEscala(cv,Math.max(0.5,Math.min(0.9,Math.sqrt(lim/min.size)))); }
+    return {b:await cvBlob(cv,tipo,0.55),cv}; }
+
+  async function cvUna(it,o){
+    const fmt=o.fmt, trans=o.trans && !CV_SINALFA.includes(fmt), lim=12000; let im, W, H, extra='', ppp=0, ptW=0;
     if(it.isSvg){
-      const info=svgInfo(it.text);
-      W=Math.round(info.win*dpi); H=Math.round(info.hin*dpi);
-      if(maxW && W>maxW){ H=Math.round(H*maxW/W); W=maxW; }
-      const lim=12000; if(W>lim||H>lim){ const k=lim/Math.max(W,H); W=Math.round(W*k); H=Math.round(H*k); extra=' · reducido al máximo posible'; }
-      // Se fija el tamaño en píxeles dentro del SVG para que el navegador lo dibuje nítido
-      const el=info.el;
+      const info=svgInfo(it.text); W=Math.round(info.win*o.dpi); H=Math.round(info.hin*o.dpi); ppp=o.dpi; ptW=info.win*72;
+      const M=Math.max(W,H), t=o.max&&M>o.max?o.max:M>lim?lim:0; if(t){ const k=t/M; W=Math.max(1,Math.round(W*k)); H=Math.max(1,Math.round(H*k)); ppp*=k; if(t===lim) extra=' · reducido al máximo posible'; }
+      const el=info.el;   // el tamaño en píxeles va dentro del SVG para que el navegador lo dibuje nítido
       if(!info.hasVB) el.setAttribute('viewBox',`0 0 ${info.win*96} ${info.hin*96}`);
-      el.setAttribute('width',W); el.setAttribute('height',H);
-      el.setAttribute('preserveAspectRatio','none');
-      const txt=new XMLSerializer().serializeToString(info.doc);
-      const url=URL.createObjectURL(new Blob([txt],{type:'image/svg+xml'}));
-      try{ im=await loadImg(url); } finally{ URL.revokeObjectURL(url); }
-      extra = (info.physical ? ` · ${(info.win*25.4).toFixed(1)} × ${(info.hin*25.4).toFixed(1)} mm a ${dpi} ppp` : '') + extra;
+      el.setAttribute('width',W); el.setAttribute('height',H); el.setAttribute('preserveAspectRatio','none');
+      const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(info.doc)],{type:'image/svg+xml'})); try{ im=await loadImg(url); } finally{ URL.revokeObjectURL(url); }
+      extra=(info.physical?` · ${(info.win*25.4).toFixed(1)} × ${(info.hin*25.4).toFixed(1)} mm a ${Math.round(ppp)} ppp`:'')+extra;
+    }else if(it.pdf){ const r=await ivPdfCanvas(it.pdf,it.pag,o.dpi/72); im=r.c; W=im.width; H=im.height; ppp=r.k*72; ptW=r.w;
     }else{
-      const url=URL.createObjectURL(it.file);
-      try{ im=await loadImg(url); } finally{ URL.revokeObjectURL(url); }
-      W=im.naturalWidth; H=im.naturalHeight;
-      if(maxW && W>maxW){ H=Math.round(H*maxW/W); W=maxW; }
-    }
-    const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
-    const g=cv.getContext('2d');
-    if(!trans){ g.fillStyle=$('cBg').value; g.fillRect(0,0,W,H); }
-    g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
-    g.drawImage(im,0,0,W,H);
-    const q=+$('cQ').value/100;
-    const blob=await new Promise(ok=>cv.toBlob(ok,MIME[fmt],fmt==='png'?undefined:q));
-    if(!blob) throw new Error('Este navegador no puede crear '+fmt.toUpperCase()+'.');
-    return { blob, W, H, extra, name: it.base+'.'+fmt };
-  }
+      if(!it.src){ const u=new Uint8Array(await it.file.arrayBuffer()); it.gps=cvGps(u); it.ppp= u[0]===0x89 ? scPngDpi(u) : u[0]===0xFF ? scJpgDpi(u) : 0; it.src= it.heic ? await heicAJpg(it.file,o.auto) : it.file; }
+      const url=URL.createObjectURL(it.src); try{ im=await loadImg(url); }catch(e){ throw new Error('No se pudo abrir: puede estar dañada o ser de un tipo que no conozco.'); } finally{ URL.revokeObjectURL(url); }
+      W=im.naturalWidth; H=im.naturalHeight; ppp=it.ppp||0; if(it.gps) extra=' · llevaba tu ubicación: quitada'; }
+    if(!it.isSvg){ const M=Math.max(W,H), t=o.max&&M>o.max?o.max:M>16000?16000:0; if(t){ const k=t/M; W=Math.max(1,Math.round(W*k)); H=Math.max(1,Math.round(H*k)); ppp*=k; } }
+    if(o.ppp) ppp=o.ppp; ppp=Math.round(ppp);
+    let cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d',{willReadFrequently:['bmp','gif','tiff'].includes(fmt)});
+    if(!trans){ g.fillStyle=o.bg; g.fillRect(0,0,W,H); } g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage(im,0,0,W,H);
+    let blob, jpg=null; const px=()=>g.getImageData(0,0,W,H).data;
+    if(fmt==='jpg'||fmt==='webp'){ const r=await cvPesa(cv,MIME[fmt],o.q,o.peso); blob=r.b; if(r.cv!==cv){ ppp=Math.round(ppp*r.cv.width/W); cv=r.cv; W=cv.width; H=cv.height; } if(o.peso && blob.size>o.peso) extra+=' · no se pudo bajar más'; }
+    else if(fmt==='pdf'){ jpg=await cvBlob(cv,'image/jpeg',o.q); blob= o.uno ? jpg : await cvPdf([{jpg,W,H,ptW}],o.hoja,it.base); }
+    else if(fmt==='bmp') blob=cvBmp(px(),W,H,ppp); else if(fmt==='tiff') blob=await cvTiff(px(),W,H,ppp,trans); else if(fmt==='gif') blob=cvGif(px(),W,H); else if(fmt==='ico') blob=await cvIco(cv); else blob=await cvBlob(cv,'image/png');
+    if(!blob) throw new Error('Es demasiado grande para este ordenador. Pon un lado mayor máximo.');
+    if(ppp && (fmt==='png'||fmt==='jpg')) blob=await blobWithDpi(blob,ppp);
+    const prev=await cvBlob(cvEscala(cv,Math.min(1,360/Math.max(cv.width,cv.height))),'image/png');
+    const mismo=!it.pdf && new RegExp(`\\.(${fmt==='jpg'?'jpe?g':fmt==='tiff'?'tiff?':fmt})$`,'i').test(it.file.name);   // para no pisar el original si se guarda en su carpeta
+    return {blob,jpg,ptW,W,H,extra,prev,ppp,name:it.base+(mismo?'_convertida':'')+'.'+fmt}; }
+  function cvNombres(L){ const V=new Set(); return L.map(n=>{ let x=n, k=2; while(V.has(x.toLowerCase())) x=n.replace(/(\.[^.]+)$/,` (${k++})$1`); V.add(x.toLowerCase()); return x; }); }   // sin dos iguales
+  const cvUnPdf=()=>cfmt()==='pdf' && $('cUno').checked;
+  const cvPdfTodo=()=>{ const L=CV.items.filter(i=>i.out&&i.out.jpg); return cvPdf(L.map(i=>i.out),$('cHoja').value,L[0].base); };
 
+  function cvPieInfo(){ const n=CV.items.length, l=CV.items.filter(i=>i.out), pdf=cvUnPdf(), falta=CV.items.some(i=>!i.out&&!i.err);
+    $('cEmpty').hidden=n>0; $('cClear').disabled=!n; $('cAll').disabled=!l.length||falta; $('cZip').disabled=!l.length||falta; $('cZip').hidden=pdf||n<2;
+    $('cAll').textContent= falta ? `Convirtiendo ${CV.items.filter(i=>i.out||i.err).length+1} de ${n}…` : pdf ? `Exportar el PDF${l.length?` (${l.length} ${l.length===1?'página':'páginas'})`:''}…` : n>1 ? 'Exportar todos…' : 'Exportar…'; }
+  function cvFicha(it){   // rellena la ficha de un archivo
+    const card=it.card, th=card.querySelector('.cthumb'), pdf=cvUnPdf(), k=CV.items.indexOf(it); th.replaceChildren(); if(it.thumbUrl){ URL.revokeObjectURL(it.thumbUrl); it.thumbUrl=null; }
+    if(it.out){ const i=document.createElement('img'); it.thumbUrl=URL.createObjectURL(it.out.prev); i.src=it.thumbUrl; i.alt=''; th.appendChild(i); }
+    const o0= it.pdf ? `${it.file.name}, página ${it.pag}` : it.file.name; card.querySelector('.cname').textContent= it.out && !pdf ? `${o0} → ${it.out.name}` : (pdf?`${k+1}. `:'')+o0;
+    const inf=card.querySelector('.cinfo'), antes=!it.pdf && it.out && !pdf ? fmtKB(it.file.size)+' → ' : ''; inf.className='cinfo'+(it.err?' err':'');
+    inf.textContent= it.err ? it.err : it.out ? `${it.out.W} × ${it.out.H} px · ${antes}${fmtKB(it.out.blob.size)}${it.out.extra}` : 'Convirtiendo…';
+    const [b,up,dn]=card.querySelectorAll('.cact button'); b.disabled=!it.out; b.hidden=pdf; up.hidden=dn.hidden=!pdf; up.disabled=k<1; dn.disabled=k>=CV.items.length-1; }
   function renderConvList(){
-    const list=$('cList'); list.innerHTML='';
-    $('cEmpty').hidden = CV.items.length>0;
-    $('cAll').disabled = !CV.items.some(i=>i.out);
-    $('cClear').disabled = !CV.items.length;
-    CV.items.forEach(it=>{
-      const card=document.createElement('div'); card.className='citem';
-      const thumb=document.createElement('div'); thumb.className='cthumb';
-      if(it.out){ const img=document.createElement('img'); if(it.thumbUrl) URL.revokeObjectURL(it.thumbUrl); it.thumbUrl=URL.createObjectURL(it.out.blob); img.src=it.thumbUrl; img.alt=it.out.name; thumb.appendChild(img); }
-      const meta=document.createElement('div'); meta.className='cmeta';
-      const nm=document.createElement('div'); nm.className='cname'; nm.textContent = it.out ? `${it.file.name} → ${it.out.name}` : it.file.name;
-      const inf=document.createElement('div'); inf.className='cinfo'+(it.err?' err':'');
-      inf.textContent = it.err ? it.err : it.out ? `${it.out.W} × ${it.out.H} px · ${fmtKB(it.out.blob.size)}${it.out.extra}` : 'Convirtiendo…';
-      meta.append(nm,inf);
-      const act=document.createElement('div'); act.className='cact';
-      const b=document.createElement('button'); b.textContent='Guardar'; b.disabled=!it.out;
-      b.addEventListener('click',()=>saveFile(it.out.name,it.out.blob,it.out.blob.type,cToast));
-      const rm=document.createElement('button'); rm.className='rm'; rm.textContent='Quitar'; rm.setAttribute('aria-label','Quitar '+it.file.name);
-      rm.addEventListener('click',()=>{ CV.items=CV.items.filter(x=>x!==it); if(it.thumbUrl) URL.revokeObjectURL(it.thumbUrl); renderConvList(); });
-      act.append(b,rm);
-      card.append(thumb,meta,act); list.appendChild(card);
-    });
-  }
+    const list=$('cList');
+    CV.items.forEach(it=>{ if(it.card) return; const card=it.card=document.createElement('div'); card.className='citem'; card.innerHTML='<div class="cthumb"></div><div class="cmeta"><div class="cname"></div><div class="cinfo"></div></div><div class="cact"><button>Exportar</button><button title="Ponerla antes" aria-label="Ponerla antes">←</button><button title="Ponerla después" aria-label="Ponerla después">→</button><button class="rm">Quitar</button></div>';
+      const [b,up,dn,rm]=card.querySelectorAll('.cact button'), mueve=d=>{ const i=CV.items.indexOf(it), j=i+d; if(j<0||j>=CV.items.length) return; CV.items.splice(i,1); CV.items.splice(j,0,it); renderConvList(); };
+      b.addEventListener('click',()=>saveFile(it.out.name,it.out.blob,it.out.blob.type,cToast)); up.addEventListener('click',()=>mueve(-1)); dn.addEventListener('click',()=>mueve(1)); rm.setAttribute('aria-label','Quitar '+it.file.name);
+      rm.addEventListener('click',()=>{ CV.items=CV.items.filter(x=>x!==it); if(it.thumbUrl) URL.revokeObjectURL(it.thumbUrl); cvCierra([it]); renderConvList(); }); });
+    list.replaceChildren(...CV.items.map(i=>i.card)); CV.items.forEach(cvFicha); cvPieInfo(); }
+  function cvCierra(L){ new Set(L.map(i=>i.pdf).filter(Boolean)).forEach(D=>{ if(CV.items.some(i=>i.pdf===D)) return; try{ D.pdf.destroy(); if(D.pinta) D.pinta.then(p=>p.destroy()).catch(()=>{}); }catch(e){} }); }
   let convTimer=null, convRun=0;
-  function reconvertAll(){ clearTimeout(convTimer); convTimer=setTimeout(async()=>{
-    const run=++convRun;
-    for(const it of CV.items){ it.out=null; it.err=''; }
-    renderConvList();
-    for(const it of CV.items){
-      try{ it.out=await convertItem(it); }catch(e){ it.err=e.message||'No se pudo convertir.'; }
-      if(run!==convRun) return;
-      renderConvList();
-    }
-  },150); }
+  function reconvertAll(solo){ clearTimeout(convTimer); convRun++; if(solo!==true) CV.items.forEach(it=>{ it.out=null; it.err=''; }); renderConvList();
+    convTimer=setTimeout(async()=>{ const run=convRun, o=cvOpc();
+      for(const it of CV.items.slice()){ if(it.out||it.err||!CV.items.includes(it)) continue; let r=null, er=''; try{ r=await cvUna(it,o); }catch(e){ er=e.message||'No se pudo convertir.'; }
+        if(run!==convRun) return; it.out=r; it.err=er; if(CV.items.includes(it)) cvFicha(it); cvPieInfo(); await new Promise(ok=>setTimeout(ok,0)); } },150); }
   async function convAdd(files){
     for(const f of files){
-      const isSvg = /svg/i.test(f.type) || /\.svg$/i.test(f.name);
-      if(!isSvg && !f.type.startsWith('image/')){ cToast(`«${f.name}» no es una imagen.`); continue; }
-      const it={ id:++CV.seq, file:f, isSvg, base:f.name.replace(/\.[^.]+$/,'')||'imagen' };
-      if(isSvg) it.text=await f.text();
-      CV.items.push(it);
-    }
-    reconvertAll();
-  }
+      const isSvg=/svg/i.test(f.type)||/\.svg$/i.test(f.name), base=f.name.replace(/\.[^.]+$/,'')||'imagen', heic=esHeic(f);
+      if(esPdf(f)){ try{
+          if(!(await window.krPDF.listo()) && !(await krAsk('Para leer PDF hace falta descargar una vez el lector de PDF (unos 1,4 MB). Después funciona sin internet. ¿Descargarlo ahora?',{ok:'Descargar',no:'Ahora no'}))) continue;
+          const D=await ivPdfOpen(await f.arrayBuffer()), n=D.pdf.numPages, p= n>1 ? await ivPdfPick(D,f.name,'imagen',true) : {pags:[1]}; if(!p){ cToast('No se trajo nada del PDF.'); continue; }
+          p.pags.forEach(k=>CV.items.push({id:++CV.seq,file:f,pdf:D,pag:k,base:n>1?`${base}_pag${String(k).padStart(String(n).length,'0')}`:base}));
+        }catch(e){ cToast(`«${f.name}»: `+(e.message||e)); } continue; }
+      if(!isSvg && !heic && !f.type.startsWith('image/')){ cToast(`«${f.name}» no es una imagen ni un PDF.`); continue; }
+      if(heic && !(await window.krHEIC.listo())){ try{ if(!(await krAsk('Para abrir las fotos de iPhone (HEIC) hace falta descargar una vez un lector (1,5 MB). Después funciona sin internet, y tus fotos no salen de este ordenador. ¿Descargarlo ahora?',{ok:'Descargar',no:'Ahora no'}))) continue; cToast('Descargando el lector de fotos HEIC…'); await window.krHEIC.descargar(); cToast(''); }catch(e){ cToast(e.message||String(e)); continue; } }
+      const it={id:++CV.seq,file:f,isSvg,heic,base}; if(isSvg) it.text=await f.text(); CV.items.push(it); }
+    reconvertAll(true); }
   window.__convAdd=convAdd;
   const cDrop=$('cDrop');
   cDrop.addEventListener('click',()=>$('cFile').click());
@@ -5117,38 +5192,47 @@ window.krAsk=function(msg,o){ o=o||{};
   ['dragenter','dragover'].forEach(t=>cDrop.addEventListener(t,e=>{e.preventDefault();cDrop.classList.add('over');}));
   ['dragleave','drop'].forEach(t=>cDrop.addEventListener(t,e=>{e.preventDefault();cDrop.classList.remove('over');}));
   cDrop.addEventListener('drop',e=>convAdd([...e.dataTransfer.files]));
-  $('cClear').addEventListener('click',()=>{ CV.items.forEach(i=>i.thumbUrl&&URL.revokeObjectURL(i.thumbUrl)); CV.items=[]; renderConvList(); });
+  $('cClear').addEventListener('click',()=>{ const L=CV.items; L.forEach(i=>i.thumbUrl&&URL.revokeObjectURL(i.thumbUrl)); CV.items=[]; convRun++; cvCierra(L); renderConvList(); });
   // «Guardar todos»: con carpetas (aplicación, Chrome, Edge) se elige una carpeta una vez y van todos ahí
   $('cAll').addEventListener('click',async()=>{
     const outs=CV.items.filter(it=>it.out); if(!outs.length) return;
+    if(cvUnPdf()){ const b=await cvPdfTodo(); await saveFile((outs[0].pdf?outs[0].file.name.replace(/\.[^.]+$/,'')+'_nuevo':outs[0].base)+'.pdf',b,MIME.pdf,cToast); return; }
+    if(outs.length===1){ await saveFile(outs[0].out.name,outs[0].out.blob,outs[0].out.blob.type,cToast); return; }
+    const nom=cvNombres(outs.map(i=>i.out.name));
     if(window.showDirectoryPicker && !framed && !dlNS){
       let dir; try{ dir=await window.showDirectoryPicker({mode:'readwrite',id:'krafsti-convertir'}); }
       catch(e){ if(e && e.name==='AbortError'){ cToast('No se guardó (cancelado).'); return; } dir=null; }
       if(dir){ let n=0;
-        try{ for(const it of outs){ const fh=await dir.getFileHandle(it.out.name,{create:true}), w=await fh.createWritable(); await w.write(it.out.blob); await w.close(); n++; }
+        try{ for(const [i,it] of outs.entries()){ const fh=await dir.getFileHandle(nom[i],{create:true}), w=await fh.createWritable(); await w.write(it.out.blob); await w.close(); n++; }
           cToast(`Guardados ${n} archivos en «${dir.name}».`); }
         catch(e){ cToast(`Se guardaron ${n}; el resto no se pudo: `+(e.message||e)); }
         return; }
     }
-    for(const it of outs){ const ok=await saveFile(it.out.name,it.out.blob,it.out.blob.type,cToast); if(!ok) break; await new Promise(r=>setTimeout(r,350)); }
+    for(const [i,it] of outs.entries()){ const ok=await saveFile(nom[i],it.out.blob,it.out.blob.type,cToast); if(!ok) break; await new Promise(r=>setTimeout(r,350)); }
   });
-  const fmtHints={ png:'PNG guarda la calidad completa y admite fondo transparente. El más usado para láser y diseño.',
-                   jpg:'JPG pesa menos, pero no admite transparencia: el fondo se rellena con el color que elijas.',
-                   webp:'WEBP pesa poco y admite transparencia. Bueno para web; algunos programas antiguos no lo abren.' };
+  const cvZip=async L=>{ const nom=cvNombres(L.map(i=>i.out.name)), F=[]; for(const [i,it] of L.entries()) F.push({name:nom[i],data:new Uint8Array(await it.out.blob.arrayBuffer())}); return zipMake(F); };
+  $('cZip').addEventListener('click',async()=>{ const L=CV.items.filter(i=>i.out); if(!L.length) return; try{ await saveFile(L.length+'_archivos_'+cfmt()+'.zip',await cvZip(L),'application/zip',cToast); }catch(e){ cToast('No se pudo hacer el .zip: '+(e.message||e)); } });
+  const fmtHints={ png:'Calidad completa y fondo transparente. El más usado para láser y diseño. Con fotos pesa mucho.',
+                   jpg:'Para fotos: pesa poco y se abre en todas partes. No admite transparencia.',
+                   webp:'Para páginas web: pesa muy poco y admite transparencia. Algunos programas antiguos no lo abren.',
+                   pdf:'Para imprimir, enviar documentos o juntar varias fotos en un solo archivo.',
+                   tiff:'Para imprentas y programas profesionales: calidad completa. Pesa bastante.',
+                   bmp:'Para máquinas y programas antiguos que no abren otra cosa. Pesa muchísimo.',
+                   gif:'Para dibujos y logos sencillos: solo 256 colores. En fotos se nota.',
+                   ico:'Icono de Windows o de una página web (favicon): lleva dentro seis tamaños, de 16 a 256 px.' };
   function syncConv(){
-    const f=cfmt();
-    $('cFmtHint').textContent=fmtHints[f];
-    $('cTransWrap').hidden = f==='jpg';
-    $('cBgWrap').hidden = f!=='jpg' && $('cTrans').checked;
-    $('cQWrap').hidden = f==='png';
-  }
+    const f=cfmt(); $('cFmtHint').textContent=fmtHints[f];
+    $('cTransWrap').hidden=CV_SINALFA.includes(f); $('cBgWrap').hidden=!CV_SINALFA.includes(f) && $('cTrans').checked;
+    $('cQWrap').hidden=!CV_CALIDAD.includes(f); $('cPesoWrap').hidden=!['jpg','webp'].includes(f); $('cPdfWrap').hidden=f!=='pdf'; $('cPppWrap').hidden=['pdf','gif','ico','webp'].includes(f); }
+  const cvPon=(f,o)=>{ $('cf-'+f).checked=true; $('cMaxW').value=o.max||''; $('cPeso').value=o.peso||''; $('cPpp').value=''; $('cQ').value=o.q||92; $('cQOut').textContent=$('cQ').value; if(o.dpi){ $('cDpi').value=o.dpi; $('cDpiOut').textContent=o.dpi+' ppp'; } if(o.uno!==undefined) $('cUno').checked=o.uno; syncConv(); reconvertAll(); };
+  document.querySelectorAll('[data-cv]').forEach(b=>b.addEventListener('click',()=>{ ({iphone:()=>cvPon('jpg',{}),ligera:()=>cvPon('jpg',{max:2048,peso:1,q:85}),unpdf:()=>cvPon('pdf',{uno:true}),paginas:()=>cvPon('jpg',{dpi:198})})[b.dataset.cv](); if(!CV.items.length) $('cFile').click(); }));
   document.querySelectorAll('input[name=cfmt]').forEach(r=>r.addEventListener('change',()=>{ syncConv(); reconvertAll(); }));
   $('cTrans').addEventListener('change',()=>{ syncConv(); reconvertAll(); });
-  $('cBg').addEventListener('input',reconvertAll);
-  $('cMaxW').addEventListener('input',reconvertAll);
+  ['cBg','cMaxW','cPeso','cPpp'].forEach(i=>$(i).addEventListener('input',reconvertAll));
+  $('cUno').addEventListener('change',reconvertAll); $('cHoja').addEventListener('change',reconvertAll);
   $('cDpi').addEventListener('input',()=>{ $('cDpiOut').textContent=$('cDpi').value+' ppp'; reconvertAll(); });
   $('cQ').addEventListener('input',()=>{ $('cQOut').textContent=$('cQ').value; reconvertAll(); });
-  syncConv(); renderConvList();
+  setTimeout(()=>{ syncConv(); renderConvList(); },0);
 
   // ---------- Retocar (antes «Quitar fondo»): quitar fondos y manchas → PNG transparente ----------
   // keep: 1 = se queda, 0 = se quita (lo que decide el usuario). Del keep sale el alfa final con el tipo de borde elegido.
@@ -5163,6 +5247,7 @@ window.krAsk=function(msg,o){ o=o||{};
   function bgToast(t){ $('bgToast').textContent=t; clearTimeout(bgToast._t); bgToast._t=setTimeout(()=>$('bgToast').textContent='',4000); }
 
   function bgLoadFile(f){
+    if(f && esHeic(f)){ bgToast('Abriendo la foto de iPhone…'); heicAJpg(f).then(bgLoadFile).catch(e=>bgToast(e.message||String(e))); return; }   // (1.72)
     if(!f || !f.type.startsWith('image/')){ bgToast('Ese archivo no es una imagen.'); return; }
     const url=URL.createObjectURL(f);
     loadImg(url).then(im=>{ URL.revokeObjectURL(url); $('bgFileName').textContent=f.name; BG.edLink=null; bgSyncLink(); bgSetImage(im, f.name.replace(/\.[^.]+$/,'')); })
@@ -7002,6 +7087,7 @@ window.krAsk=function(msg,o){ o=o||{};
     edToast(first ? `Imagen añadida. El lienzo toma su tamaño: ${w} × ${h} px (${(w/ED.ppi*2.54).toFixed(1).replace('.',',')} × ${(h/ED.ppi*2.54).toFixed(1).replace('.',',')} cm a ${ED.ppi} ppp; se cambia en Lienzo).` : circ && ED.layers.length===1 ? 'Imagen añadida: cubre el círculo. Muévela o cambia su tamaño para encuadrarla; el lienzo no cambia.' : 'Imagen añadida encima de las demás.');
   }
   function edAddFile(f){
+    if(f && esHeic(f)){ edToast('Abriendo la foto de iPhone…'); heicAJpg(f).then(edAddFile).catch(e=>edToast(e.message||String(e))); return; }   // (1.72)
     if(f && /\.(krafsti|zip)$/i.test(f.name)){ edOpenFile(f); return; }
     if(f && (/\.(svg|pdf|ai)$/i.test(f.name) || f.type==='image/svg+xml' || f.type==='application/pdf')){ edImportVec(f); return; }   // (1.39) como dibujo editable
     if(!f || !f.type.startsWith('image/')){ edToast('Ese archivo no es una imagen.'); return; }
@@ -11606,9 +11692,9 @@ window.krAsk=function(msg,o){ o=o||{};
     c.width=Math.max(1,Math.round(vp.width)); c.height=Math.max(1,Math.round(vp.height)); const g=c.getContext('2d'); g.fillStyle='#ffffff'; g.fillRect(0,0,c.width,c.height);
     await page.render({canvasContext:g,viewport:vp}).promise; return {c,k,w:v1.width,h:v1.height}; }
   // ventana para elegir páginas y cómo traerlas → {pags,modo} o null
-  function ivPdfPick(D,fname,modo){ return new Promise(ok=>{
-    const dl=$('pdfDlg'), box=$('pdfPags'), n=D.pdf.numPages, S=new Set([1]); let res=null, viva=true;
-    $('pdfH').textContent= n>1 ? `¿Qué página quieres traer?` : '¿Cómo quieres traer el PDF?'; $('pdfNom').textContent=`«${fname}» · ${n} ${n===1?'página':'páginas'}`; $('pdfVarias').hidden=n<2;
+  function ivPdfPick(D,fname,modo,conv){ return new Promise(ok=>{
+    const dl=$('pdfDlg'), box=$('pdfPags'), n=D.pdf.numPages, S=new Set(conv?Array.from({length:D.pdf.numPages},(_,i)=>i+1):[1]); let res=null, viva=true; $('pdfModo').hidden=!!conv; $('pdfTodas').hidden=!conv;
+    $('pdfH').textContent= conv ? '¿Qué páginas quieres convertir?' : n>1 ? `¿Qué página quieres traer?` : '¿Cómo quieres traer el PDF?'; $('pdfNom').textContent=`«${fname}» · ${n} ${n===1?'página':'páginas'}`; $('pdfVarias').hidden=n<2;
     $(modo==='imagen'?'pdf-img':'pdf-vec').checked=true; box.innerHTML='';
     const pinta=()=>{ box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S.has(+b.dataset.n)?'true':'false')); $('pdfOk').disabled=!S.size; $('pdfOk').textContent= S.size>1 ? `Traer ${S.size} páginas` : n>1 && S.size ? `Traer la página ${[...S][0]}` : 'Traer'; };
     const cola=[]; let busy=false; const sigue=async()=>{ if(busy) return; busy=true; while(cola.length && viva){ const b=cola.shift(); try{ const p=await D.pdf.getPage(+b.dataset.n), v=p.getViewport({scale:1}), r=await ivPdfCanvas(D,+b.dataset.n,260/Math.max(v.width,v.height)); if(viva) b.querySelector('span').replaceChildren(r.c); }catch(e){ b.querySelector('span').textContent='No se puede ver'; } } busy=false; };
@@ -11616,8 +11702,8 @@ window.krAsk=function(msg,o){ o=o||{};
     for(let k=1;k<=n;k++){ const b=document.createElement('button'); b.type='button'; b.dataset.n=k; b.innerHTML='<span></span><small>'+k+'</small>'; b.setAttribute('aria-label','Página '+k);
       b.addEventListener('click',e=>{ if(e.ctrlKey||e.metaKey||e.shiftKey||$('pdfMulti').checked){ if(S.has(k)) S.delete(k); else S.add(k); } else { S.clear(); S.add(k); } pinta(); });
       b.addEventListener('dblclick',()=>{ if(!$('pdfMulti').checked){ S.clear(); S.add(k); $('pdfOk').click(); } }); box.appendChild(b); io.observe(b); }
-    $('pdfMulti').checked=false; pinta();
-    $('pdfOk').onclick=()=>{ if(S.size>20){ $('pdfNom').textContent='Son muchas de una vez: elige 20 páginas como mucho.'; return; } res={pags:[...S].sort((a,b)=>a-b),modo:$('pdf-img').checked?'imagen':'dibujo'}; dl.close(); }; $('pdfNo').onclick=()=>dl.close();
+    $('pdfMulti').checked=!!conv; $('pdfTodas').onclick=()=>{ const t=S.size<n; S.clear(); if(t) for(let k=1;k<=n;k++) S.add(k); pinta(); }; pinta();
+    $('pdfOk').onclick=()=>{ const top=conv?300:20; if(S.size>top){ $('pdfNom').textContent=`Son muchas de una vez: elige ${top} páginas como mucho.`; return; } res={pags:[...S].sort((a,b)=>a-b),modo:$('pdf-img').checked?'imagen':'dibujo'}; dl.close(); }; $('pdfNo').onclick=()=>dl.close();
     dl.onclose=()=>{ viva=false; io.disconnect(); dl.onclose=null; box.innerHTML=''; ok(res); };
     dl.showModal(); }); }
   async function ivPdfImagen(D,n,name){   // la página como capa de imagen, a su medida real (o reducida para que quepa)
@@ -12311,7 +12397,7 @@ window.krAsk=function(msg,o){ o=o||{};
   };
   MCP.anadir_imagen=async a=>{
     let blob;
-    if(a.ruta){ blob=await mcpApp().readPath(String(a.ruta)).catch(e=>{ throw mcpErr('No se pudo leer la imagen: '+(e.message||e)); }); }
+    if(a.ruta){ if(/\.pdf$/i.test(a.ruta)) throw mcpErr('Es un PDF: usa anadir_pdf.'); blob=await mcpApp().readPath(String(a.ruta)).catch(e=>{ throw mcpErr('No se pudo leer la imagen: '+(e.message||e)); }); if(/\.(heic|heif)$/i.test(a.ruta)) blob=await heicAJpg(new File([blob],'foto.heic'),true).catch(e=>{ throw mcpErr(e.message||String(e)); }); }
     else if(a.base64){ const s=String(a.base64).replace(/^data:[^,]*,/,''), bin=atob(s), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); blob=new Blob([u]); }
     else throw mcpErr('Falta «ruta» o «base64».');
     const url=URL.createObjectURL(blob); let im; try{ im=await loadImg(url); }catch(e){ throw mcpErr('Ese archivo no es una imagen que se pueda abrir.'); } finally{ URL.revokeObjectURL(url); }
@@ -12429,6 +12515,31 @@ window.krAsk=function(msg,o){ o=o||{};
     const M= r.L && r.L.pat ? ptMembers(r.L) : [];
     return r.msg+' Capas: '+M.map(L=>`${edName(L)} (id ${L.id}${L.cut?', ✂ corte':''})`).join(', ')+'. Míralo con captura; si no convence, deshacer y otra vez con otros valores.';
   };
+  // (1.72) PDF y Convertir para el asistente
+  MCP.anadir_pdf=async a=>{
+    if(!a.ruta) throw mcpErr('Falta «ruta».'); const como=a.como||'imagen'; if(!['imagen','dibujo'].includes(como)) throw mcpErr('«como» tiene que ser imagen o dibujo.');
+    const f=await mcpApp().readPath(String(a.ruta)).catch(e=>{ throw mcpErr('No se pudo leer el PDF: '+(e.message||e)); }), nm=String(a.ruta).split(/[\\/]/).pop().replace(/\.[^.]+$/,'');
+    const D=await ivPdfOpen(await f.arrayBuffer()).catch(e=>{ throw mcpErr(e.message||String(e)); }), np=D.pdf.numPages;
+    try{ const n=mcpNum(a,'pagina',1,99999)||1; if(n>np) throw mcpErr(`Ese PDF tiene ${np} ${np===1?'página':'páginas'}.`); const t=np>1?`${nm} · pág. ${n}`:nm, cab=`Página ${n} de ${np}. `;
+      if(como==='dibujo'){ let L=null; try{ L=ivColoca(await ivPdfToSvg(D,n),t,'pt',t,[]); }catch(e){ throw mcpErr((e.sinFiguras?'Esa página no tiene figuras que traer como dibujo.':'No se pudo traer como dibujo.')+' Prueba con como: imagen.'); } return cab+`Traída como dibujo editable: ${L.length} ${L.length===1?'capa':'capas en una carpeta'} (id ${L.slice(0,40).map(x=>x.id).join(', ')}${L.length>40?'…':''}). Las fotos y los textos sin pasar a curvas no vienen.`; }
+      const q=await ivPdfImagen(D,n,t); return cab+`Traída como imagen (id ${q.N.id})${q.k<1?`, reducida al ${Math.round(q.k*100)} % para que quepa`:', a su medida real'}.`;
+    } finally { try{ D.pdf.destroy(); if(D.pinta) D.pinta.then(p=>p.destroy()).catch(()=>{}); }catch(e){} } };
+  MCP.convertir_archivos=async a=>{
+    const A=mcpApp(), R=Array.isArray(a.rutas)?a.rutas.map(String):[], fmt={jpeg:'jpg',tif:'tiff'}[a.formato]||a.formato; if(!R.length) throw mcpErr('Falta «rutas»: la lista de archivos.'); if(R.length>200) throw mcpErr('Como mucho, 200 archivos de una vez.'); if(!MIME[fmt]) throw mcpErr('«formato» tiene que ser '+Object.keys(MIME).join(', ')+'.');
+    const o={auto:true,fmt,max:mcpNum(a,'lado_max_px',16,16000)||0,dpi:mcpNum(a,'ppp_de_pdf_y_svg',36,1200)||300,ppp:mcpNum(a,'ppp',1,2400)||0,trans:true,bg:a.fondo!==undefined?mcpCol(a,'fondo'):'#ffffff',q:(mcpNum(a,'calidad',10,100)||92)/100,peso:(mcpNum(a,'peso_max_mb',0.02,500)||0)*1048576,uno:a.un_solo_pdf!==false,hoja:a.hoja||'foto'};
+    if(!['foto','carta','a4'].includes(o.hoja)) throw mcpErr('«hoja» tiene que ser foto, carta o a4.');
+    const dir=String(a.carpeta||A.parent(R[0])), L=[], mal=[], abiertos=[], hechos=[], hay=async p=>{ try{ await A.inv('info_archivo',{ruta:p}); return true; }catch(e){ return false; } };
+    const guarda=async(nombre,b)=>{ let p=A.join(dir,nombre), k=2; while(await hay(p)) p=A.join(dir,nombre.replace(/(\.[^.]+)$/,` (${k++})$1`)); await A.writePath(p,b); hechos.push(`${p} (${fmtKB(b.size)})`); };   // nunca pisa un archivo que ya existe
+    try{ for(const r of R){ const nm=r.split(/[\\/]/).pop(), base=nm.replace(/\.[^.]+$/,'')||'imagen'; edToast(`Asistente: convirtiendo «${nm}»…`);
+        try{ const b=await A.readPath(r), f=new File([b],nm,{type:b.type||''}), it=[];
+          if(esPdf(f)){ const D=await ivPdfOpen(await f.arrayBuffer()); abiertos.push(D); const n=D.pdf.numPages, P=Array.isArray(a.paginas)&&a.paginas.length ? a.paginas.map(Number).filter(k=>k>=1&&k<=n) : Array.from({length:n},(_,i)=>i+1); if(!P.length) throw new Error(`solo tiene ${n} páginas`); if(P.length>300) throw new Error('son más de 300 páginas: di cuáles en «paginas»'); P.forEach(k=>it.push({file:f,pdf:D,pag:k,base:n>1?`${base}_pag${String(k).padStart(String(n).length,'0')}`:base})); }
+          else it.push({file:f,isSvg:/\.svg$/i.test(nm),text:/\.svg$/i.test(nm)?await f.text():'',heic:esHeic(f),base});
+          for(const x of it){ const q=await cvUna(x,o); if(fmt==='pdf'&&o.uno) L.push({...q,base}); else await guarda(q.name,q.blob); if(x.gps) o.gps=(o.gps||0)+1; }
+        }catch(e){ mal.push(`${nm}: ${e.message||e}`); } }
+      if(L.length) await guarda((a.nombre_pdf?String(a.nombre_pdf).replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]/g,'_'):L[0].base)+'.pdf',await cvPdf(L,o.hoja,L[0].base));
+    } finally { abiertos.forEach(D=>{ try{ D.pdf.destroy(); if(D.pinta) D.pinta.then(p=>p.destroy()).catch(()=>{}); }catch(e){} }); }
+    if(!hechos.length) throw mcpErr('No se convirtió nada. '+mal.join(' · ')); edToast(`Asistente: ${hechos.length} ${hechos.length===1?'archivo guardado':'archivos guardados'}.`);
+    return `Guardado:\n${hechos.slice(0,60).join('\n')}${hechos.length>60?`\n… y ${hechos.length-60} más`:''}${L.length?`\nEl PDF tiene ${L.length} páginas.`:''}${o.gps?`\n${o.gps} ${o.gps===1?'foto llevaba':'fotos llevaban'} la ubicación (GPS): quitada.`:''}${mal.length?'\nNo se pudo con: '+mal.join(' · '):''}\nLos originales siguen igual.`; };
   MCP.duplicar_capa=a=>{ const L=mcpLayer(a.id); ED.sel=L.id; ED.msel.clear(); edDup(); return 'Copia: '+mcpShort(edSelL())+'.'; };
   MCP.borrar_capas=a=>{ const ids=(Array.isArray(a.ids)?a.ids:[a.ids]).map(Number), SS=ids.map(mcpLayer);
     edFlush(); edBefore(); ED.layers=ED.layers.filter(x=>!SS.includes(x)); edChainClean(); ED.sel=null; ED.msel.clear(); edFlush(); edSelChanged();
@@ -12816,7 +12927,7 @@ window.krAsk=function(msg,o){ o=o||{};
       if(!W.length) throw mcpErr('Di qué buscar con alguna palabra más concreta (por ejemplo «fondo», «llavero», «láser»).');
       const stem=w=>w.length>5 ? w.slice(0,-2) : w.length>4 ? w.slice(0,-1) : w;
       // cómo lo dice la gente → cómo lo dice la Guía
-      const SIN={calc:['calcar','50'],tema:['personalizar','colores'],oscur:['personalizar','colores'],firma:['personalizar','firma'],copyright:['firma'],autor:['firma'],patron:['patrones','rejilla'],repet:['patrones','repetir'],repit:['patrones','repetir'],rejill:['patrones','rejilla'],malla:['mallas','agujeros'],panal:['patrones','mallas'],roset:['patrones','circulo'],rompecab:['rompecabezas'],puzz:['rompecabezas'],puzl:['rompecabezas'],medid:['cotas','medidas','exactas'],agujer:['cotas','agujeros'],centr:['cotas','centrar'],punt:['puntos','varios'],vari:['varios','puntos'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
+      const SIN={heic:['iphone','heic'],iphone:['iphone','heic'],convert:['convertir'],pdf:['pdf'],liger:['ligera'],pesa:['ligera','peso'],gps:['ubicacion'],ubicac:['ubicacion'],pagin:['pdf','pagina'],calc:['calcar','50'],tema:['personalizar','colores'],oscur:['personalizar','colores'],firma:['personalizar','firma'],copyright:['firma'],autor:['firma'],patron:['patrones','rejilla'],repet:['patrones','repetir'],repit:['patrones','repetir'],rejill:['patrones','rejilla'],malla:['mallas','agujeros'],panal:['patrones','mallas'],roset:['patrones','circulo'],rompecab:['rompecabezas'],puzz:['rompecabezas'],puzl:['rompecabezas'],medid:['cotas','medidas','exactas'],agujer:['cotas','agujeros'],centr:['cotas','centrar'],punt:['puntos','varios'],vari:['varios','puntos'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
         laser:['corte','lightburn','vectoriz'],cort:['laser','corte'],grab:['laser','lineas','vectoriz'],dibuj:['lineas','vectoriz'],lapiz:['lineas'],
         impres:['eufymake','imprimir'],eufy:['eufymake','imprimir'],uv:['eufymake','imprimir'],'3d':['stl','3mf','impresora'],filament:['3mf','colores'],bambu:['3mf'],
         letra:['texto','fuente'],nombr:['texto','nombres'],tarta:['topper'],pastel:['topper'],boda:['topper','tema'],navidad:['adorno','tema'],
@@ -12847,7 +12958,7 @@ window.krAsk=function(msg,o){ o=o||{};
     anadir_texto:'añade un texto',anadir_forma:'añade una forma',anadir_imagen:'añade una imagen',cambiar_capa:'cambia una capa',duplicar_capa:'duplica una capa',borrar_capas:'borra capas',
     ordenar_capa:'cambia el orden',anadir_fondo:'pone un fondo',combinar_formas:'combina formas',exportar:'exporta',guardar_proyecto:'guarda el proyecto',abrir_proyecto:'abre un proyecto',deshacer:'deshace',rehacer:'rehace',
     lista_de_plantillas:'mira las plantillas',crear_plantilla:'crea una pieza con una plantilla',editar_plantilla:'cambia una plantilla',pieza_para_cortar:'hace la base para cortar',
-    quitar_fondo:'quita el fondo con IA',recortar_objeto:'recorta un objeto con IA',colocar_en_plancha:'coloca las piezas en la plancha',vectorizar:'vectoriza una imagen',exportar_vectorizado:'guarda lo vectorizado',vectorizar_a_componer:'lleva lo vectorizado a Componer',vista_3d:'mira la pieza en 3D',crear_patron:'hace un patrón'};
+    quitar_fondo:'quita el fondo con IA',recortar_objeto:'recorta un objeto con IA',colocar_en_plancha:'coloca las piezas en la plancha',vectorizar:'vectoriza una imagen',exportar_vectorizado:'guarda lo vectorizado',vectorizar_a_componer:'lleva lo vectorizado a Componer',vista_3d:'mira la pieza en 3D',crear_patron:'hace un patrón',anadir_pdf:'trae un PDF',convertir_archivos:'convierte archivos'};
   let mcpQueue=Promise.resolve();
   window.__krafstiMCP={
     nombres:Object.keys(MCP),
@@ -14164,7 +14275,7 @@ ksExtras169Init();
       {el:'#edPTabs', tx:'A la izquierda, el panel con sus apartados (Añadir, Capa, Imagen, Selección, Lienzo y Exportar). En Añadir puedes arrastrar una imagen o <b>pegar</b> una que hayas copiado (Ctrl+V). A la derecha, la lista de capas: lo de arriba de la lista tapa a lo de abajo.'},
       {el:'#tabVec', tx:'<b>Vectorizar</b> pasa un dibujo, logo o foto a SVG para la láser (LightBurn, LaserGRBL, xTool), a plantillas para pintar con spray o a un mapa de relieve para la eufyMake.'},
       {el:'#tabBg', tx:'<b>Retocar</b> sirve para quitar el fondo de una foto (también con IA), borrar manchas o pintar encima. El resultado es un PNG transparente.'},
-      {el:'#tabConv', tx:'<b>Convertir formato</b> pasa un SVG a PNG, JPG o WEBP.'},
+      {el:'#tabConv', tx:'<b>Convertir</b> cambia el formato de fotos, dibujos y PDF: fotos de iPhone a JPG, fotos a PDF, PDF a imágenes, fotos más ligeras…'},
       {el:'#hUndo', tx:'<b>Deshacer</b> y <b>Rehacer</b>: si algo sale mal, vuelve atrás. No hay miedo a probar.'},
       {el:'#hNew', tx:'<b>Nuevo</b> empieza otro trabajo (si hay algo sin guardar, primero lo pregunta).'},
       {el:'#hSaveWrap', tx:'<b>Abrir</b> y <b>Guardar</b> 💾 tu trabajo. Un puntito rojo en Guardar avisa de que hay cambios sin guardar. Las flechitas de al lado tienen más opciones (carpeta, archivo, paquete .zip y el nombre del proyecto). Lo que sacas para las máquinas (PNG, SVG, PDF) está en la pestaña <b>Exportar</b>.'},
@@ -14357,6 +14468,22 @@ ksExtras169Init();
     {t:'Personalizar: colores y tu firma', d:'Ventana clara, intermedia u oscura, y tu nombre dentro de los archivos', s:[
       {el:'#hPers', tx:'Pulsa este botón. En <b>Colores de la ventana</b> elige claro, intermedio, oscuro o como tenga puesto el sistema.'},
       {el:'#hPers', tx:'En <b>Tu firma</b> escribe tu nombre, marca, web y derechos. No se ve en el dibujo: va en los datos del SVG, PNG, JPG, PDF, 3MF y del proyecto. <b>Viaja con el archivo</b>, así que pon solo lo que quieras que se sepa. Con la casilla la quitas cuando quieras.'}]},
+    {t:'Abrir o convertir fotos de iPhone (HEIC)', d:'Convertir: de HEIC a JPG o PNG, una o muchas a la vez', s:[
+      {el:'#cDrop', go:['#tabConv'], tx:'Arrastra aquí las fotos (terminan en .heic). La primera vez descarga un lector pequeño; después funciona sin internet y las fotos no salen de tu ordenador.'},
+      {el:'[data-cv=iphone]', tx:'Pulsa <b>Foto de iPhone a JPG</b>. A la derecha ves cada una ya convertida.'},
+      {el:'#cAll', tx:'<b>Exportar todos</b> las deja en la carpeta que elijas; con varias, también puedes guardarlas en un <b>.zip</b>. En Componer, Vectorizar y Retocar puedes abrir las HEIC directamente.'}]},
+    {t:'Fotos a PDF, o PDF a imágenes', d:'Convertir: juntar varias fotos en un PDF y sacar las páginas de un PDF', s:[
+      {el:'[data-cv=unpdf]', go:['#tabConv'], tx:'Para juntar fotos: arrástralas y pulsa <b>Fotos en un PDF</b>. Cada una es una página; con las flechas de cada ficha cambias el orden.'},
+      {el:'#cHoja', miss:'Sale al elegir PDF.', tx:'Elige el <b>tamaño de la hoja</b>: a la medida de cada foto, Carta o A4. Luego, <b>Exportar el PDF</b>.'},
+      {el:'[data-cv=paginas]', tx:'Al revés: arrastra un PDF, elige sus páginas y pulsa <b>PDF a imágenes</b>. Con la <b>resolución</b> decides la calidad: 150 para pantalla, 300 para imprimir.'}]},
+    {t:'Foto más ligera y sin tu ubicación', d:'Convertir: bajar el peso para enviarla y quitar los datos ocultos (GPS)', s:[
+      {el:'[data-cv=ligera]', go:['#tabConv'], tx:'Arrastra la foto y pulsa <b>Foto ligera para enviar</b>: queda en JPG, de menos de 1 MB.'},
+      {el:'#cMaxW', tx:'También puedes poner tú el <b>lado mayor</b> en píxeles o el <b>peso máximo</b>. La ficha dice cuánto pesaba y cuánto pesa.'},
+      {el:'#cList', tx:'Los datos ocultos se quitan siempre. Si la foto llevaba el sitio donde se hizo, la ficha te lo dice. El original no cambia.'}]},
+    {t:'Traer una página de un PDF', d:'Componer: elegir la página y traerla como imagen o como dibujo editable', s:[
+      {el:'#edImpVec', go:['#tabEd','#edPTabs [data-pane=add]'], tx:'Pulsa <b>Importar dibujo</b> y elige el PDF (o arrástralo).'},
+      {el:'#edImpVec', tx:'Si tiene varias páginas, fotos o textos, se abre una ventana con las páginas en pequeño. Toca la que quieras; con <b>Elegir varias páginas</b> traes más de una.'},
+      {el:'#edImpVec', tx:'<b>Como imagen</b> viene la página tal cual. <b>Como dibujo editable</b> vienen solo las figuras, para cortarlas o cambiarlas: sin fotos, y sin los textos que no estén pasados a curvas.'}]},
     {t:'Conectar con un asistente de IA', d:'Solo en la aplicación instalada: que Claude o ChatGPT diseñe contigo', s:[
       {el:'#hAsis', go:['#tabEd'], miss:'Este botón solo está en la <b>aplicación instalada</b> (Windows o Linux; se descarga de la página de GitHub). En el navegador no se puede conectar.', tx:'Pulsa <b>Asistentes</b> y enciéndelo. Solo acepta programas de tu propio ordenador. La ventana explica cómo añadirlo en <b>Claude Desktop</b> o en <b>ChatGPT</b> (copias la ruta del programa y «--mcp»).'},
       {el:'#edLayerList', tx:'Luego, en el asistente, pide lo que quieras, por ejemplo: «hazme un cake topper “Emilia is one” con tema cumpleaños» «recorta el perro de esta foto y hazme un llavero» o «pasa este logo a la láser para grabarlo, sin el fondo». Verás aparecer las capas aquí (lo de vectorizar, en la pestaña Vectorizar). <b>Revisa siempre números y nombres antes de imprimir</b>.'},
@@ -14848,6 +14975,28 @@ self.onmessage=async e=>{ const m=e.data;
     try{ return await cargando; } finally{ cargando=null; }
   }
   window.krPDF={VER,TOTAL,BASE,listo,cargar};
+})();
+</script>
+<script>
+// ---------- (1.72) lector de fotos HEIC de iPhone (libheif 1.23.7 + libde265, LGPL 3.0; empaquetado libheif-js, sin cambios) ----------
+// Como el de PDF: se descarga una sola vez desde la carpeta heic/ del repositorio y se guarda en IndexedDB. Trabaja en un hilo aparte.
+(function(){
+  const VER='libheif-1.23.7', BASE=window.KRAFSTI_HEIC_BASE||'https://krafsti.github.io/krafsti-studio/heic/', FILES=[['libheif.js',91309],['libheif.wasm',1456884]];
+  function db(){ return new Promise((ok,ko)=>{ let r; try{ r=indexedDB.open('krafsti-ia',1); }catch(e){ ko(e); return; } r.onupgradeneeded=()=>r.result.createObjectStore('archivos'); r.onsuccess=()=>ok(r.result); r.onerror=()=>ko(r.error); }); }
+  async function idb(modo,fn){ const d=await db(); return new Promise((ok,ko)=>{ const t=d.transaction('archivos',modo), r=fn(t.objectStore('archivos')); t.oncomplete=()=>{ d.close(); ok(r&&r.result); }; t.onerror=t.onabort=()=>{ d.close(); ko(t.error||new Error('No se pudo guardar en este ordenador.')); }; }); }
+  const leer=k=>idb('readonly',s=>s.get(VER+'/'+k)), guardar=(k,v)=>idb('readwrite',s=>s.put(v,VER+'/'+k));
+  async function listo(){ try{ for(const [n,b] of FILES){ const v=await leer(n); if(!v||v.byteLength!==b) return false; } return true; }catch(e){ return false; } }
+  async function descargar(){ for(const [n,b] of FILES){ const v=await leer(n).catch(()=>null); if(v&&v.byteLength===b) continue; let r; try{ r=await fetch(BASE+n,{cache:'no-store'}); }catch(e){ throw new Error('No hay conexión con internet (hace falta solo esta vez, para el lector de HEIC).'); }
+      if(!r.ok) throw new Error('No se pudo descargar el lector de HEIC (código '+r.status+').'); const u=await r.arrayBuffer(); if(u.byteLength!==b) throw new Error('La descarga del lector de HEIC llegó incompleta. Vuelve a intentarlo.'); await guardar(n,u); } }
+  const CODE=`;let L=null; onmessage=async e=>{ const {id,wasm,buf}=e.data; try{ if(wasm) L=await new Promise((ok,ko)=>{ const m=libheif({wasmBinary:wasm,onAbort:ko}); if(m&&m.then&&!m.HeifDecoder) m.then(ok,ko); else if(m.ready&&m.ready.then) m.ready.then(()=>ok(m),ko); else ok(m); });
+    if(!buf) return postMessage({id,ok:true}); const D=new L.HeifDecoder(), A=D.decode(new Uint8Array(buf)); if(!A||!A.length) throw new Error('vacia'); const I=A.find(x=>x.is_primary&&x.is_primary())||A[0], w=I.get_width(), h=I.get_height(), o={data:new Uint8ClampedArray(w*h*4),width:w,height:h};
+    await new Promise((ok,ko)=>I.display(o,r=>r?ok():ko(new Error('display')))); A.forEach(x=>x.free&&x.free()); postMessage({id,w,h,d:o.data.buffer},[o.data.buffer]); }catch(x){ postMessage({id,err:String(x&&x.message||x)}); } };`;
+  let W=null, arr=null, n=0, cola=Promise.resolve(), fin=0; const P=new Map(), pide=(m,t)=>new Promise((ok,ko)=>{ m.id=++n; P.set(m.id,[ok,ko]); W.postMessage(m,t||[]); });
+  async function arranca(){ if(!(await listo())) await descargar(); const js=new TextDecoder().decode(await leer('libheif.js')), u=URL.createObjectURL(new Blob([js+CODE],{type:'text/javascript'})); W=new Worker(u); URL.revokeObjectURL(u);
+    W.onmessage=e=>{ const p=P.get(e.data.id); P.delete(e.data.id); if(p) e.data.err ? p[1](new Error('Esa foto HEIC está dañada o no se puede leer.')) : p[0](e.data); }; W.onerror=()=>{ P.forEach(p=>p[1](new Error('No se pudo arrancar el lector de fotos HEIC.'))); P.clear(); W=null; arr=null; };
+    await pide({wasm:await leer('libheif.wasm')}); }
+  function abrir(buf){ const r=cola.then(async()=>{ clearTimeout(fin); try{ await (arr||(arr=arranca())); }catch(e){ arr=null; W=null; throw e; } try{ return await pide({buf},[buf]); } finally{ fin=setTimeout(()=>{ if(W) W.terminate(); W=null; arr=null; },60000); } }); cola=r.catch(()=>{}); return r; }
+  window.krHEIC={VER,BASE,listo,descargar,abrir};
 })();
 </script>
 <script>

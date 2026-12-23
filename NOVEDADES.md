@@ -1,5 +1,15 @@
 # Novedades de Krafsti Studio
 
+## 1.72 — 2026-12-22
+- **Convertir, mucho más completo.** Ya no hacen falta webs que piden registrarse: todo se hace en el ordenador y nada se sube.
+  - **Fotos de iPhone (HEIC)** a JPG, PNG o lo que quieras. También se abren directamente en Componer, Vectorizar y Retocar. La primera vez descarga un lector de 1,5 MB.
+  - **Fotos en un PDF**, en el orden que digas y con hoja a su medida, Carta o A4; y **PDF a imágenes**, eligiendo las páginas.
+  - **Fotos más ligeras:** lado mayor y peso máximo. La ficha dice cuánto pesaba y cuánto pesa.
+  - **Sin datos ocultos:** se quitan siempre, y si la foto llevaba tu ubicación te avisa.
+  - Formatos nuevos: **PDF, TIFF, BMP, GIF e ICO**. Cada uno dice para qué sirve.
+  - Muchos a la vez, a una carpeta o en un **.zip**. Nunca pisa la foto original.
+- **Asistentes de IA:** dos herramientas nuevas (34 en total): `convertir_archivos` y `anadir_pdf`. Y cuatro recetas más en la Guía.
+
 ## 1.71 — 2026-12-22
 - **Añadir, más ordenado:** primero la imagen, pegar e importar un dibujo; después las formas y el texto; y luego plantillas, patrones y piezas.
 - **Calco en la lista de capas:** un botón junto al ojo y al candado deja la capa al 50 % para dibujar encima, y otro toque la devuelve a como estaba. Ahora se guarda con el proyecto y se puede deshacer.
