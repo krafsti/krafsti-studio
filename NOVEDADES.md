@@ -1,5 +1,9 @@
 # Novedades de Krafsti Studio
 
+## 1.74 — 2026-12-23
+- **Galería de Plantillas con fotos.** Cada plantilla (topper, llavero, imán, pin, posavasos, pendientes y adorno) se ve como una pieza terminada, en lugar del dibujo esquemático.
+- **Nuevo ejemplo en Vectorizar:** un colibrí de colores planos.
+
 ## 1.73 — 2026-12-22
 - **Convertir dibujos.** Formatos nuevos de salida, **SVG** y **DXF**, y de entrada, **DXF** e Illustrator (.ai):
   - **DXF, PDF o AI a SVG**, limpio y a su medida, para LightBurn o Inkscape.

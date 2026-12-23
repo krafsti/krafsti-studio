@@ -88,9 +88,12 @@ async def main():
 
         print('Vectorizar')
         await pg.click('#tabVec')
+        await pg.wait_for_timeout(1500); r = await ev("()=>[document.getElementById('colors').value,+document.getElementById('sPaths').textContent,document.querySelectorAll('#tplGal .tplcard img[src^=\"data:image/jpeg\"]').length,[...document.querySelectorAll('#tplGal img')].every(i=>i.decode)]"); col0 = r[0]
+        await ev("()=>document.getElementById('tplDlg').showModal()"); await pg.wait_for_timeout(300); r += [await ev("()=>[...document.querySelectorAll('#tplGal img')].filter(i=>i.naturalWidth===440 && i.offsetHeight>50).length")]; await ev("()=>document.getElementById('tplDlg').close()")
         await ev(PNG_JS, [400, 300, "g.fillStyle='#fff'; g.fillRect(0,0,400,300); g.fillStyle='#d94f30'; g.beginPath(); g.arc(200,150,100,0,7); g.fill(); g.fillStyle='#1f4e5f'; g.fillRect(40,40,80,60);", 'file'])
         await pg.wait_for_timeout(2500)
         st = await pg.text_content('#status'); n = int(await pg.text_content('#sPaths') or 0)
+        col1 = await ev("()=>document.getElementById('colors').value"); check('(1.74) ejemplo del colibrí con sus 6 colores, que vuelven a los normales con tu imagen; las 7 plantillas llevan foto', col0 == '6' and col1 == '4' and r[1] > 5 and r[4] == 7, [r, col1])
         check('traza una imagen', st.startswith('Listo') and n > 0, f'{st} · {n} formas')
         # (1.63) relieve: la profundidad de la IA (aquí, inventada: de izquierda a derecha) se mezcla con las zonas según «Cuánto manda la IA»
         modo0 = await ev("()=>document.querySelector('input[name=mode]:checked').id")
