@@ -29,7 +29,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cmVjdCB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgcng9IjU2IiBmaWxsPSIjMWIxYTE3Ii8+CiAgIDxyZWN0IHg9IjU4IiB5PSI1MiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjE1MiIgcng9IjYiIGZpbGw9IiNlY2U3ZGMiLz4KICAgPHBvbHlnb24gcG9pbnRzPSIxMDQsMTI4IDE3OCw1MiAyMDQsNTIgMjA0LDc4IDEzMiwxMjgiIGZpbGw9IiMzZmIzYWMiLz4KICAgPHBvbHlnb24gcG9pbnRzPSIxMDQsMTI4IDEzMiwxMjggMjA0LDE3OCAyMDQsMjA0IDE3OCwyMDQiIGZpbGw9IiNmZjZiNTUiLz48L3N2Zz4=">
 <style>body{margin:0}</style>
-<title>Krafsti Studio · Versión 1.72</title>
+<title>Krafsti Studio · Versión 1.73</title>
 <script>try{const t=localStorage.getItem('krafsti-tema');if(['light','mid','dark'].includes(t))document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>.tmfsw{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #0004;margin:0 3px -1px 2px}</style>
 <style id="krFonts">/* Fuentes de Google Fonts (SIL Open Font License 1.1; Satisfy, Permanent Marker y Special Elite: Apache License 2.0), subconjunto latino, vía Fontsource: van dentro para que todo funcione sin internet */
@@ -352,7 +352,7 @@ input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);
 .conv-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .cvpre{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cvpre button{font-size:.82rem;line-height:1.25;padding:8px 6px}
 .seg.seg4{display:grid;grid-template-columns:repeat(4,1fr)}.seg.seg4 label{border:0!important;box-shadow:0 0 0 .5px var(--line)}
-#cHoja{width:100%;padding:8px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}#cPdfWrap{display:flex;flex-direction:column;gap:8px}
+#cHoja,#cDxfU{width:100%;padding:8px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}#cPdfWrap{display:flex;flex-direction:column;gap:8px}
 .cvpie{position:sticky;bottom:-16px;padding-bottom:16px;margin-bottom:-16px;z-index:2;background:var(--panel);box-shadow:0 -10px 14px -10px rgba(0,0,0,.35)}.cvpie .toast:empty{display:none}.cvpie .btns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}#pageConv .field[hidden],#pageConv [hidden]{display:none}
 .cact button[hidden]{display:none}
 .citem{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-width:0}
@@ -450,7 +450,7 @@ button.danger{color:var(--cut)}
 .seg.seg4{grid-template-columns:repeat(4,1fr)}
 .seg.seg4 label{border-bottom:0;font-size:.8rem;padding:7px 2px;font-weight:500}
 .seg.seg4 label:nth-of-type(3n){border-right:1px solid var(--line)}
-.seg.seg4 label:last-of-type{grid-column:auto;border-right:0}
+.seg.seg4 label:last-of-type{grid-column:auto;border-right:0}.seg.seg4.seg5{grid-template-columns:repeat(5,1fr)}
 /* V19: cabecera compacta (todas las pestañas) */
 .wrap{max-width:1800px;padding-block:10px 24px;gap:10px}
 header{align-items:center;padding-bottom:8px;gap:8px 18px;justify-content:flex-start}
@@ -796,7 +796,7 @@ header{position:relative}
 
 <div class="wrap">
   <header>
-    <h1>Krafsti <span>Studio</span> <small class="ver" id="ver">Versión 1.72</small></h1>
+    <h1>Krafsti <span>Studio</span> <small class="ver" id="ver">Versión 1.73</small></h1>
     <div class="hundo"><button id="hNew" title="Empezar de nuevo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>Nuevo</button><span class="hsplit" id="hOpenWrap"><button id="hOpen" title="Abrir un proyecto (Ctrl+O)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5V9"/><path d="M3 6.5V19h15.5l2.5-9H6l-3 9"/></svg><span>Abrir</span></button><button id="hOpenMore" class="hmore" aria-label="Más formas de abrir" aria-haspopup="true" aria-expanded="false" title="Más formas de abrir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></span><span class="hsplit" id="hSaveWrap"><button id="hSave" title="Guardar (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12.5L20 7.5V20H4z"/><path d="M8 4v5h7V4M7.5 20v-6.5h9V20"/><path d="M12.5 5.6v1.8"/></svg><span id="hSaveTx">Guardar</span><i class="hdot" id="hSaveDot" hidden></i></button><button id="hSaveMore" class="hmore" aria-label="Más formas de guardar y nombre del proyecto" aria-haspopup="true" aria-expanded="false" title="Guardar en una carpeta, como archivo o como paquete; nombre del proyecto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></span><button id="hUndo" class="hicon" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13.5 4 8.5l5-5"/><path d="M4 8.5h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="hRedo" class="hicon" title="Rehacer (Ctrl+Y)" aria-label="Rehacer" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 13.5 5-5-5-5"/><path d="M20 8.5H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button id="hGuide" title="Guía: cómo se hace cada cosa, paso a paso"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M12 7.2a2 2 0 1 1 2.4 2c-.6.2-1.1.6-1.1 1.3v.6M13.3 13.6h0"/></svg>Guía</button><button id="hPers" title="Personalizar: colores de la ventana y tu firma" aria-label="Personalizar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button><button id="hAsis" hidden title="Conectar con asistentes de IA (Claude, ChatGPT…)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 7.6l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z"/></svg>Asistentes</button></div>
     <div class="hpop" id="hOpenPop" hidden role="menu" aria-label="Abrir">
       <div class="hpoplist">
@@ -1124,9 +1124,9 @@ header{position:relative}
         <div class="drop" id="cDrop" tabindex="0" role="button" aria-label="Elegir archivos para convertir">
           <strong>Arrastra aquí tus archivos</strong>
           o toca para elegirlos · varios a la vez
-          <small>Fotos de iPhone (HEIC), JPG, PNG, WEBP, SVG y PDF</small>
+          <small>Fotos (también HEIC de iPhone), PDF, SVG, DXF y AI</small>
         </div>
-        <input type="file" id="cFile" accept="image/*,.svg,.heic,.heif,.pdf,application/pdf" multiple hidden>
+        <input type="file" id="cFile" accept="image/*,.svg,.dxf,.ai,.heic,.heif,.pdf,application/pdf" multiple hidden>
         <button id="cClear" disabled>Quitar todos</button>
         <p class="hint">Todo se hace en este ordenador: tus archivos no se suben a ningún sitio.</p>
       </div>
@@ -1137,12 +1137,14 @@ header{position:relative}
           <button type="button" data-cv="iphone">Foto de iPhone a JPG</button>
           <button type="button" data-cv="ligera" title="JPG de menos de 1 MB y 2048 px">Foto ligera para enviar</button>
           <button type="button" data-cv="unpdf">Fotos en un PDF</button>
-          <button type="button" data-cv="paginas">PDF a imágenes</button></div>
+          <button type="button" data-cv="paginas">PDF a imágenes</button>
+          <button type="button" data-cv="dxfsvg" title="También de PDF o AI a SVG">DXF, PDF o AI a SVG</button>
+          <button type="button" data-cv="svgdxf" title="También de PDF o AI a DXF">SVG a DXF</button></div>
       </div>
 
       <div class="sec">
         <div class="label">2 · Convertir a</div>
-        <div class="seg seg4" role="radiogroup" aria-label="Formato de salida">
+        <div class="seg seg4 seg5" role="radiogroup" aria-label="Formato de salida">
           <input type="radio" name="cfmt" id="cf-png" value="png" checked><label for="cf-png">PNG</label>
           <input type="radio" name="cfmt" id="cf-jpg" value="jpg"><label for="cf-jpg">JPG</label>
           <input type="radio" name="cfmt" id="cf-pdf" value="pdf"><label for="cf-pdf">PDF</label>
@@ -1151,15 +1153,18 @@ header{position:relative}
           <input type="radio" name="cfmt" id="cf-bmp" value="bmp"><label for="cf-bmp">BMP</label>
           <input type="radio" name="cfmt" id="cf-gif" value="gif"><label for="cf-gif">GIF</label>
           <input type="radio" name="cfmt" id="cf-ico" value="ico"><label for="cf-ico">ICO</label>
+          <input type="radio" name="cfmt" id="cf-svg" value="svg"><label for="cf-svg">SVG</label>
+          <input type="radio" name="cfmt" id="cf-dxf" value="dxf"><label for="cf-dxf">DXF</label>
         </div>
         <p class="hint" id="cFmtHint"></p>
+        <div class="field" id="cDxfWrap" hidden><label for="cDxfU">Unidades del DXF</label><select id="cDxfU"><option value="0">Las que diga el archivo</option><option value="1">Milímetros</option><option value="10">Centímetros</option><option value="25.4">Pulgadas</option></select></div>
         <div id="cPdfWrap" hidden>
           <label class="check"><input type="checkbox" id="cUno" checked><span>Todo en un solo PDF, en el orden de la lista</span></label>
           <div class="field"><label for="cHoja">Tamaño de la hoja</label><select id="cHoja"><option value="foto">A la medida de cada foto</option><option value="carta">Carta (EE. UU.)</option><option value="a4">A4</option></select></div>
         </div>
       </div>
 
-      <div class="sec">
+      <div class="sec" id="cTamSec">
         <div class="label">3 · Tamaño y peso</div>
         <div class="size">
           <div class="field"><label for="cMaxW">Lado mayor (px)</label><input id="cMaxW" type="number" min="16" step="1" placeholder="sin límite" inputmode="numeric"></div>
@@ -1173,7 +1178,7 @@ header{position:relative}
         </div>
       </div>
 
-      <div class="sec">
+      <div class="sec" id="cFonSec">
         <div class="label">4 · Fondo y calidad</div>
         <label class="check" id="cTransWrap"><input type="checkbox" id="cTrans" checked><span>Fondo transparente</span></label>
         <div class="field" id="cBgWrap">
@@ -1500,15 +1505,15 @@ header{position:relative}
         <div class="drop" id="edDrop" tabindex="0" role="button" aria-label="Añadir una imagen como capa nueva">
           <strong>Arrastra aquí una imagen</strong>
           o toca para elegirla
-          <small>JPG, PNG, WEBP · SVG, PDF y AI entran como dibujo editable</small>
+          <small>JPG, PNG, WEBP · SVG, DXF, PDF y AI entran como dibujo editable</small>
         </div>
-        <input type="file" id="edFile" accept="image/*,.heic,.heif,.svg,.pdf,.ai" multiple hidden>
+        <input type="file" id="edFile" accept="image/*,.heic,.heif,.svg,.pdf,.ai,.dxf" multiple hidden>
         <div class="btnrow addrow">
           <button type="button" class="pastebtn" id="edPaste" title="Pega la imagen que hayas copiado (Ctrl+V)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M9 5.5H6.5A1.5 1.5 0 0 0 5 7v12.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H15"/><path d="M8.5 16.5l2.5-3 2 2 1.5-2 1.5 3z"/></svg>Pegar imagen</button>
           <button id="edFromVec" title="Trae como capa la imagen que tienes en Vectorizar">Traer de Vectorizar</button>
         </div>
-        <button class="addwide" id="edImpVec" title="Trae un dibujo de SVG, PDF o Illustrator (.ai) como formas editables"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5h14"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/></svg>Importar dibujo (SVG, PDF, AI)…</button>
-        <input type="file" id="edVecFile" accept=".svg,.pdf,.ai,image/svg+xml,application/pdf,application/illustrator,application/postscript" multiple hidden>
+        <button class="addwide" id="edImpVec" title="Trae un dibujo de SVG, PDF o Illustrator (.ai) como formas editables"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5h14"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/></svg>Importar dibujo (SVG, DXF, PDF)…</button>
+        <input type="file" id="edVecFile" accept=".svg,.pdf,.ai,image/svg+xml,application/pdf,application/illustrator,application/postscript,.dxf" multiple hidden>
         <details class="addayuda"><summary>Qué dibujos se pueden importar</summary>
         <p class="hint">Trae dibujos comprados o hechos en Illustrator como <b>formas editables</b> (cada figura en su capa, con sus colores y a su medida real). Los .ai tienen que estar guardados «compatibles con PDF» (lo normal). Si un PDF tiene varias páginas, fotos o textos, eliges la página y si entra como imagen o como dibujo. PDF y AI necesitan descargar una vez el lector de PDF (1,4 MB).</p>
         </details>
@@ -2070,6 +2075,7 @@ header{position:relative}
         <label class="check" id="edSvgImgWrap"><input type="checkbox" id="edSvgImg" checked><span>Incluir las fotos e imágenes (van como imagen dentro del SVG, no como vector)</span></label>
         <label class="check" id="edSvgRingWrap" hidden><input type="checkbox" id="edSvgRing"><span>Añadir el círculo del borde como línea de corte (para cortar la pieza circular)</span></label>
         <button class="primary" id="edSvg">Exportar SVG</button>
+        <button id="edDxf" title="Los contornos en milímetros, para LightBurn, AutoCAD, Fusion o una CNC">Exportar DXF (solo contornos)</button>
         <p class="hint">Formas, trazos de pluma y letras salen como vectores de verdad, sin pasar por Vectorizar. Las letras salen como contornos tal como se ven (también las escritas a mano), así que no hace falta tener la fuente instalada.</p>
         <div class="label">Impresora 3D</div>
         <p class="hint">Para quien no tiene láser: la misma pieza (su línea de corte ✂, con los agujeros) sale con grosor, como <b>.stl</b> para imprimir en 3D, y el PNG del mismo tamaño para imprimir el color encima con la UV.</p>
@@ -3738,7 +3744,7 @@ window.krAsk=function(msg,o){ o=o||{};
     if(u[0]===0x89&&u[1]===0x50) return ['image/png','png']; if(u[0]===0xFF&&u[1]===0xD8) return ['image/jpeg','jpg'];
     if(s.startsWith('GIF8')) return ['image/gif','gif']; if(s.startsWith('RIFF')&&s.slice(8,12)==='WEBP') return ['image/webp','webp'];
     if(s.startsWith('BM')) return ['image/bmp','bmp']; if(/^\s*</.test(s)) return ['image/svg+xml','svg']; return ['image/png','png']; }
-  const PASTE_EXT=/\.(png|jpe?g|webp|gif|bmp|svg|pdf|ai|krafsti|zip)$/i;
+  const PASTE_EXT=/\.(png|jpe?g|webp|gif|bmp|svg|pdf|ai|dxf|krafsti|zip)$/i;
   async function pasteFromApp(){
     const A=window.__krafstiApp, c=await A.inv('portapapeles_contenido');
     if(c.tipo==='imagen'){ const b=await A.inv('portapapeles_imagen'); return [new File([b],'pegada.png',{type:'image/png'})]; }
@@ -5034,11 +5040,137 @@ window.krAsk=function(msg,o){ o=o||{};
   $('tabEd').addEventListener('click',()=>showPage('ed'));
   $('tabConv').addEventListener('click',()=>showPage('conv'));
 
+  // ---------- (1.73) vectores: DXF ↔ SVG, PDF/AI → SVG o DXF, SVG → PDF vectorial ----------
+  // dxfLee(texto) pasa un DXF a SVG en mm (lo usan Convertir y «Importar dibujo»). dxfEscribe y vecPdf escriben figuras ya leídas con ivFromSvg.
+  const VN=v=>{ const r=Math.round(v*1e4)/1e4; return String(r===0?0:r); };
+  // color de AutoCAD (ACI) ↔ RGB
+  const ACI=(()=>{ const T=[[0,0,0],[255,0,0],[255,255,0],[0,255,0],[0,255,255],[0,0,255],[255,0,255],[0,0,0],[128,128,128],[192,192,192]];
+    for(let i=10;i<250;i++){ const h=(Math.floor(i/10)-1)*15/60, d=i%10, v=[1,.65,.5,.3,.15][d>>1]*255, m=d%2?v/2:0, x=m+(v-m)*(1-Math.abs(h%2-1)), k=Math.floor(h); T.push([[v,x,m],[x,v,m],[m,v,x],[m,x,v],[x,m,v],[v,m,x]][k].map(Math.round)); }
+    [51,80,105,130,190,255].forEach(g=>T.push([g,g,g])); return T; })();
+  const aciHex=i=>'#'+(ACI[i]||ACI[7]).map(v=>v.toString(16).padStart(2,'0')).join('');
+  function hexAci(h){ const r=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); if(Math.max(...r)<40 || Math.min(...r)>240) return 7; let b=7,bd=1e9; for(let i=1;i<256;i++){ if(i===7) continue; const d=ACI[i].reduce((s,v,k)=>s+(v-r[k])**2,0); if(d<bd){ bd=d; b=i; } } return b; }
+  const DXF_U={1:25.4,2:304.8,4:1,5:10,6:1000,8:2.54e-5,9:.0254,10:914.4,13:.001,14:100}, DXF_T=v=>/^AutoCAD Binary DXF/.test(v);
+  // arco de circunferencia (centro, radio, de a0 a a0+da) → curvas [c1x,c1y,c2x,c2y,x,y]
+  const vArco=(cx,cy,r,a0,da)=>{ const n=Math.max(1,Math.ceil(Math.abs(da)/(Math.PI/2)-1e-9)), h=da/n, k=4/3*Math.tan(h/4), S=[]; for(let i=0;i<n;i++){ const a=a0+i*h, b=a+h, c=Math.cos(a), s=Math.sin(a), C=Math.cos(b), Q=Math.sin(b); S.push([cx+r*(c-k*s),cy+r*(s+k*c),cx+r*(C+k*Q),cy+r*(Q-k*C),cx+r*C,cy+r*Q]); } return S; };
+  const vRecta=(x0,y0,x,y)=>[x0,y0,x,y,x,y];
+  function dxfLee(tx,uForz){
+    if(DXF_T(tx)) throw new Error('Ese DXF está en formato binario. Guárdalo como DXF normal (ASCII) y vuelve a probar.');
+    if(/^AC10\d\d/.test(tx)) throw new Error('Eso es un DWG. En tu programa de CAD, guárdalo como DXF.');
+    const R=tx.replace(/^\ufeff/,'').split(/\r\n|\r|\n/), P=[]; for(let i=0;i+1<R.length;i+=2){ const c=parseInt(R[i]); if(isNaN(c)){ if(P.length>4) break; throw new Error('Ese archivo no parece un DXF.'); } P.push([c,c===1||c===3?R[i+1]:R[i+1].trim()]); }
+    if(!P.some(p=>p[0]===0&&p[1]==='SECTION')) throw new Error('Ese archivo no parece un DXF.');
+    const notas=new Set(), capas=new Map(), bloques=new Map(); let ents=[], uni=0, sec='', i=0;
+    const ent=()=>{ const e={t:P[i][1],g:[]}; i++; while(i<P.length && P[i][0]!==0) e.g.push(P[i++]); return e; };
+    const lista=fin=>{ const L=[]; while(i<P.length && !fin.includes(P[i][1])){ if(P[i][0]!==0){ i++; continue; } const e=ent(); if(e.t==='POLYLINE'){ e.v=[]; while(i<P.length && P[i][1]==='VERTEX') e.v.push(ent()); if(i<P.length && P[i][1]==='SEQEND') ent(); } L.push(e); } return L; };
+    const G=(e,c,d)=>{ for(const q of e.g) if(q[0]===c) return q[1]; return d; }, F=(e,c,d)=>{ const v=parseFloat(G(e,c)); return isFinite(v)?v:(d===undefined?0:d); };
+    while(i<P.length){ if(P[i][0]!==0){ i++; continue; }
+      if(P[i][1]==='SECTION'){ i++; sec=P[i]&&P[i][0]===2?P[i][1]:''; i++;
+        if(sec==='HEADER'){ while(i<P.length && P[i][0]!==0){ if(P[i][0]===9 && P[i][1]==='$INSUNITS') uni=parseInt(P[i+1][1])||0; i++; } }
+        else if(sec==='TABLES'){ while(i<P.length && P[i][1]!=='ENDSEC'){ const e=ent(); if(e.t==='LAYER'){ const c=F(e,62,7); capas.set(G(e,2,'0'),{c:G(e,420)!==undefined?'#'+(F(e,420)&0xffffff).toString(16).padStart(6,'0'):aciHex(Math.abs(c)),no:c<0||(F(e,70)&1)===1}); } } }
+        else if(sec==='BLOCKS'){ while(i<P.length && P[i][1]!=='ENDSEC'){ const e=ent(); if(e.t==='BLOCK') bloques.set(G(e,2,''),{x:F(e,10),y:F(e,20),L:lista(['ENDBLK','ENDSEC'])}); } }
+        else if(sec==='ENTITIES') ents=lista(['ENDSEC','EOF']);
+      } else i++; }
+    const u=uForz||DXF_U[uni]||1, out=[]; let n3=0, nt=0, nh=0, nd=0, tope=0;
+    const mul=(A,B)=>[A[0]*B[0]+A[2]*B[1],A[1]*B[0]+A[3]*B[1],A[0]*B[2]+A[2]*B[3],A[1]*B[2]+A[3]*B[3],A[0]*B[4]+A[2]*B[5]+A[4],A[1]*B[4]+A[3]*B[5]+A[5]];
+    const haz=(L,M,cIn,capIn,prof)=>{ for(const e of L){ if(F(e,67)===1) continue; if(++tope>400000) throw new Error('Ese DXF tiene demasiadas piezas.');
+        const cn=G(e,8,'0'), cap0=cn==='0'&&capIn?capIn:cn, cap=capas.get(cap0)||{c:'#000000'}; if(cap.no) continue; const aci=G(e,62), col= G(e,420)!==undefined ? '#'+(F(e,420)&0xffffff).toString(16).padStart(6,'0') : aci===undefined||aci==='256' ? cap.c : aci==='0' ? (cIn||cap.c) : aciHex(Math.abs(parseInt(aci)));
+        const esp=F(e,230,1)<0 && !['LINE','ELLIPSE','SPLINE'].includes(e.t), m= esp ? mul(M,[-1,0,0,1,0,0]) : M;
+        const pon=(x,y,S,cer)=>{ if(!S.length && !cer) return; const X=(a,b)=>[(m[0]*a+m[2]*b+m[4])*u,(m[1]*a+m[3]*b+m[5])*u], o=X(x,y), Q=S.map(s=>[...X(s[0],s[1]),...X(s[2],s[3]),...X(s[4],s[5])]); if([...o,...[].concat(...Q)].every(isFinite)) out.push({x:o[0],y:o[1],S:Q,cer:!!cer,col,cap:cap0}); };
+        const poli=(V,cer)=>{ if(V.length<2) return; const S=[], n=V.length; for(let k=0;k<(cer?n:n-1);k++){ const a=V[k], b=V[(k+1)%n], bu=a[2]||0; if(Math.hypot(b[0]-a[0],b[1]-a[1])<1e-9) continue; if(Math.abs(bu)<1e-9){ S.push(vRecta(a[0],a[1],b[0],b[1])); continue; }
+            const th=4*Math.atan(bu), ch=Math.hypot(b[0]-a[0],b[1]-a[1]), d=ch/2/Math.tan(th/2), cx=(a[0]+b[0])/2-(b[1]-a[1])/ch*d, cy=(a[1]+b[1])/2+(b[0]-a[0])/ch*d; S.push(...vArco(cx,cy,Math.hypot(a[0]-cx,a[1]-cy),Math.atan2(a[1]-cy,a[0]-cx),th)); } pon(V[0][0],V[0][1],S,cer); };
+        switch(e.t){
+          case 'LINE': pon(F(e,10),F(e,20),[vRecta(F(e,10),F(e,20),F(e,11),F(e,21))]); break;
+          case 'CIRCLE': { const r=F(e,40), x=F(e,10), y=F(e,20); if(r>0) pon(x+r,y,vArco(x,y,r,0,2*Math.PI),true); break; }
+          case 'ARC': { const r=F(e,40), x=F(e,10), y=F(e,20), a=F(e,50)*Math.PI/180; let d=F(e,51)*Math.PI/180-a; while(d<=1e-9) d+=2*Math.PI; while(d>2*Math.PI+1e-9) d-=2*Math.PI; if(r>0) pon(x+r*Math.cos(a),y+r*Math.sin(a),vArco(x,y,r,a,d)); break; }
+          case 'ELLIPSE': { const x=F(e,10), y=F(e,20), ax=F(e,11), ay=F(e,21), q=F(e,40,1)*(F(e,230,1)<0?-1:1), a=F(e,41,0); let d=F(e,42,2*Math.PI)-a; while(d<=1e-9) d+=2*Math.PI; const T=(p,s)=>[x+ax*p-ay*q*s,y+ay*p+ax*q*s], o=T(Math.cos(a),Math.sin(a)); pon(o[0],o[1],vArco(0,0,1,a,d).map(s=>[...T(s[0],s[1]),...T(s[2],s[3]),...T(s[4],s[5])]),d>2*Math.PI-1e-6); break; }
+          case 'LWPOLYLINE': { const V=[]; e.g.forEach(([c,v])=>{ if(c===10) V.push([+v,0,0]); else if(V.length && c===20) V[V.length-1][1]=+v; else if(V.length && c===42) V[V.length-1][2]=+v; }); poli(V,(F(e,70)&1)===1); break; }
+          case 'POLYLINE': { const f=F(e,70); if(f&(16|64)){ n3++; break; } poli(e.v.filter(v=>!(F(v,70)&16)).map(v=>[F(v,10),F(v,20),F(v,42)]),(f&1)===1); break; }
+          case 'SOLID': case 'TRACE': case '3DFACE': { const q=[0,1,2,3].filter(k=>G(e,10+k)!==undefined).map(k=>[F(e,10+k),F(e,20+k),0]); if(q.length===4 && e.t!=='3DFACE') [q[2],q[3]]=[q[3],q[2]]; poli(q.filter((v,k)=>!k||Math.hypot(v[0]-q[k-1][0],v[1]-q[k-1][1])>1e-9),true); break; }
+          case 'SPLINE': { const g=c=>e.g.filter(q=>q[0]===c).map(q=>+q[1]), p=F(e,71,3), K=g(40), cx=g(10), cy=g(20), w=g(41), N=cx.length; 
+            if(N>p && K.length>=N+p+1){ const ev=(t,k)=>{ const d=[]; for(let j=0;j<=p;j++){ const q=k-p+j, ww=w.length===N?w[q]:1; d.push([cx[q]*ww,cy[q]*ww,ww]); } for(let r=1;r<=p;r++) for(let j=p;j>=r;j--){ const lo=K[j+k-p], hi=K[j+1+k-r], a=hi>lo?(t-lo)/(hi-lo):0; for(let z=0;z<3;z++) d[j][z]=(1-a)*d[j-1][z]+a*d[j][z]; } return [d[p][0]/d[p][2],d[p][1]/d[p][2]]; };
+              const S=[]; let o=null; const rac=p>3||w.some(v=>Math.abs(v-w[0])>1e-9)?6:1; for(let k=p;k<N;k++){ if(!(K[k+1]-K[k]>1e-12)) continue; for(let z=0;z<rac;z++){ const a=K[k]+(K[k+1]-K[k])*z/rac, h=(K[k+1]-K[k])/rac, A=ev(a,k), B=ev(a+h/3,k), D=ev(a+2*h/3,k), Z=ev(a+h,k); if(!o) o=A; S.push([(-5*A[0]+18*B[0]-9*D[0]+2*Z[0])/6,(-5*A[1]+18*B[1]-9*D[1]+2*Z[1])/6,(2*A[0]-9*B[0]+18*D[0]-5*Z[0])/6,(2*A[1]-9*B[1]+18*D[1]-5*Z[1])/6,Z[0],Z[1]]); } }
+              if(o){ const z=S[S.length-1]; pon(o[0],o[1],S,Math.hypot(z[4]-o[0],z[5]-o[1])<1e-6*Math.max(1,Math.abs(o[0]),Math.abs(o[1]))); } }
+            else { const fx=g(11), fy=g(21), n=fx.length; if(n>1){ const S=[], D=k=>{ const a=Math.max(0,k-1), b=Math.min(n-1,k+1); return [(fx[b]-fx[a])/(b-a)/3,(fy[b]-fy[a])/(b-a)/3]; }; for(let k=0;k<n-1;k++){ const a=D(k), b=D(k+1); S.push([fx[k]+a[0],fy[k]+a[1],fx[k+1]-b[0],fy[k+1]-b[1],fx[k+1],fy[k+1]]); } pon(fx[0],fy[0],S,(F(e,70)&1)===1); } } break; }
+          case 'INSERT': { const b=bloques.get(G(e,2,'')); if(!b||prof>8) break; const sx=F(e,41,1)||1, sy=F(e,42,1)||1, a=F(e,50)*Math.PI/180, c=Math.cos(a), s=Math.sin(a), nc=Math.max(1,F(e,70,1)), nf=Math.max(1,F(e,71,1)), dx=F(e,44), dy=F(e,45);
+            for(let q=0;q<nf;q++) for(let k=0;k<nc;k++){ const ox=k*dx, oy=q*dy; haz(b.L,mul(mul(m,[c,s,-s,c,F(e,10)+ox*c-oy*s,F(e,20)+ox*s+oy*c]),[sx,0,0,sy,-b.x*sx,-b.y*sy]),col,cap0,prof+1); } break; }
+          case 'TEXT': case 'MTEXT': case 'ATTRIB': nt++; break; case 'HATCH': nh++; break; case 'DIMENSION': case 'LEADER': case 'MULTILEADER': nd++; break;
+          case '3DSOLID': case 'BODY': case 'REGION': case 'SURFACE': case 'MESH': n3++; break; } } };
+    haz(ents,[1,0,0,1,0,0],null,null,0);
+    if(nt) notas.add(nt===1?'Un texto del DXF no se trajo (conviértelo en líneas en tu programa de CAD).':`${nt} textos del DXF no se trajeron (conviértelos en líneas en tu programa de CAD).`); if(nh) notas.add('Los rellenos rayados no se traen, solo los contornos.'); if(nd) notas.add('Las cotas del plano no se traen.'); if(n3) notas.add('Las piezas 3D del DXF no se traen: solo el dibujo plano.');
+    // muchos programas escriben cada lado suelto: los que se tocan se unen en un contorno
+    const tol=0.02, fin=p=>{ const s=p.S[p.S.length-1]; return [s[4],s[5]]; }, vuelta=p=>{ const S=[]; let [x,y]=fin(p); const Q=[[p.x,p.y],...p.S.map(s=>[s[4],s[5]])]; for(let k=p.S.length-1;k>=0;k--){ const s=p.S[k]; S.push([s[2],s[3],s[0],s[1],Q[k][0],Q[k][1]]); } return {...p,x,y,S}; };
+    const listo=out.filter(p=>p.cer), sueltos=out.filter(p=>!p.cer && p.S.length), H=new Map(), key=(x,y)=>Math.floor(x/tol)+','+Math.floor(y/tol), usado=new Set();
+    sueltos.forEach((p,k)=>{ [[p.x,p.y],fin(p)].forEach(q=>{ const h=key(q[0],q[1]); (H.get(h)||H.set(h,[]).get(h)).push(k); }); });
+    const busca=(x,y,p)=>{ const a=Math.floor(x/tol), b=Math.floor(y/tol); for(let i2=-1;i2<2;i2++) for(let j=-1;j<2;j++) for(const k of H.get((a+i2)+','+(b+j))||[]){ if(usado.has(k)) continue; const q=sueltos[k]; if(q.col!==p.col||q.cap!==p.cap) continue; if(Math.hypot(q.x-x,q.y-y)<=tol) return [k,q]; const f=fin(q); if(Math.hypot(f[0]-x,f[1]-y)<=tol) return [k,vuelta(q)]; } return null; };
+    const cierra=p=>{ const f=fin(p); return Math.hypot(f[0]-p.x,f[1]-p.y)<=tol && (p.S.length>2 || p.S.some(s=>Math.hypot(s[0]-p.x,s[1]-p.y)>tol)); };
+    sueltos.forEach((p0,k0)=>{ if(usado.has(k0)) return; usado.add(k0); let p={...p0,S:p0.S.slice()}; for(let lado=0;lado<2 && !cierra(p);lado++){ let q; while(!cierra(p) && (q=busca(...fin(p),p))){ usado.add(q[0]); for(const s of q[1].S) p.S.push(s); } if(!lado && !cierra(p)) p=vuelta(p); }
+      if(cierra(p)){ p.cer=true; const s=p.S[p.S.length-1]; s[4]=p.x; s[5]=p.y; } listo.push(p); });
+    if(!listo.length) throw new Error('No encontré líneas ni figuras en ese DXF.'+(notas.size?' '+[...notas].join(' '):''));
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity; const mira=(x,y)=>{ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; };
+    listo.forEach(p=>{ let x=p.x,y=p.y; mira(x,y); p.S.forEach(s=>{ for(let k=1;k<=12;k++){ const t=k/12, v=1-t; mira(v*v*v*x+3*v*v*t*s[0]+3*v*t*t*s[2]+t*t*t*s[4],v*v*v*y+3*v*v*t*s[1]+3*v*t*t*s[3]+t*t*t*s[5]); } x=s[4]; y=s[5]; }); });
+    const w=Math.max(0.01,x1-x0), h=Math.max(0.01,y1-y0), X=v=>VN(v-x0), Y=v=>VN(y1-v), d=p=>{ let x=p.x,y=p.y, r=`M${X(x)} ${Y(y)}`; p.S.forEach((s,k)=>{ const recta=s[0]===x&&s[1]===y&&s[2]===s[4]&&s[3]===s[5]; if(!(recta && p.cer && k===p.S.length-1)) r+= recta ? `L${X(s[4])} ${Y(s[5])}` : `C${X(s[0])} ${Y(s[1])} ${X(s[2])} ${Y(s[3])} ${X(s[4])} ${Y(s[5])}`; x=s[4]; y=s[5]; }); return r+(p.cer?'Z':''); };
+    // cada capa del DXF, en su grupo
+    const gr=new Map(); listo.forEach(p=>{ (gr.get(p.cap)||gr.set(p.cap,[]).get(p.cap)).push(p); });
+    const body=[...gr].map(([c,L])=>`<g data-capa="${firEsc(c)}">`+L.map(p=>`<path d="${d(p)}" stroke="${p.col==='#ffffff'?'#000000':p.col}"/>`).join('')+'</g>').join('');
+    return {svg:`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${VN(w)}mm" height="${VN(h)}mm" viewBox="0 0 ${VN(w)} ${VN(h)}" fill="none" stroke-width="0.1">${body}</svg>`,w,h,n:listo.length,notas:[...notas],sinU:!DXF_U[uni]}; }
+  const dxfTexto=async f=>{ const b=await f.arrayBuffer(); try{ return new TextDecoder('utf-8',{fatal:true}).decode(b); }catch(e){ return new TextDecoder('windows-1252').decode(b); } };
+
+  // SVG → figuras en mm, desde la esquina de la hoja: {figs:[{rs:[{n:nodos,c:cerrado}],fill,sc,sw,op}],w,h,notas,pierde}
+  function vecLee(svgText,unit){
+    const r=ivFromSvg(svgText,{unit}), k=25.4/ED.ppi, g=r.geo, x=g.x*g.mm, y=g.y*g.mm, f=q=>({x:q.x*k-x,y:q.y*k-y,ix:q.ix*k,iy:q.iy*k,ox:q.ox*k,oy:q.oy*k});
+    const figs=r.made.map(m=>({rs:m.gr.map(q=>({n:q.nodes.map(f),c:q.closed})),fill:m.fillHex,sc:m.sc,sw:m.sw0*k,op:m.op/100,non:m.non}));
+    let w=g.w*g.mm, h=g.h*g.mm; if(!(w>0&&h>0)){ const i=svgInfo(svgText); w=i.win*25.4; h=i.hin*25.4; } return {figs,w,h,notas:[...r.notes].filter(t=>!/^Medidas de/.test(t))}; }
+  const vecD=f=>f.rs.map(r=>{ const n=r.n, N=n.length; let d=`M${VN(n[0].x)} ${VN(n[0].y)}`; for(let i=0;i<(r.c?N:N-1);i++){ const a=n[i], b=n[(i+1)%N]; d+= !a.ox&&!a.oy&&!b.ix&&!b.iy ? (r.c&&i===N-1?'':`L${VN(b.x)} ${VN(b.y)}`) : `C${VN(a.x+a.ox)} ${VN(a.y+a.oy)} ${VN(b.x+b.ix)} ${VN(b.y+b.iy)} ${VN(b.x)} ${VN(b.y)}`; } return d+(r.c?'Z':''); }).join('');
+  const vecSvg=V=>`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${VN(V.w)}mm" height="${VN(V.h)}mm" viewBox="0 0 ${VN(V.w)} ${VN(V.h)}">\n`+V.figs.map(f=>`<path d="${vecD(f)}" fill="${f.fill||'none'}"${f.fill&&f.rs.length>1&&!f.non?' fill-rule="evenodd"':''}${f.sw?` stroke="${f.sc}" stroke-width="${VN(f.sw)}"`:''}${f.op<1?` opacity="${VN(f.op)}"`:''}/>`).join('\n')+'\n</svg>\n';
+  // figuras → órdenes de dibujo de PDF (en puntos, con el origen abajo) y las opacidades que usa
+  function vecPdf(V){ const k=72/25.4, X=v=>VN(v*k), Y=v=>VN((V.h-v)*k), gs=new Set(), rgb=h=>[1,3,5].map(i=>VN(parseInt(h.slice(i,i+2),16)/255)).join(' ');
+    const t=V.figs.map(f=>{ const o=Math.round(f.op*100); let s='q '; if(o<100){ gs.add(o); s+=`/G${o} gs `; } if(f.fill) s+=rgb(f.fill)+' rg '; if(f.sw) s+=`${rgb(f.sc)} RG ${VN(f.sw*k)} w `;
+      f.rs.forEach(r=>{ const n=r.n, N=n.length; s+=`${X(n[0].x)} ${Y(n[0].y)} m `; for(let i=0;i<(r.c?N:N-1);i++){ const a=n[i], b=n[(i+1)%N]; s+= !a.ox&&!a.oy&&!b.ix&&!b.iy ? `${X(b.x)} ${Y(b.y)} l ` : `${X(a.x+a.ox)} ${Y(a.y+a.oy)} ${X(b.x+b.ix)} ${Y(b.y+b.iy)} ${X(b.x)} ${Y(b.y)} c `; } if(r.c) s+='h '; });
+      const e=f.non?'':'*'; return s+(f.fill&&f.sw?'B'+e:f.fill?'f'+e:f.sw?'S':'n')+' Q'; }).join('\n'); return {t,gs:[...gs]}; }
+
+  // figuras → DXF R2000 en mm. Las curvas van como arcos tangentes (error máximo, 0,01 mm): la láser los corta suaves y pesan poco
+  const DXF_BASE="0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1015\n9\n$ACADMAINTVER\n70\n6\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$INSBASE\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$EXTMIN\n10\n@X0@\n20\n@Y0@\n30\n0\n9\n$EXTMAX\n10\n@X1@\n20\n@Y1@\n30\n0\n9\n$LIMMIN\n10\n0.0\n20\n0.0\n9\n$LIMMAX\n10\n420.0\n20\n297.0\n9\n$ORTHOMODE\n70\n0\n9\n$REGENMODE\n70\n1\n9\n$FILLMODE\n70\n1\n9\n$QTEXTMODE\n70\n0\n9\n$MIRRTEXT\n70\n1\n9\n$LTSCALE\n40\n1.0\n9\n$ATTMODE\n70\n1\n9\n$TEXTSIZE\n40\n2.5\n9\n$TRACEWID\n40\n1.0\n9\n$TEXTSTYLE\n7\nStandard\n9\n$CLAYER\n8\n0\n9\n$CELTYPE\n6\nByLayer\n9\n$CECOLOR\n62\n256\n9\n$CELTSCALE\n40\n1.0\n9\n$DISPSILH\n70\n0\n9\n$DIMSCALE\n40\n1.0\n9\n$DIMASZ\n40\n2.5\n9\n$DIMEXO\n40\n0.625\n9\n$DIMDLI\n40\n3.75\n9\n$DIMRND\n40\n0.0\n9\n$DIMDLE\n40\n0.0\n9\n$DIMEXE\n40\n1.25\n9\n$DIMTP\n40\n0.0\n9\n$DIMTM\n40\n0.0\n9\n$DIMTXT\n40\n2.5\n9\n$DIMCEN\n40\n2.5\n9\n$DIMTSZ\n40\n0.0\n9\n$DIMTOL\n70\n0\n9\n$DIMLIM\n70\n0\n9\n$DIMTIH\n70\n0\n9\n$DIMTOH\n70\n0\n9\n$DIMSE1\n70\n0\n9\n$DIMSE2\n70\n0\n9\n$DIMTAD\n70\n1\n9\n$DIMZIN\n70\n8\n9\n$DIMBLK\n1\n\n9\n$DIMASO\n70\n1\n9\n$DIMSHO\n70\n1\n9\n$DIMPOST\n1\n\n9\n$DIMAPOST\n1\n\n9\n$DIMALT\n70\n0\n9\n$DIMALTD\n70\n3\n9\n$DIMALTF\n40\n0.03937007874\n9\n$DIMLFAC\n40\n1.0\n9\n$DIMTOFL\n70\n1\n9\n$DIMTVP\n40\n0.0\n9\n$DIMTIX\n70\n0\n9\n$DIMSOXD\n70\n0\n9\n$DIMSAH\n70\n0\n9\n$DIMBLK1\n1\n\n9\n$DIMBLK2\n1\n\n9\n$DIMSTYLE\n2\nISO-25\n9\n$DIMCLRD\n70\n0\n9\n$DIMCLRE\n70\n0\n9\n$DIMCLRT\n70\n0\n9\n$DIMTFAC\n40\n1.0\n9\n$DIMGAP\n40\n0.625\n9\n$DIMJUST\n70\n0\n9\n$DIMSD1\n70\n0\n9\n$DIMSD2\n70\n0\n9\n$DIMTOLJ\n70\n0\n9\n$DIMTZIN\n70\n8\n9\n$DIMALTZ\n70\n0\n9\n$DIMALTTZ\n70\n0\n9\n$DIMUPT\n70\n0\n9\n$DIMDEC\n70\n2\n9\n$DIMTDEC\n70\n2\n9\n$DIMALTU\n70\n2\n9\n$DIMALTTD\n70\n3\n9\n$DIMTXSTY\n7\nStandard\n9\n$DIMAUNIT\n70\n0\n9\n$DIMADEC\n70\n0\n9\n$DIMALTRND\n40\n0.0\n9\n$DIMAZIN\n70\n0\n9\n$DIMDSEP\n70\n44\n9\n$DIMATFIT\n70\n3\n9\n$DIMFRAC\n70\n0\n9\n$DIMLDRBLK\n1\n\n9\n$DIMLUNIT\n70\n2\n9\n$DIMLWD\n70\n-2\n9\n$DIMLWE\n70\n-2\n9\n$DIMTMOVE\n70\n0\n9\n$LUNITS\n70\n2\n9\n$LUPREC\n70\n4\n9\n$SKETCHINC\n40\n1.0\n9\n$FILLETRAD\n40\n10.0\n9\n$AUNITS\n70\n0\n9\n$AUPREC\n70\n2\n9\n$MENU\n1\n.\n9\n$ELEVATION\n40\n0.0\n9\n$PELEVATION\n40\n0.0\n9\n$THICKNESS\n40\n0.0\n9\n$LIMCHECK\n70\n0\n9\n$CHAMFERA\n40\n0.0\n9\n$CHAMFERB\n40\n0.0\n9\n$CHAMFERC\n40\n0.0\n9\n$CHAMFERD\n40\n0.0\n9\n$SKPOLY\n70\n0\n9\n$TDCREATE\n40\n2461397.9301157407\n9\n$TDUCREATE\n40\n2458532.153996898\n9\n$TDUPDATE\n40\n2461397.9301157407\n9\n$TDUUPDATE\n40\n2458532.1544311\n9\n$TDINDWG\n40\n0.0\n9\n$TDUSRTIMER\n40\n0.0\n9\n$USRTIMER\n70\n1\n9\n$ANGBASE\n50\n0.0\n9\n$ANGDIR\n70\n0\n9\n$PDMODE\n70\n0\n9\n$PDSIZE\n40\n0.0\n9\n$PLINEWID\n40\n0.0\n9\n$SPLFRAME\n70\n0\n9\n$SPLINETYPE\n70\n6\n9\n$SPLINESEGS\n70\n8\n9\n$HANDSEED\n5\n@HS@\n9\n$SURFTAB1\n70\n6\n9\n$SURFTAB2\n70\n6\n9\n$SURFTYPE\n70\n6\n9\n$SURFU\n70\n6\n9\n$SURFV\n70\n6\n9\n$UCSBASE\n2\n\n9\n$UCSNAME\n2\n\n9\n$UCSORG\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$UCSXDIR\n10\n1.0\n20\n0.0\n30\n0.0\n9\n$UCSYDIR\n10\n0.0\n20\n1.0\n30\n0.0\n9\n$UCSORTHOREF\n2\n\n9\n$UCSORTHOVIEW\n70\n0\n9\n$UCSORGTOP\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$UCSORGBOTTOM\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$UCSORGLEFT\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$UCSORGRIGHT\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$UCSORGFRONT\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$UCSORGBACK\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$PUCSBASE\n2\n\n9\n$PUCSNAME\n2\n\n9\n$PUCSORG\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$PUCSXDIR\n10\n1.0\n20\n0.0\n30\n0.0\n9\n$PUCSYDIR\n10\n0.0\n20\n1.0\n30\n0.0\n9\n$PUCSORTHOREF\n2\n\n9\n$PUCSORTHOVIEW\n70\n0\n9\n$PUCSORGTOP\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$PUCSORGBOTTOM\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$PUCSORGLEFT\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$PUCSORGRIGHT\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$PUCSORGFRONT\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$PUCSORGBACK\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$USERI1\n70\n0\n9\n$USERI2\n70\n0\n9\n$USERI3\n70\n0\n9\n$USERI4\n70\n0\n9\n$USERI5\n70\n0\n9\n$USERR1\n40\n0.0\n9\n$USERR2\n40\n0.0\n9\n$USERR3\n40\n0.0\n9\n$USERR4\n40\n0.0\n9\n$USERR5\n40\n0.0\n9\n$WORLDVIEW\n70\n1\n9\n$SHADEDGE\n70\n3\n9\n$SHADEDIF\n70\n70\n9\n$TILEMODE\n70\n1\n9\n$MAXACTVP\n70\n64\n9\n$PINSBASE\n10\n0.0\n20\n0.0\n30\n0.0\n9\n$PLIMCHECK\n70\n0\n9\n$PEXTMIN\n10\n1e+20\n20\n1e+20\n30\n1e+20\n9\n$PEXTMAX\n10\n-1e+20\n20\n-1e+20\n30\n-1e+20\n9\n$PLIMMIN\n10\n0.0\n20\n0.0\n9\n$PLIMMAX\n10\n420.0\n20\n297.0\n9\n$UNITMODE\n70\n0\n9\n$VISRETAIN\n70\n1\n9\n$PLINEGEN\n70\n0\n9\n$PSLTSCALE\n70\n1\n9\n$TREEDEPTH\n70\n3020\n9\n$CMLSTYLE\n2\nStandard\n9\n$CMLJUST\n70\n0\n9\n$CMLSCALE\n40\n20.0\n9\n$PROXYGRAPHICS\n70\n1\n9\n$MEASUREMENT\n70\n1\n9\n$CELWEIGHT\n370\n-1\n9\n$ENDCAPS\n280\n0\n9\n$JOINSTYLE\n280\n0\n9\n$LWDISPLAY\n290\n0\n9\n$INSUNITS\n70\n4\n9\n$HYPERLINKBASE\n1\n\n9\n$STYLESHEET\n1\n\n9\n$XEDIT\n290\n1\n9\n$CEPSNTYPE\n380\n0\n9\n$PSTYLEMODE\n290\n1\n9\n$FINGERPRINTGUID\n2\n{0E76A5A9-C034-4EBB-BA1E-F2E30B5E6A79}\n9\n$VERSIONGUID\n2\n{BCA10048-3731-411F-8596-6724AE0349FD}\n9\n$EXTNAMES\n290\n1\n9\n$PSVPSCALE\n40\n0.0\n9\n$OLESTARTUP\n290\n0\n0\nENDSEC\n0\nSECTION\n2\nCLASSES\n0\nCLASS\n1\nACDBDICTIONARYWDFLT\n2\nAcDbDictionaryWithDefault\n3\nObjectDBX Classes\n90\n0\n280\n0\n281\n0\n0\nCLASS\n1\nSUN\n2\nAcDbSun\n3\nSCENEOE\n90\n1153\n280\n0\n281\n0\n0\nCLASS\n1\nVISUALSTYLE\n2\nAcDbVisualStyle\n3\nObjectDBX Classes\n90\n4095\n280\n0\n281\n0\n0\nCLASS\n1\nMATERIAL\n2\nAcDbMaterial\n3\nObjectDBX Classes\n90\n1153\n280\n0\n281\n0\n0\nCLASS\n1\nSCALE\n2\nAcDbScale\n3\nObjectDBX Classes\n90\n1153\n280\n0\n281\n0\n0\nCLASS\n1\nTABLESTYLE\n2\nAcDbTableStyle\n3\nObjectDBX Classes\n90\n4095\n280\n0\n281\n0\n0\nCLASS\n1\nMLEADERSTYLE\n2\nAcDbMLeaderStyle\n3\nACDB_MLEADERSTYLE_CLASS\n90\n4095\n280\n0\n281\n0\n0\nCLASS\n1\nDICTIONARYVAR\n2\nAcDbDictionaryVar\n3\nObjectDBX Classes\n90\n0\n280\n0\n281\n0\n0\nCLASS\n1\nCELLSTYLEMAP\n2\nAcDbCellStyleMap\n3\nObjectDBX Classes\n90\n1152\n280\n0\n281\n0\n0\nCLASS\n1\nMENTALRAYRENDERSETTINGS\n2\nAcDbMentalRayRenderSettings\n3\nSCENEOE\n90\n1024\n280\n0\n281\n0\n0\nCLASS\n1\nACDBDETAILVIEWSTYLE\n2\nAcDbDetailViewStyle\n3\nObjectDBX Classes\n90\n1025\n280\n0\n281\n0\n0\nCLASS\n1\nACDBSECTIONVIEWSTYLE\n2\nAcDbSectionViewStyle\n3\nObjectDBX Classes\n90\n1025\n280\n0\n281\n0\n0\nCLASS\n1\nRASTERVARIABLES\n2\nAcDbRasterVariables\n3\nISM\n90\n0\n280\n0\n281\n0\n0\nCLASS\n1\nACDBPLACEHOLDER\n2\nAcDbPlaceHolder\n3\nObjectDBX Classes\n90\n0\n280\n0\n281\n0\n0\nCLASS\n1\nLAYOUT\n2\nAcDbLayout\n3\nObjectDBX Classes\n90\n0\n280\n0\n281\n0\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nVPORT\n5\n8\n330\n0\n100\nAcDbSymbolTable\n70\n1\n0\nVPORT\n5\n23\n330\n8\n100\nAcDbSymbolTableRecord\n100\nAcDbViewportTableRecord\n2\n*Active\n70\n0\n10\n0.0\n20\n0.0\n11\n1.0\n21\n1.0\n12\n0.0\n22\n0.0\n13\n0.0\n23\n0.0\n14\n0.5\n24\n0.5\n15\n0.5\n25\n0.5\n16\n0.0\n26\n0.0\n36\n1.0\n17\n0.0\n27\n0.0\n37\n0.0\n40\n1000.0\n41\n1.34\n42\n50.0\n43\n0.0\n44\n0.0\n50\n0.0\n51\n0.0\n71\n0\n72\n1000\n73\n1\n74\n3\n75\n0\n76\n0\n77\n0\n78\n0\n281\n0\n65\n0\n146\n0.0\n0\nENDTAB\n0\nTABLE\n2\nLTYPE\n5\n2\n330\n0\n100\nAcDbSymbolTable\n70\n3\n0\nLTYPE\n5\n24\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n2\nByBlock\n70\n0\n3\n\n72\n65\n73\n0\n40\n0.0\n0\nLTYPE\n5\n25\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n2\nByLayer\n70\n0\n3\n\n72\n65\n73\n0\n40\n0.0\n0\nLTYPE\n5\n26\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n2\nContinuous\n70\n0\n3\n\n72\n65\n73\n0\n40\n0.0\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n5\n1\n330\n0\n100\nAcDbSymbolTable\n70\n@NC@\n0\nLAYER\n5\n27\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\n0\n70\n0\n62\n7\n6\nContinuous\n370\n-3\n390\n13\n0\nLAYER\n5\n28\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\nDefpoints\n70\n0\n62\n7\n6\nContinuous\n290\n0\n370\n-3\n390\n13\n@CAPAS@0\nENDTAB\n0\nTABLE\n2\nSTYLE\n5\n5\n330\n0\n100\nAcDbSymbolTable\n70\n1\n0\nSTYLE\n5\n29\n330\n5\n100\nAcDbSymbolTableRecord\n100\nAcDbTextStyleTableRecord\n2\nStandard\n70\n0\n40\n0.0\n41\n1.0\n50\n0.0\n71\n0\n42\n2.5\n3\ntxt\n4\n\n0\nENDTAB\n0\nTABLE\n2\nVIEW\n5\n7\n330\n0\n100\nAcDbSymbolTable\n70\n0\n0\nENDTAB\n0\nTABLE\n2\nUCS\n5\n6\n330\n0\n100\nAcDbSymbolTable\n70\n0\n0\nENDTAB\n0\nTABLE\n2\nAPPID\n5\n3\n330\n0\n100\nAcDbSymbolTable\n70\n3\n0\nAPPID\n5\n2A\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n2\nACAD\n70\n0\n0\nAPPID\n5\n2F\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n2\nHATCHBACKGROUNDCOLOR\n70\n0\n0\nAPPID\n5\n30\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n2\nEZDXF\n70\n0\n0\nENDTAB\n0\nTABLE\n2\nDIMSTYLE\n5\n4\n330\n0\n100\nAcDbSymbolTable\n70\n1\n100\nAcDbDimStyleTable\n0\nDIMSTYLE\n105\n2B\n330\n4\n100\nAcDbSymbolTableRecord\n100\nAcDbDimStyleTableRecord\n2\nStandard\n70\n0\n3\n\n4\n\n40\n1.0\n41\n2.5\n42\n0.625\n43\n3.75\n44\n1.25\n45\n0.0\n46\n0.0\n47\n0.0\n48\n0.0\n140\n2.5\n141\n2.5\n142\n0.0\n143\n0.03937007874\n144\n1.0\n145\n0.0\n146\n1.0\n147\n0.625\n148\n0.0\n71\n0\n72\n0\n73\n0\n74\n0\n75\n0\n76\n0\n77\n1\n78\n8\n79\n3\n170\n0\n171\n3\n172\n1\n173\n0\n174\n0\n175\n0\n176\n0\n177\n0\n178\n0\n179\n2\n271\n2\n272\n2\n273\n2\n274\n3\n275\n0\n276\n0\n277\n2\n278\n44\n279\n0\n280\n0\n281\n0\n282\n0\n283\n0\n284\n8\n285\n0\n286\n0\n288\n0\n289\n3\n371\n-2\n372\n-2\n0\nENDTAB\n0\nTABLE\n2\nBLOCK_RECORD\n5\n9\n330\n0\n100\nAcDbSymbolTable\n70\n2\n0\nBLOCK_RECORD\n5\n17\n330\n9\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n2\n*Model_Space\n340\n1A\n0\nBLOCK_RECORD\n5\n1B\n330\n9\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n2\n*Paper_Space\n340\n1E\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n5\n18\n330\n17\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockBegin\n2\n*Model_Space\n70\n0\n10\n0.0\n20\n0.0\n30\n0.0\n3\n*Model_Space\n1\n\n0\nENDBLK\n5\n19\n330\n17\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockEnd\n0\nBLOCK\n5\n1C\n330\n1B\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockBegin\n2\n*Paper_Space\n70\n0\n10\n0.0\n20\n0.0\n30\n0.0\n3\n*Paper_Space\n1\n\n0\nENDBLK\n5\n1D\n330\n1B\n100\nAcDbEntity\n8\n0\n100\nAcDbBlockEnd\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n@ENT@0\nENDSEC\n0\nSECTION\n2\nOBJECTS\n0\nDICTIONARY\n5\nA\n330\n0\n100\nAcDbDictionary\n281\n1\n3\nACAD_COLOR\n350\nB\n3\nACAD_GROUP\n350\nC\n3\nACAD_LAYOUT\n350\nD\n3\nACAD_MATERIAL\n350\nE\n3\nACAD_MLEADERSTYLE\n350\nF\n3\nACAD_MLINESTYLE\n350\n10\n3\nACAD_PLOTSETTINGS\n350\n11\n3\nACAD_PLOTSTYLENAME\n350\n12\n3\nACAD_SCALELIST\n350\n14\n3\nACAD_TABLESTYLE\n350\n15\n3\nACAD_VISUALSTYLE\n350\n16\n3\nEZDXF_META\n350\n2D\n0\nDICTIONARY\n5\nB\n330\nA\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\nC\n330\nA\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\nD\n330\nA\n100\nAcDbDictionary\n281\n1\n3\nModel\n350\n1A\n3\nLayout1\n350\n1E\n0\nDICTIONARY\n5\nE\n330\nA\n100\nAcDbDictionary\n281\n1\n3\nByBlock\n350\n1F\n3\nByLayer\n350\n20\n3\nGlobal\n350\n21\n0\nDICTIONARY\n5\nF\n330\nA\n100\nAcDbDictionary\n281\n1\n3\nStandard\n350\n2C\n0\nDICTIONARY\n5\n10\n330\nA\n100\nAcDbDictionary\n281\n1\n3\nStandard\n350\n22\n0\nDICTIONARY\n5\n11\n330\nA\n100\nAcDbDictionary\n281\n1\n0\nACDBDICTIONARYWDFLT\n5\n12\n330\nA\n100\nAcDbDictionary\n281\n1\n3\nNormal\n350\n13\n100\nAcDbDictionaryWithDefault\n340\n13\n0\nACDBPLACEHOLDER\n5\n13\n330\n12\n0\nDICTIONARY\n5\n14\n330\nA\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\n15\n330\nA\n100\nAcDbDictionary\n281\n1\n0\nDICTIONARY\n5\n16\n330\nA\n100\nAcDbDictionary\n281\n1\n0\nLAYOUT\n5\n1A\n330\nD\n100\nAcDbPlotSettings\n1\n\n4\nA3\n6\n\n40\n7.5\n41\n20.0\n42\n7.5\n43\n20.0\n44\n420.0\n45\n297.0\n46\n0.0\n47\n0.0\n48\n0.0\n49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n70\n1024\n72\n1\n73\n0\n74\n5\n7\n\n75\n16\n76\n0\n77\n2\n78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n1\nModel\n70\n1\n71\n0\n10\n0.0\n20\n0.0\n11\n420.0\n21\n297.0\n12\n0.0\n22\n0.0\n32\n0.0\n14\n1e+20\n24\n1e+20\n34\n1e+20\n15\n-1e+20\n25\n-1e+20\n35\n-1e+20\n146\n0.0\n13\n0.0\n23\n0.0\n33\n0.0\n16\n1.0\n26\n0.0\n36\n0.0\n17\n0.0\n27\n1.0\n37\n0.0\n76\n1\n330\n17\n0\nLAYOUT\n5\n1E\n330\nD\n100\nAcDbPlotSettings\n1\n\n4\nA3\n6\n\n40\n7.5\n41\n20.0\n42\n7.5\n43\n20.0\n44\n420.0\n45\n297.0\n46\n0.0\n47\n0.0\n48\n0.0\n49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n70\n0\n72\n1\n73\n0\n74\n5\n7\n\n75\n16\n76\n0\n77\n2\n78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n1\nLayout1\n70\n1\n71\n1\n10\n0.0\n20\n0.0\n11\n420.0\n21\n297.0\n12\n0.0\n22\n0.0\n32\n0.0\n14\n1e+20\n24\n1e+20\n34\n1e+20\n15\n-1e+20\n25\n-1e+20\n35\n-1e+20\n146\n0.0\n13\n0.0\n23\n0.0\n33\n0.0\n16\n1.0\n26\n0.0\n36\n0.0\n17\n0.0\n27\n1.0\n37\n0.0\n76\n1\n330\n1B\n0\nMATERIAL\n5\n1F\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n1\nByBlock\n2\n\n70\n0\n40\n1.0\n71\n1\n41\n1.0\n91\n-1023410177\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n44\n0.5\n73\n0\n45\n1.0\n46\n1.0\n77\n1\n4\n\n78\n1\n79\n1\n170\n1\n48\n1.0\n171\n1\n6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n9\n\n274\n1\n275\n1\n276\n1\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n94\n63\n0\nMATERIAL\n5\n20\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n1\nByLayer\n2\n\n70\n0\n40\n1.0\n71\n1\n41\n1.0\n91\n-1023410177\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n44\n0.5\n73\n0\n45\n1.0\n46\n1.0\n77\n1\n4\n\n78\n1\n79\n1\n170\n1\n48\n1.0\n171\n1\n6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n9\n\n274\n1\n275\n1\n276\n1\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n94\n63\n0\nMATERIAL\n5\n21\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n1\nGlobal\n2\n\n70\n0\n40\n1.0\n71\n1\n41\n1.0\n91\n-1023410177\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n44\n0.5\n73\n0\n45\n1.0\n46\n1.0\n77\n1\n4\n\n78\n1\n79\n1\n170\n1\n48\n1.0\n171\n1\n6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n9\n\n274\n1\n275\n1\n276\n1\n42\n1.0\n72\n1\n3\n\n73\n1\n74\n1\n75\n1\n94\n63\n0\nMLINESTYLE\n5\n22\n102\n{ACAD_REACTORS\n330\n10\n102\n}\n330\n10\n100\nAcDbMlineStyle\n2\nStandard\n70\n0\n3\n\n62\n256\n51\n90.0\n52\n90.0\n71\n2\n49\n0.5\n62\n256\n6\nBYLAYER\n49\n-0.5\n62\n256\n6\nBYLAYER\n0\nMLEADERSTYLE\n5\n2C\n102\n{ACAD_REACTORS\n330\nF\n102\n}\n330\nF\n100\nAcDbMLeaderStyle\n179\n2\n170\n2\n171\n1\n172\n0\n90\n2\n40\n0.0\n41\n0.0\n173\n1\n91\n-1056964608\n92\n-2\n290\n1\n42\n2.0\n291\n1\n43\n8.0\n3\nStandard\n44\n4.0\n300\n\n342\n29\n174\n1\n175\n1\n176\n0\n178\n1\n93\n-1056964608\n45\n4.0\n292\n0\n297\n0\n46\n4.0\n94\n-1056964608\n47\n1.0\n49\n1.0\n140\n1.0\n294\n1\n141\n0.0\n177\n0\n142\n1.0\n295\n0\n296\n0\n143\n3.75\n271\n0\n272\n9\n273\n9\n0\nDICTIONARY\n5\n2D\n330\nA\n100\nAcDbDictionary\n280\n1\n281\n1\n3\nCREATED_BY_EZDXF\n350\n2E\n3\nWRITTEN_BY_EZDXF\n350\n31\n0\nDICTIONARYVAR\n5\n2E\n330\n2D\n100\nDictionaryVariables\n280\n0\n1\n1.4.5 @ 2026-12-23T03:19:22.802784+00:00\n0\nDICTIONARYVAR\n5\n31\n330\n2D\n100\nDictionaryVariables\n280\n0\n1\n1.4.5 @ 2026-12-23T03:19:22.804067+00:00\n0\nENDSEC\n0\nEOF\n";
+  function vArcos(p0,c1,c2,p1,tol,sal,prof){   // una curva de Bézier → [[x,y,bulge]…] (puntos de salida de cada arco)
+    const U=(a,b)=>{ const l=Math.hypot(b[0]-a[0],b[1]-a[1]); return l>1e-9?[(b[0]-a[0])/l,(b[1]-a[1])/l]:null; }, B=t=>{ const v=1-t; return [0,1].map(i=>v*v*v*p0[i]+3*v*v*t*c1[i]+3*v*t*t*c2[i]+t*t*t*p1[i]); };
+    const ch=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]), t0=U(p0,c1)||U(p0,c2)||U(p0,p1), t1=U(c2,p1)||U(c1,p1)||U(p0,p1); if(!t0||!t1){ return; }
+    const ang=(a,b)=>Math.atan2(a[0]*b[1]-a[1]*b[0],a[0]*b[0]+a[1]*b[1]), c=U(p0,p1);
+    if(c){ const lejos=q=>Math.abs((q[0]-p0[0])*c[1]-(q[1]-p0[1])*c[0]); if(lejos(c1)<1e-4 && lejos(c2)<1e-4 && Math.abs(ang(t0,c))<1.5 && Math.abs(ang(c,t1))<1.5){ sal.push([p0[0],p0[1],0]); return; }
+      const a=ang(t0,c), b=ang(c,t1);
+      if(a*b>0 && Math.abs(a)<1.2 && Math.abs(b)<1.2){   // biarco por el incentro
+        const G=[p0,p1], g=a/2, h=b/2, L=ch*Math.sin(h)/Math.sin(g+h), d=[c[0]*Math.cos(-g)-c[1]*Math.sin(-g),c[0]*Math.sin(-g)+c[1]*Math.cos(-g)], m=[p0[0]+d[0]*L,p0[1]+d[1]*L], u1=U(p0,m), u2=U(m,p1);
+        if(u1&&u2){ const b1=Math.tan(ang(t0,u1)/2), b2=Math.tan(ang(u2,t1)/2);
+          const circ=(A,Z,bu)=>{ if(Math.abs(bu)<1e-7) return null; const th=4*Math.atan(bu), l=Math.hypot(Z[0]-A[0],Z[1]-A[1]), e=l/2/Math.tan(th/2), x=(A[0]+Z[0])/2-(Z[1]-A[1])/l*e, y=(A[1]+Z[1])/2+(Z[0]-A[0])/l*e; return [x,y,Math.hypot(A[0]-x,A[1]-y)]; }, C1=circ(p0,m,b1), C2=circ(m,p1,b2);
+          const err=(q,C,A,D)=>C?Math.abs(Math.hypot(q[0]-C[0],q[1]-C[1])-C[2]):Math.abs((q[0]-A[0])*D[1]-(q[1]-A[1])*D[0]); let mal=0; for(let i=1;i<16 && mal<=tol;i++){ const q=B(i/16), de=(q[0]-m[0])*c[0]+(q[1]-m[1])*c[1]; mal=Math.max(mal,Math.min(err(q,C1,p0,u1)+(de>ch*0.02?1e9:0),err(q,C2,m,u2)+(de<-ch*0.02?1e9:0))); }
+          if(mal<=tol){ sal.push([p0[0],p0[1],b1],[m[0],m[1],b2]); return; } } } }
+    if(prof>12 || (ch<tol && prof>3)){ sal.push([p0[0],p0[1],0]); return; }
+    const M=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2], a=M(p0,c1), b=M(c1,c2), d=M(c2,p1), e=M(a,b), f=M(b,d), q=M(e,f); vArcos(p0,a,e,q,tol,sal,prof+1); vArcos(q,f,d,p1,tol,sal,prof+1); }
+  function dxfEscribe(V){
+    let han=0x100, ent='', cp='', x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity, nE=0; const H=()=>(han++).toString(16).toUpperCase(), usa=new Set(), N={1:'Rojo',2:'Amarillo',3:'Verde',4:'Cian',5:'Azul',6:'Magenta',7:'Negro'}, nom=c=>N[c]||'Color_'+c, cab=(t,c,s)=>`0\n${t}\n5\n${H()}\n330\n17\n100\nAcDbEntity\n8\n${nom(c)}\n100\n${s}\n`;
+    for(const f of V.figs){ const hoja=f.fill==='#ffffff' && !f.sw && f.rs.length===1 && f.rs[0].n.length===4; if(hoja){ const X=f.rs[0].n.map(q=>q.x), Y=f.rs[0].n.map(q=>q.y); if(Math.min(...X)<0.5 && Math.min(...Y)<0.5 && Math.max(...X)>V.w-0.5 && Math.max(...Y)>V.h-0.5) continue; }   // el fondo blanco de la hoja no se corta
+      const c=hexAci(f.sw?f.sc:f.fill||'#000000'); usa.add(c);
+      for(const r of f.rs){ const P=r.n.map(q=>({x:q.x,y:V.h-q.y,ix:q.ix,iy:-q.iy,ox:q.ox,oy:-q.oy})), n=P.length; P.forEach(q=>{ x0=Math.min(x0,q.x); x1=Math.max(x1,q.x); y0=Math.min(y0,q.y); y1=Math.max(y1,q.y); }); nE++;
+        const S=[]; for(let i=0;i<(r.c?n:n-1);i++){ const a=P[i], b=P[(i+1)%n]; S.push([[a.x,a.y],[a.x+a.ox,a.y+a.oy],[b.x+b.ix,b.y+b.iy],[b.x,b.y]]); }
+        if(r.c && n>=2 && S.every(s=>s[0][0]!==s[1][0]||s[0][1]!==s[1][1])){   // ¿es un círculo entero?
+          const cx=P.reduce((s,q)=>s+q.x,0)/n, cy=P.reduce((s,q)=>s+q.y,0)/n, R=Math.hypot(P[0].x-cx,P[0].y-cy); let ok=R>0.01; for(const s of S) for(let t=0;t<1&&ok;t+=0.125){ const v=1-t, q=[0,1].map(i=>v*v*v*s[0][i]+3*v*v*t*s[1][i]+3*v*t*t*s[2][i]+t*t*t*s[3][i]); if(Math.abs(Math.hypot(q[0]-cx,q[1]-cy)-R)>Math.max(0.006,R*0.0005)) ok=false; }
+          if(ok){ ent+=cab('CIRCLE',c,'AcDbCircle')+`10\n${VN(cx)}\n20\n${VN(cy)}\n30\n0\n40\n${VN(R)}\n`; continue; } }
+        const W=[]; S.forEach(s=>vArcos(s[0],s[1],s[2],s[3],0.01,W,0)); if(!r.c) W.push([P[n-1].x,P[n-1].y,0]); if(W.length<2) continue;
+        ent+=cab('LWPOLYLINE',c,'AcDbPolyline')+`90\n${W.length}\n70\n${r.c?1:0}\n`+W.map(w=>`10\n${VN(w[0])}\n20\n${VN(w[1])}\n`+(Math.abs(w[2])>1e-7?`42\n${w[2].toFixed(8)}\n`:'')).join(''); } }
+    if(!nE) throw new Error('No hay figuras que pasar a DXF.');
+    usa.forEach(c=>{ cp+=`0\nLAYER\n5\n${H()}\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n2\n${nom(c)}\n70\n0\n62\n${c}\n6\nContinuous\n370\n-3\n390\n13\n`; });
+    return DXF_BASE.replace('@CAPAS@',()=>cp).replace('@ENT@',()=>ent).replace('@HS@',han.toString(16).toUpperCase()).replace('@X0@',VN(x0)).replace('@Y0@',VN(y0)).replace('@X1@',VN(x1)).replace('@Y1@',VN(y1)).replace('@NC@',usa.size+2).replace(/\n/g,'\r\n'); }
+
+  // para Convertir: de lo que sea a figuras
+  async function cvVec(it){ if(it.isSvg){ const V=vecLee(it.text,''), t=it.text;
+      if(/stroke-dasharray\s*[=:]\s*["']?\s*[1-9.]/i.test(t)) V.notas.push('Las líneas discontinuas van seguidas.');
+      if(/<filter|mix-blend-mode|<pattern|<marker|<foreignObject|mask\s*:/i.test(t)) V.notas.push('Las sombras, tramas y otros efectos no se convierten.');
+      return V; } if(it.pdf) return vecLee(await ivPdfToSvg(it.pdf,it.pag),'pt');
+    throw new Error('Una foto no se convierte sola en dibujo: ábrela en «Vectorizar» y expórtala desde allí.'); }
+  function cvDxf(it,u){ if(it.dxf===undefined) return ''; const q=dxfLee(it.dxf,u); it.text=q.svg; it.isSvg=true; return (q.sinU&&!u?' · no dice las unidades: tomado como mm':'')+(q.notas.length?' · '+q.notas.join(' '):''); }
+
   // ---------- Convertir formato (1.72: HEIC, PDF, TIFF, BMP, GIF, ICO, peso máximo, .zip) ----------
   // cvUna(it,o) convierte un archivo con unas opciones (las de la pestaña, cvOpc(), o las del asistente). Nada sale del ordenador.
   const CV={ items:[], seq:0 };
   const cfmt=()=>document.querySelector('input[name=cfmt]:checked').value;
-  const MIME={png:'image/png',jpg:'image/jpeg',webp:'image/webp',pdf:'application/pdf',tiff:'image/tiff',bmp:'image/bmp',gif:'image/gif',ico:'image/x-icon'};
+  const MIME={png:'image/png',jpg:'image/jpeg',webp:'image/webp',pdf:'application/pdf',tiff:'image/tiff',bmp:'image/bmp',gif:'image/gif',ico:'image/x-icon',svg:'image/svg+xml',dxf:'image/vnd.dxf'};
   const CV_SINALFA=['jpg','pdf','bmp'], CV_CALIDAD=['jpg','webp','pdf'];
   function cToast(t){ $('cToast').textContent=t; clearTimeout(cToast._t); cToast._t=setTimeout(()=>$('cToast').textContent='',6000); }
   const fmtKB=b=> b>1048576 ? (b/1048576).toFixed(1).replace('.',',')+' MB' : Math.max(1,Math.round(b/1024))+' KB';
@@ -5061,7 +5193,7 @@ window.krAsk=function(msg,o){ o=o||{};
   // (1.65) se entrega descodificada del todo (en WebKitGTK, a veces se dibujaba a medias)
   function loadImg(url){ return new Promise((ok,ko)=>{ const im=new Image(); im.onload=()=>{ (im.decode ? im.decode().catch(()=>{}) : Promise.resolve()).then(()=>ok(im)); }; im.onerror=()=>ko(new Error('No se pudo abrir la imagen.')); im.src=url; }); }
   const esHeic=f=>/\.(heic|heif|hif)$/i.test(f.name||'') || /^image\/hei[cf]/i.test(f.type||'');
-  const esPdf=f=>/\.pdf$/i.test(f.name||'') || f.type==='application/pdf';
+  const esPdf=f=>/\.(pdf|ai)$/i.test(f.name||'') || f.type==='application/pdf';
   // foto HEIC → JPG de máxima calidad, para que la abra cualquier parte de la app. sinPreguntar: el asistente no espera respuesta
   async function heicAJpg(f,sinPreguntar){
     if(!(await window.krHEIC.listo()) && !sinPreguntar && !(await krAsk('Para abrir las fotos de iPhone (HEIC) hace falta descargar una vez un lector (1,5 MB). Después funciona sin internet, y tus fotos no salen de este ordenador. ¿Descargarlo ahora?',{ok:'Descargar',no:'Ahora no'}))) throw new Error('Hace falta el lector de fotos HEIC para abrirla.');
@@ -5104,12 +5236,12 @@ window.krAsk=function(msg,o){ o=o||{};
     const enc=new TextEncoder(), parts=[], offs=[]; let len=0; const put=x=>{ const u=typeof x==='string'?enc.encode(x):x; parts.push(u); len+=u.length; }, obj=(n,f)=>{ offs[n]=len; put(n+' 0 obj\n'); f(); put('\nendobj\n'); }, f=v=>(+v).toFixed(2);
     put('%PDF-1.4\n'); put(new Uint8Array([37,226,227,207,211,10])); obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>')); obj(2,()=>put(`<< /Type /Pages /Count ${P.length} /Kids [${P.map((_,i)=>4+i*3+' 0 R').join(' ')}] >>`)); obj(3,()=>put(`<< /Title ${pdfHexText(titulo||'Fotos')} /Creator (Krafsti Studio) >>`));
     for(let i=0;i<P.length;i++){ const p=P[i], n=4+i*3, ap=p.W>p.H; let w,h,m=0; if(hoja==='foto'){ const k= p.ptW ? p.ptW/p.W : 841.89/Math.max(p.W,p.H); w=p.W*k; h=p.H*k; } else { [w,h]=hoja==='a4'?[595.28,841.89]:[612,792]; if(ap) [w,h]=[h,w]; m=28.35; }
-      const k=Math.min((w-2*m)/p.W,(h-2*m)/p.H), iw=p.W*k, ih=p.H*k, c=`q ${f(iw)} 0 0 ${f(ih)} ${f((w-iw)/2)} ${f((h-ih)/2)} cm /I Do Q`, j=new Uint8Array(await p.jpg.arrayBuffer());
-      obj(n,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(w)} ${f(h)}] /Resources << /XObject << /I ${n+2} 0 R >> >> /Contents ${n+1} 0 R >>`)); obj(n+1,()=>put(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`));
-      obj(n+2,()=>{ put(`<< /Type /XObject /Subtype /Image /Width ${p.W} /Height ${p.H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`); put(j); put('\nendstream'); }); }
+      const k=Math.min((w-2*m)/p.W,(h-2*m)/p.H,p.vec?72/25.4:Infinity), iw=p.W*k, ih=p.H*k, e= p.vec ? iw/(p.W*72/25.4) : 1, c= p.vec ? `q ${VN(e)} 0 0 ${VN(e)} ${f((w-iw)/2)} ${f((h-ih)/2)} cm\n${p.vec.t}\nQ` : `q ${f(iw)} 0 0 ${f(ih)} ${f((w-iw)/2)} ${f((h-ih)/2)} cm /I Do Q`, j= p.vec ? null : new Uint8Array(await p.jpg.arrayBuffer());
+      obj(n,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(w)} ${f(h)}] /Resources << ${p.vec ? `/ExtGState << ${p.vec.gs.map(o=>`/G${o} << /ca ${o/100} /CA ${o/100} >>`).join(' ')} >>` : `/XObject << /I ${n+2} 0 R >>`} >> /Contents ${n+1} 0 R >>`)); obj(n+1,()=>put(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`));
+      if(p.vec) obj(n+2,()=>put('null')); else obj(n+2,()=>{ put(`<< /Type /XObject /Subtype /Image /Width ${p.W} /Height ${p.H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`); put(j); put('\nendstream'); }); }
     const T=4+P.length*3, x=len; put(`xref\n0 ${T}\n0000000000 65535 f \n`); for(let i=1;i<T;i++) put(String(offs[i]).padStart(10,'0')+' 00000 n \n'); put(`trailer\n<< /Size ${T} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${x}\n%%EOF\n`); return new Blob(parts,{type:MIME.pdf}); }
 
-  const cvOpc=()=>({fmt:cfmt(),max:parseInt($('cMaxW').value)||0,dpi:+$('cDpi').value,ppp:Math.max(0,Math.min(2400,parseInt($('cPpp').value)||0)),trans:$('cTrans').checked,bg:$('cBg').value,q:+$('cQ').value/100,peso:(parseFloat(String($('cPeso').value).replace(',','.'))||0)*1048576,uno:$('cUno').checked,hoja:$('cHoja').value});
+  const cvOpc=()=>({fmt:cfmt(),max:parseInt($('cMaxW').value)||0,dpi:+$('cDpi').value,ppp:Math.max(0,Math.min(2400,parseInt($('cPpp').value)||0)),trans:$('cTrans').checked,bg:$('cBg').value,q:+$('cQ').value/100,peso:(parseFloat(String($('cPeso').value).replace(',','.'))||0)*1048576,dxfU:+$('cDxfU').value||0,uno:$('cUno').checked,hoja:$('cHoja').value});
   const cvBlob=(cv,t,q)=>new Promise(ok=>cv.toBlob(ok,t,q));
   const cvEscala=(cv,k)=>{ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(cv.width*k)); c.height=Math.max(1,Math.round(cv.height*k)); const g=c.getContext('2d'); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage(cv,0,0,c.width,c.height); return c; };
   async function cvPesa(cv,tipo,q,lim){   // JPG o WEBP que no pase de lim bytes: primero baja la calidad; si no basta, el tamaño
@@ -5118,6 +5250,16 @@ window.krAsk=function(msg,o){ o=o||{};
     return {b:await cvBlob(cv,tipo,0.55),cv}; }
 
   async function cvUna(it,o){
+    const nDxf=cvDxf(it,o.dxfU); let nVec='';
+    if(o.fmt==='svg'||o.fmt==='dxf'||(o.fmt==='pdf'&&it.isSvg)){   // (1.73) salida vectorial
+      const V=await cvVec(it), mm=v=>(Math.round(v*10)/10).toString().replace('.',',');
+      if(o.fmt==='pdf' && (V.notas.length||!V.figs.length)) nVec=' · lleva textos, fotos o efectos: va como imagen, para que no se pierda nada';
+      else{ if(!V.figs.length) throw new Error(it.pdf?'Esa página no tiene figuras: conviértela a imagen (PNG o JPG).':'Ese dibujo no tiene figuras que convertir.'+(V.notas.length?' '+V.notas.join(' '):''));
+        const sv=vecSvg(V); let blob, vec=null; if(o.fmt==='svg') blob=new Blob([sv],{type:MIME.svg}); else if(o.fmt==='dxf') blob=new Blob([dxfEscribe(V)],{type:MIME.dxf}); else { vec=vecPdf(V); blob= o.uno ? new Blob([vec.t]) : null; }
+        const P={vec,W:V.w,H:V.h,ptW:V.w*72/25.4}; if(!blob) blob=await cvPdf([P],o.hoja,it.base);
+        const u=URL.createObjectURL(new Blob([sv.replace(/width="[^"]*" height="[^"]*"/,`width="${VN(360*Math.min(1,V.w/V.h))}" height="${VN(360*Math.min(1,V.h/V.w))}"`).replace(/stroke-width="([\d.]+)"/g,(m,w)=>`stroke-width="${VN(Math.max(+w,Math.max(V.w,V.h)/250))}"`)],{type:MIME.svg})); let prev; try{ const im=await loadImg(u), c=document.createElement('canvas'); c.width=Math.max(1,im.naturalWidth); c.height=Math.max(1,im.naturalHeight); c.getContext('2d').drawImage(im,0,0); prev=await cvBlob(c,'image/png'); } finally{ URL.revokeObjectURL(u); }
+        const n=V.figs.length, mismo=!it.pdf && new RegExp(`\\.${o.fmt}$`,'i').test(it.file.name);
+        return {...P,blob,prev,med:`${mm(V.w)} × ${mm(V.h)} mm · ${n} ${n===1?'figura':'figuras'}`,extra:nDxf+(V.notas.length?' · '+V.notas.join(' '):''),name:it.base+(mismo?'_convertida':'')+'.'+o.fmt}; } }
     const fmt=o.fmt, trans=o.trans && !CV_SINALFA.includes(fmt), lim=12000; let im, W, H, extra='', ppp=0, ptW=0;
     if(it.isSvg){
       const info=svgInfo(it.text); W=Math.round(info.win*o.dpi); H=Math.round(info.hin*o.dpi); ppp=o.dpi; ptW=info.win*72;
@@ -5142,12 +5284,13 @@ window.krAsk=function(msg,o){ o=o||{};
     else if(fmt==='bmp') blob=cvBmp(px(),W,H,ppp); else if(fmt==='tiff') blob=await cvTiff(px(),W,H,ppp,trans); else if(fmt==='gif') blob=cvGif(px(),W,H); else if(fmt==='ico') blob=await cvIco(cv); else blob=await cvBlob(cv,'image/png');
     if(!blob) throw new Error('Es demasiado grande para este ordenador. Pon un lado mayor máximo.');
     if(ppp && (fmt==='png'||fmt==='jpg')) blob=await blobWithDpi(blob,ppp);
+    extra+=nDxf+nVec;
     const prev=await cvBlob(cvEscala(cv,Math.min(1,360/Math.max(cv.width,cv.height))),'image/png');
     const mismo=!it.pdf && new RegExp(`\\.(${fmt==='jpg'?'jpe?g':fmt==='tiff'?'tiff?':fmt})$`,'i').test(it.file.name);   // para no pisar el original si se guarda en su carpeta
     return {blob,jpg,ptW,W,H,extra,prev,ppp,name:it.base+(mismo?'_convertida':'')+'.'+fmt}; }
   function cvNombres(L){ const V=new Set(); return L.map(n=>{ let x=n, k=2; while(V.has(x.toLowerCase())) x=n.replace(/(\.[^.]+)$/,` (${k++})$1`); V.add(x.toLowerCase()); return x; }); }   // sin dos iguales
   const cvUnPdf=()=>cfmt()==='pdf' && $('cUno').checked;
-  const cvPdfTodo=()=>{ const L=CV.items.filter(i=>i.out&&i.out.jpg); return cvPdf(L.map(i=>i.out),$('cHoja').value,L[0].base); };
+  const cvPdfTodo=()=>{ const L=CV.items.filter(i=>i.out&&(i.out.jpg||i.out.vec)); return cvPdf(L.map(i=>i.out),$('cHoja').value,L[0].base); };
 
   function cvPieInfo(){ const n=CV.items.length, l=CV.items.filter(i=>i.out), pdf=cvUnPdf(), falta=CV.items.some(i=>!i.out&&!i.err);
     $('cEmpty').hidden=n>0; $('cClear').disabled=!n; $('cAll').disabled=!l.length||falta; $('cZip').disabled=!l.length||falta; $('cZip').hidden=pdf||n<2;
@@ -5157,10 +5300,10 @@ window.krAsk=function(msg,o){ o=o||{};
     if(it.out){ const i=document.createElement('img'); it.thumbUrl=URL.createObjectURL(it.out.prev); i.src=it.thumbUrl; i.alt=''; th.appendChild(i); }
     const o0= it.pdf ? `${it.file.name}, página ${it.pag}` : it.file.name; card.querySelector('.cname').textContent= it.out && !pdf ? `${o0} → ${it.out.name}` : (pdf?`${k+1}. `:'')+o0;
     const inf=card.querySelector('.cinfo'), antes=!it.pdf && it.out && !pdf ? fmtKB(it.file.size)+' → ' : ''; inf.className='cinfo'+(it.err?' err':'');
-    inf.textContent= it.err ? it.err : it.out ? `${it.out.W} × ${it.out.H} px · ${antes}${fmtKB(it.out.blob.size)}${it.out.extra}` : 'Convirtiendo…';
+    inf.textContent= it.err ? it.err : it.out ? `${it.out.med||`${it.out.W} × ${it.out.H} px`} · ${antes}${fmtKB(it.out.blob.size)}${it.out.extra}` : 'Convirtiendo…';
     const [b,up,dn]=card.querySelectorAll('.cact button'); b.disabled=!it.out; b.hidden=pdf; up.hidden=dn.hidden=!pdf; up.disabled=k<1; dn.disabled=k>=CV.items.length-1; }
   function renderConvList(){
-    const list=$('cList');
+    const list=$('cList'); $('cDxfWrap').hidden=!CV.items.some(i=>i.dxf!==undefined);
     CV.items.forEach(it=>{ if(it.card) return; const card=it.card=document.createElement('div'); card.className='citem'; card.innerHTML='<div class="cthumb"></div><div class="cmeta"><div class="cname"></div><div class="cinfo"></div></div><div class="cact"><button>Exportar</button><button title="Ponerla antes" aria-label="Ponerla antes">←</button><button title="Ponerla después" aria-label="Ponerla después">→</button><button class="rm">Quitar</button></div>';
       const [b,up,dn,rm]=card.querySelectorAll('.cact button'), mueve=d=>{ const i=CV.items.indexOf(it), j=i+d; if(j<0||j>=CV.items.length) return; CV.items.splice(i,1); CV.items.splice(j,0,it); renderConvList(); };
       b.addEventListener('click',()=>saveFile(it.out.name,it.out.blob,it.out.blob.type,cToast)); up.addEventListener('click',()=>mueve(-1)); dn.addEventListener('click',()=>mueve(1)); rm.setAttribute('aria-label','Quitar '+it.file.name);
@@ -5174,15 +5317,16 @@ window.krAsk=function(msg,o){ o=o||{};
         if(run!==convRun) return; it.out=r; it.err=er; if(CV.items.includes(it)) cvFicha(it); cvPieInfo(); await new Promise(ok=>setTimeout(ok,0)); } },150); }
   async function convAdd(files){
     for(const f of files){
-      const isSvg=/svg/i.test(f.type)||/\.svg$/i.test(f.name), base=f.name.replace(/\.[^.]+$/,'')||'imagen', heic=esHeic(f);
+      const isDxf=/\.dxf$/i.test(f.name), isSvg=!isDxf&&(/svg/i.test(f.type)||/\.svg$/i.test(f.name)), base=f.name.replace(/\.[^.]+$/,'')||'imagen', heic=esHeic(f);
       if(esPdf(f)){ try{
           if(!(await window.krPDF.listo()) && !(await krAsk('Para leer PDF hace falta descargar una vez el lector de PDF (unos 1,4 MB). Después funciona sin internet. ¿Descargarlo ahora?',{ok:'Descargar',no:'Ahora no'}))) continue;
           const D=await ivPdfOpen(await f.arrayBuffer()), n=D.pdf.numPages, p= n>1 ? await ivPdfPick(D,f.name,'imagen',true) : {pags:[1]}; if(!p){ cToast('No se trajo nada del PDF.'); continue; }
           p.pags.forEach(k=>CV.items.push({id:++CV.seq,file:f,pdf:D,pag:k,base:n>1?`${base}_pag${String(k).padStart(String(n).length,'0')}`:base}));
         }catch(e){ cToast(`«${f.name}»: `+(e.message||e)); } continue; }
-      if(!isSvg && !heic && !f.type.startsWith('image/')){ cToast(`«${f.name}» no es una imagen ni un PDF.`); continue; }
+      if(/\.dwg$/i.test(f.name)){ cToast('Los DWG no se pueden leer: en tu programa de CAD, guárdalo como DXF.'); continue; }
+      if(!isSvg && !isDxf && !heic && !f.type.startsWith('image/')){ cToast(`«${f.name}» no es de un tipo que sepa convertir.`); continue; }
       if(heic && !(await window.krHEIC.listo())){ try{ if(!(await krAsk('Para abrir las fotos de iPhone (HEIC) hace falta descargar una vez un lector (1,5 MB). Después funciona sin internet, y tus fotos no salen de este ordenador. ¿Descargarlo ahora?',{ok:'Descargar',no:'Ahora no'}))) continue; cToast('Descargando el lector de fotos HEIC…'); await window.krHEIC.descargar(); cToast(''); }catch(e){ cToast(e.message||String(e)); continue; } }
-      const it={id:++CV.seq,file:f,isSvg,heic,base}; if(isSvg) it.text=await f.text(); CV.items.push(it); }
+      const it={id:++CV.seq,file:f,isSvg,heic,base}; if(isSvg) it.text=await f.text(); if(isDxf) it.dxf=await dxfTexto(f); CV.items.push(it); }
     reconvertAll(true); }
   window.__convAdd=convAdd;
   const cDrop=$('cDrop');
@@ -5219,17 +5363,19 @@ window.krAsk=function(msg,o){ o=o||{};
                    tiff:'Para imprentas y programas profesionales: calidad completa. Pesa bastante.',
                    bmp:'Para máquinas y programas antiguos que no abren otra cosa. Pesa muchísimo.',
                    gif:'Para dibujos y logos sencillos: solo 256 colores. En fotos se nota.',
+                   svg:'Dibujo por líneas, para la láser, Inkscape o Illustrator. Acepta DXF, PDF, AI y SVG; las fotos van en Vectorizar.',
+                   dxf:'Para láser, CNC y programas de plano (AutoCAD, Fusion). En milímetros, con curvas de verdad y una capa por color.',
                    ico:'Icono de Windows o de una página web (favicon): lleva dentro seis tamaños, de 16 a 256 px.' };
   function syncConv(){
     const f=cfmt(); $('cFmtHint').textContent=fmtHints[f];
     $('cTransWrap').hidden=CV_SINALFA.includes(f); $('cBgWrap').hidden=!CV_SINALFA.includes(f) && $('cTrans').checked;
-    $('cQWrap').hidden=!CV_CALIDAD.includes(f); $('cPesoWrap').hidden=!['jpg','webp'].includes(f); $('cPdfWrap').hidden=f!=='pdf'; $('cPppWrap').hidden=['pdf','gif','ico','webp'].includes(f); }
+    $('cQWrap').hidden=!CV_CALIDAD.includes(f); $('cPesoWrap').hidden=!['jpg','webp'].includes(f); $('cPdfWrap').hidden=f!=='pdf'; const v=f==='svg'||f==='dxf'; $('cPppWrap').hidden=v||['pdf','gif','ico','webp'].includes(f); $('cTamSec').hidden=$('cFonSec').hidden=v; $('cDxfWrap').hidden=!CV.items.some(i=>i.dxf!==undefined); }
   const cvPon=(f,o)=>{ $('cf-'+f).checked=true; $('cMaxW').value=o.max||''; $('cPeso').value=o.peso||''; $('cPpp').value=''; $('cQ').value=o.q||92; $('cQOut').textContent=$('cQ').value; if(o.dpi){ $('cDpi').value=o.dpi; $('cDpiOut').textContent=o.dpi+' ppp'; } if(o.uno!==undefined) $('cUno').checked=o.uno; syncConv(); reconvertAll(); };
-  document.querySelectorAll('[data-cv]').forEach(b=>b.addEventListener('click',()=>{ ({iphone:()=>cvPon('jpg',{}),ligera:()=>cvPon('jpg',{max:2048,peso:1,q:85}),unpdf:()=>cvPon('pdf',{uno:true}),paginas:()=>cvPon('jpg',{dpi:198})})[b.dataset.cv](); if(!CV.items.length) $('cFile').click(); }));
+  document.querySelectorAll('[data-cv]').forEach(b=>b.addEventListener('click',()=>{ ({iphone:()=>cvPon('jpg',{}),ligera:()=>cvPon('jpg',{max:2048,peso:1,q:85}),unpdf:()=>cvPon('pdf',{uno:true}),paginas:()=>cvPon('jpg',{dpi:198}),dxfsvg:()=>cvPon('svg',{}),svgdxf:()=>cvPon('dxf',{})})[b.dataset.cv](); if(!CV.items.length) $('cFile').click(); }));
   document.querySelectorAll('input[name=cfmt]').forEach(r=>r.addEventListener('change',()=>{ syncConv(); reconvertAll(); }));
   $('cTrans').addEventListener('change',()=>{ syncConv(); reconvertAll(); });
   ['cBg','cMaxW','cPeso','cPpp'].forEach(i=>$(i).addEventListener('input',reconvertAll));
-  $('cUno').addEventListener('change',reconvertAll); $('cHoja').addEventListener('change',reconvertAll);
+  $('cUno').addEventListener('change',reconvertAll); $('cDxfU').addEventListener('change',reconvertAll); $('cHoja').addEventListener('change',reconvertAll);
   $('cDpi').addEventListener('input',()=>{ $('cDpiOut').textContent=$('cDpi').value+' ppp'; reconvertAll(); });
   $('cQ').addEventListener('input',()=>{ $('cQOut').textContent=$('cQ').value; reconvertAll(); });
   setTimeout(()=>{ syncConv(); renderConvList(); },0);
@@ -7089,7 +7235,7 @@ window.krAsk=function(msg,o){ o=o||{};
   function edAddFile(f){
     if(f && esHeic(f)){ edToast('Abriendo la foto de iPhone…'); heicAJpg(f).then(edAddFile).catch(e=>edToast(e.message||String(e))); return; }   // (1.72)
     if(f && /\.(krafsti|zip)$/i.test(f.name)){ edOpenFile(f); return; }
-    if(f && (/\.(svg|pdf|ai)$/i.test(f.name) || f.type==='image/svg+xml' || f.type==='application/pdf')){ edImportVec(f); return; }   // (1.39) como dibujo editable
+    if(f && (/\.(svg|pdf|ai|dxf|dwg)$/i.test(f.name) || f.type==='image/svg+xml' || f.type==='application/pdf')){ edImportVec(f); return; }   // (1.39) como dibujo editable
     if(!f || !f.type.startsWith('image/')){ edToast('Ese archivo no es una imagen.'); return; }
     const url=URL.createObjectURL(f);
     loadImg(url).then(im=>{ URL.revokeObjectURL(url); edAddSource(im, f.name.replace(/\.[^.]+$/,'')); })
@@ -9129,8 +9275,8 @@ window.krAsk=function(msg,o){ o=o||{};
   }
   $('edSvgW').addEventListener('input',()=>{ edSvgTouched=true; edSvgSync(); });
   document.querySelectorAll('input[name=edSvgMode]').forEach(r=>r.addEventListener('change',()=>{ $('edSvgRing').checked= r.value==='cut'; edSvgSync(); }));
-  async function edBuildSvg(){
-    const cut=document.querySelector('input[name=edSvgMode]:checked').value==='cut', withImg=!cut && $('edSvgImg').checked;
+  async function edBuildSvg(contornos){
+    const cut=contornos===true||document.querySelector('input[name=edSvgMode]:checked').value==='cut', withImg=!cut && $('edSvgImg').checked;
     const W=ED.W, H=ED.H, mw=edSvgMm(), mh=+(mw*H/W).toFixed(2), pxmm=W/mw, hair=0.1*pxmm;
     const defs=[], notes=new Set(); let body='', gid=0, nLay=0;
     const vis=ED.layers.filter(L=>L.vis && !L.pad && !L.tz && !L.ref);
@@ -9220,6 +9366,10 @@ window.krAsk=function(msg,o){ o=o||{};
     catch(e){ edToast(e.message||'No se pudo crear el SVG.'); }
     finally{ b.disabled=false; b.textContent=old; }
   });
+
+  async function edBuildDxf(){ const r=await edBuildSvg(true), V=vecLee(r.svg,''); return {dxf:dxfEscribe(V),mw:r.mw,mh:r.mh,notes:r.notes.map(t=>t.replace(/SVG/g,'DXF'))}; }   // (1.73)
+  $('edDxf').addEventListener('click',async()=>{ const b=$('edDxf'); if(b.disabled) return; b.disabled=true;
+    try{ const r=await edBuildDxf(); await edExport((edDir?ED.name:'composicion')+'.dxf',r.dxf,'image/vnd.dxf',` (lienzo de ${r.mw} × ${r.mh} mm)`+(r.notes.length?' · '+r.notes.join(' '):'')); }catch(e){ edToast(e.message||'No se pudo crear el DXF.'); } finally{ b.disabled=false; } });
 
   // ---------- proyectos: guardar, abrir y copia de seguridad automática ----------
   ED.name='proyecto'; let edFH=null, edDirty=false;
@@ -11557,7 +11707,7 @@ window.krAsk=function(msg,o){ o=o||{};
     root0.querySelectorAll('*').forEach(e=>{ [...e.attributes].forEach(a=>{ if(/^on/i.test(a.name)) e.removeAttribute(a.name); }); });
     const host=document.createElement('div'); host.style.cssText='position:fixed;left:-200000px;top:0;width:4000px;height:4000px;opacity:0;pointer-events:none;overflow:hidden';
     const root=document.importNode(root0,true); host.appendChild(root); document.body.appendChild(host);
-    const notes=new Set(), made=[];
+    const notes=new Set(), made=[]; let geo=null;
     try{
       // <use>: se cambia por una copia de lo que señala
       for(let pass=0;pass<3;pass++){ const uses=[...root.querySelectorAll('use')]; if(!uses.length) break;
@@ -11578,6 +11728,7 @@ window.krAsk=function(msg,o){ o=o||{};
       else if(W && W.u!=='%') mmPerU=U[W.u];
       else mmPerU=U[''];
       const pxPerU=mmPerU*ED.ppi/25.4;
+      geo= vb.length===4 && vb[2]>0 ? {mm:mmPerU,x:vb[0],y:vb[1],w:vb[2],h:vb[3]} : {mm:mmPerU,x:0,y:0,w:W&&W.u!=='%'?W.n*U[W.u]/mmPerU:0,h:H&&H.u!=='%'?H.n*U[H.u]/mmPerU:0};
       const rootInv=root.getScreenCTM(); if(!rootInv) throw new Error('No se pudo leer el dibujo.');
       const RI=rootInv.inverse();
       const SKIP=new Set(['defs','clippath','mask','symbol','pattern','marker','lineargradient','radialgradient','filter','metadata','title','desc','style']);
@@ -11666,12 +11817,12 @@ window.krAsk=function(msg,o){ o=o||{};
         for(const gr of groups){
           let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
           gr.forEach(r=>r.nodes.forEach(q=>{ x0=Math.min(x0,q.x); x1=Math.max(x1,q.x); y0=Math.min(y0,q.y); y1=Math.max(y1,q.y); }));
-          made.push({gr,x0,y0,x1,y1,F,sw,sc:stroke||'#1c1a17',op,closed:gr[0].closed,fillHex:fill});
+          made.push({gr,x0,y0,x1,y1,F,sw,sw0:stroke?swU*sc:0,non:cs.fillRule!=='evenodd',sc:stroke||'#1c1a17',op,closed:gr[0].closed,fillHex:fill});
         }
       }
       if(nClipped.n) notes.add(`${nClipped.n===1?'Una figura se recortó':nClipped.n+' figuras se recortaron'} como en el original (esas quedan en tramos rectos).`);
     } finally { host.remove(); }
-    return {made,notes};
+    return {made,notes,geo};
   }
   // (1.71) PDF: se abre una vez y se elige la página. isOffscreenCanvasSupported:false = las fotos llegan como datos (si no, el paso a SVG se rompía)
   async function ivPdfOpen(buf,prog){
@@ -11716,6 +11867,10 @@ window.krAsk=function(msg,o){ o=o||{};
       let svgText, unit='', extra=[];
       const head=new Uint8Array(await f.slice(0,1024).arrayBuffer()), headTx=String.fromCharCode(...head.slice(0,8));
       if(ext==='svg' || f.type==='image/svg+xml'){ svgText=await f.text(); }
+      else if(ext==='dwg') throw new Error('Los DWG no se pueden leer: en tu programa de CAD, guárdalo como DXF.');
+      else if(ext==='dxf'){ const t=await dxfTexto(f); let q=dxfLee(t); const m=v=>String(Math.round(v*10)/10).replace('.',',');
+        if(q.sinU && !(await krAsk(`Este DXF no dice en qué unidades está. ¿Cuánto mide el dibujo?`,{ok:`${m(q.w)} × ${m(q.h)} mm`,no:`${m(q.w)} × ${m(q.h)} pulgadas`}))) q=dxfLee(t,25.4);
+        svgText=q.svg; extra=q.notas; }
       else{
         const buf=await f.arrayBuffer(), all=new TextDecoder('latin1').decode(head);
         if(all.indexOf('%PDF')<0){
@@ -11744,6 +11899,8 @@ window.krAsk=function(msg,o){ o=o||{};
       const {made,notes}=ivFromSvg(svgText,{name,unit});
       if(!made.length) throw Object.assign(new Error('No encontré figuras que traer en ese archivo'+(notes.size?' ('+[...notes].join(' ')+')':'.')),{sinFiguras:true});
       let X0=Infinity,Y0=Infinity,X1=-Infinity,Y1=-Infinity; made.forEach(m=>{ X0=Math.min(X0,m.x0); Y0=Math.min(Y0,m.y0); X1=Math.max(X1,m.x1); Y1=Math.max(Y1,m.y1); });
+      if(made.length>250 && made.every(m=>!m.fillHex)){   // (1.73) planos con muchas líneas: una capa por color, no una por línea
+        const J=new Map(); made.forEach(m=>{ const c=m.sc+m.closed+m.op, a=J.get(c); if(!a) J.set(c,{...m,gr:m.gr.slice()}); else { for(const g of m.gr) a.gr.push(g); a.x0=Math.min(a.x0,m.x0); a.y0=Math.min(a.y0,m.y0); a.x1=Math.max(a.x1,m.x1); a.y1=Math.max(a.y1,m.y1); } }); made.length=0; made.push(...J.values()); notes.add('Tiene muchas líneas: van juntas, una capa por color.'); }
       const w=X1-X0, h=Y1-Y0, mmw=Math.round(w*25.4/ED.ppi), mmh=Math.round(h*25.4/ED.ppi);
       const k=Math.min(1,0.9*ED.W/Math.max(1,w),0.9*ED.H/Math.max(1,h)), cx=(X0+X1)/2, cy=(Y0+Y1)/2;
       if(edSetTool && ED.tool!=='move') edSetTool('move');
@@ -12524,22 +12681,27 @@ window.krAsk=function(msg,o){ o=o||{};
       if(como==='dibujo'){ let L=null; try{ L=ivColoca(await ivPdfToSvg(D,n),t,'pt',t,[]); }catch(e){ throw mcpErr((e.sinFiguras?'Esa página no tiene figuras que traer como dibujo.':'No se pudo traer como dibujo.')+' Prueba con como: imagen.'); } return cab+`Traída como dibujo editable: ${L.length} ${L.length===1?'capa':'capas en una carpeta'} (id ${L.slice(0,40).map(x=>x.id).join(', ')}${L.length>40?'…':''}). Las fotos y los textos sin pasar a curvas no vienen.`; }
       const q=await ivPdfImagen(D,n,t); return cab+`Traída como imagen (id ${q.N.id})${q.k<1?`, reducida al ${Math.round(q.k*100)} % para que quepa`:', a su medida real'}.`;
     } finally { try{ D.pdf.destroy(); if(D.pinta) D.pinta.then(p=>p.destroy()).catch(()=>{}); }catch(e){} } };
+  MCP.anadir_dibujo=async a=>{   // (1.73)
+    if(!a.ruta) throw mcpErr('Falta «ruta».'); const p=String(a.ruta), nm=p.split(/[\\/]/).pop(), base=nm.replace(/\.[^.]+$/,''); if(!/\.(svg|dxf)$/i.test(nm)) throw mcpErr('Tiene que ser un SVG o un DXF. Para un PDF, anadir_pdf.');
+    const f=await mcpApp().readPath(p).catch(e=>{ throw mcpErr('No se pudo leer el dibujo: '+(e.message||e)); }); let sv, ex=[], av=''; const u={mm:1,cm:10,pulgadas:25.4}[a.unidades]; if(a.unidades!==undefined && !u) throw mcpErr('«unidades» tiene que ser mm, cm o pulgadas.');
+    try{ if(/\.dxf$/i.test(nm)){ const q=dxfLee(await dxfTexto(f),u); sv=q.svg; ex=q.notas; if(q.sinU&&!u) av=` El DXF no dice sus unidades: se ha tomado como mm (${pxMm(q.w*ED.ppi/25.4)} × ${pxMm(q.h*ED.ppi/25.4)} mm). Si son pulgadas, deshacer y otra vez con unidades: pulgadas.`; } else sv=await f.text();
+      const L=ivColoca(sv,base,'',nm,ex); return $('edToast').textContent+` Ids: ${L.slice(0,40).map(x=>x.id).join(', ')}${L.length>40?'…':''}.`+av; }catch(e){ throw mcpErr(e.message||String(e)); } };
   MCP.convertir_archivos=async a=>{
     const A=mcpApp(), R=Array.isArray(a.rutas)?a.rutas.map(String):[], fmt={jpeg:'jpg',tif:'tiff'}[a.formato]||a.formato; if(!R.length) throw mcpErr('Falta «rutas»: la lista de archivos.'); if(R.length>200) throw mcpErr('Como mucho, 200 archivos de una vez.'); if(!MIME[fmt]) throw mcpErr('«formato» tiene que ser '+Object.keys(MIME).join(', ')+'.');
-    const o={auto:true,fmt,max:mcpNum(a,'lado_max_px',16,16000)||0,dpi:mcpNum(a,'ppp_de_pdf_y_svg',36,1200)||300,ppp:mcpNum(a,'ppp',1,2400)||0,trans:true,bg:a.fondo!==undefined?mcpCol(a,'fondo'):'#ffffff',q:(mcpNum(a,'calidad',10,100)||92)/100,peso:(mcpNum(a,'peso_max_mb',0.02,500)||0)*1048576,uno:a.un_solo_pdf!==false,hoja:a.hoja||'foto'};
+    const o={auto:true,fmt,max:mcpNum(a,'lado_max_px',16,16000)||0,dpi:mcpNum(a,'ppp_de_pdf_y_svg',36,1200)||300,ppp:mcpNum(a,'ppp',1,2400)||0,trans:true,bg:a.fondo!==undefined?mcpCol(a,'fondo'):'#ffffff',q:(mcpNum(a,'calidad',10,100)||92)/100,peso:(mcpNum(a,'peso_max_mb',0.02,500)||0)*1048576,uno:a.un_solo_pdf!==false,hoja:a.hoja||'foto',dxfU:{mm:1,cm:10,pulgadas:25.4}[a.unidades_dxf]||0};
     if(!['foto','carta','a4'].includes(o.hoja)) throw mcpErr('«hoja» tiene que ser foto, carta o a4.');
-    const dir=String(a.carpeta||A.parent(R[0])), L=[], mal=[], abiertos=[], hechos=[], hay=async p=>{ try{ await A.inv('info_archivo',{ruta:p}); return true; }catch(e){ return false; } };
+    const dir=String(a.carpeta||A.parent(R[0])), L=[], mal=[], abiertos=[], hechos=[], avisos=[], hay=async p=>{ try{ await A.inv('info_archivo',{ruta:p}); return true; }catch(e){ return false; } };
     const guarda=async(nombre,b)=>{ let p=A.join(dir,nombre), k=2; while(await hay(p)) p=A.join(dir,nombre.replace(/(\.[^.]+)$/,` (${k++})$1`)); await A.writePath(p,b); hechos.push(`${p} (${fmtKB(b.size)})`); };   // nunca pisa un archivo que ya existe
     try{ for(const r of R){ const nm=r.split(/[\\/]/).pop(), base=nm.replace(/\.[^.]+$/,'')||'imagen'; edToast(`Asistente: convirtiendo «${nm}»…`);
         try{ const b=await A.readPath(r), f=new File([b],nm,{type:b.type||''}), it=[];
           if(esPdf(f)){ const D=await ivPdfOpen(await f.arrayBuffer()); abiertos.push(D); const n=D.pdf.numPages, P=Array.isArray(a.paginas)&&a.paginas.length ? a.paginas.map(Number).filter(k=>k>=1&&k<=n) : Array.from({length:n},(_,i)=>i+1); if(!P.length) throw new Error(`solo tiene ${n} páginas`); if(P.length>300) throw new Error('son más de 300 páginas: di cuáles en «paginas»'); P.forEach(k=>it.push({file:f,pdf:D,pag:k,base:n>1?`${base}_pag${String(k).padStart(String(n).length,'0')}`:base})); }
-          else it.push({file:f,isSvg:/\.svg$/i.test(nm),text:/\.svg$/i.test(nm)?await f.text():'',heic:esHeic(f),base});
-          for(const x of it){ const q=await cvUna(x,o); if(fmt==='pdf'&&o.uno) L.push({...q,base}); else await guarda(q.name,q.blob); if(x.gps) o.gps=(o.gps||0)+1; }
+          else it.push({file:f,...(/\.dxf$/i.test(nm)?{dxf:await dxfTexto(f)}:{}),isSvg:/\.svg$/i.test(nm),text:/\.svg$/i.test(nm)?await f.text():'',heic:esHeic(f),base});
+          for(const x of it){ const q=await cvUna(x,o); if(fmt==='pdf'&&o.uno) L.push({...q,base}); else await guarda(q.name,q.blob); if(x.gps) o.gps=(o.gps||0)+1; if(/unidades|textos|imagen|se traj|se traen/.test(q.extra)) avisos.push(nm+': '+q.extra.replace(/^ · /,'')); }
         }catch(e){ mal.push(`${nm}: ${e.message||e}`); } }
       if(L.length) await guarda((a.nombre_pdf?String(a.nombre_pdf).replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]/g,'_'):L[0].base)+'.pdf',await cvPdf(L,o.hoja,L[0].base));
     } finally { abiertos.forEach(D=>{ try{ D.pdf.destroy(); if(D.pinta) D.pinta.then(p=>p.destroy()).catch(()=>{}); }catch(e){} }); }
     if(!hechos.length) throw mcpErr('No se convirtió nada. '+mal.join(' · ')); edToast(`Asistente: ${hechos.length} ${hechos.length===1?'archivo guardado':'archivos guardados'}.`);
-    return `Guardado:\n${hechos.slice(0,60).join('\n')}${hechos.length>60?`\n… y ${hechos.length-60} más`:''}${L.length?`\nEl PDF tiene ${L.length} páginas.`:''}${o.gps?`\n${o.gps} ${o.gps===1?'foto llevaba':'fotos llevaban'} la ubicación (GPS): quitada.`:''}${mal.length?'\nNo se pudo con: '+mal.join(' · '):''}\nLos originales siguen igual.`; };
+    return `Guardado:\n${hechos.slice(0,60).join('\n')}${hechos.length>60?`\n… y ${hechos.length-60} más`:''}${L.length?`\nEl PDF tiene ${L.length} páginas.`:''}${o.gps?`\n${o.gps} ${o.gps===1?'foto llevaba':'fotos llevaban'} la ubicación (GPS): quitada.`:''}${avisos.length?'\nAvisos: '+avisos.slice(0,20).join(' | '):''}${mal.length?'\nNo se pudo con: '+mal.join(' · '):''}\nLos originales siguen igual.`; };
   MCP.duplicar_capa=a=>{ const L=mcpLayer(a.id); ED.sel=L.id; ED.msel.clear(); edDup(); return 'Copia: '+mcpShort(edSelL())+'.'; };
   MCP.borrar_capas=a=>{ const ids=(Array.isArray(a.ids)?a.ids:[a.ids]).map(Number), SS=ids.map(mcpLayer);
     edFlush(); edBefore(); ED.layers=ED.layers.filter(x=>!SS.includes(x)); edChainClean(); ED.sel=null; ED.msel.clear(); edFlush(); edSelChanged();
@@ -12562,8 +12724,9 @@ window.krAsk=function(msg,o){ o=o||{};
     return msg.replace(/«Deshacer»/g,'«deshacer»')+' Resultado: '+mcpShort(R)+'.';
   };
   MCP.exportar=async a=>{
-    const fmt=String(a.formato||'').toLowerCase(); if(!['svg','png','jpg'].includes(fmt)) throw mcpErr('«formato» tiene que ser svg, png o jpg.');
+    const fmt=String(a.formato||'').toLowerCase(); if(!['svg','dxf','png','jpg'].includes(fmt)) throw mcpErr('«formato» tiene que ser svg, dxf, png o jpg.');
     let data, extra='';
+    if(fmt==='dxf'){ if(a.circulo_de_corte!==undefined) $('edSvgRing').checked=!!a.circulo_de_corte; const s=await edBuildDxf().catch(e=>{ throw mcpErr(e.message); }); data=s.dxf; extra=` (contornos en mm, lienzo de ${s.mw} × ${s.mh} mm)`+(s.notes.length?'. Avisos: '+s.notes.join(' '):''); }else
     if(fmt==='svg'){
       const m=a.modo_svg==='solo_contornos'?'cut':'look', r=document.querySelector(`input[name=edSvgMode][value=${m}]`);
       if(!r.checked){ r.checked=true; r.dispatchEvent(new Event('change')); }
@@ -12927,7 +13090,7 @@ window.krAsk=function(msg,o){ o=o||{};
       if(!W.length) throw mcpErr('Di qué buscar con alguna palabra más concreta (por ejemplo «fondo», «llavero», «láser»).');
       const stem=w=>w.length>5 ? w.slice(0,-2) : w.length>4 ? w.slice(0,-1) : w;
       // cómo lo dice la gente → cómo lo dice la Guía
-      const SIN={heic:['iphone','heic'],iphone:['iphone','heic'],convert:['convertir'],pdf:['pdf'],liger:['ligera'],pesa:['ligera','peso'],gps:['ubicacion'],ubicac:['ubicacion'],pagin:['pdf','pagina'],calc:['calcar','50'],tema:['personalizar','colores'],oscur:['personalizar','colores'],firma:['personalizar','firma'],copyright:['firma'],autor:['firma'],patron:['patrones','rejilla'],repet:['patrones','repetir'],repit:['patrones','repetir'],rejill:['patrones','rejilla'],malla:['mallas','agujeros'],panal:['patrones','mallas'],roset:['patrones','circulo'],rompecab:['rompecabezas'],puzz:['rompecabezas'],puzl:['rompecabezas'],medid:['cotas','medidas','exactas'],agujer:['cotas','agujeros'],centr:['cotas','centrar'],punt:['puntos','varios'],vari:['varios','puntos'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
+      const SIN={dxf:['dxf'],autocad:['dxf'],fusion:['dxf'],cnc:['dxf'],plano:['dxf','plano'],illustr:['illustrator'],heic:['iphone','heic'],iphone:['iphone','heic'],convert:['convertir'],pdf:['pdf'],liger:['ligera'],pesa:['ligera','peso'],gps:['ubicacion'],ubicac:['ubicacion'],pagin:['pdf','pagina'],calc:['calcar','50'],tema:['personalizar','colores'],oscur:['personalizar','colores'],firma:['personalizar','firma'],copyright:['firma'],autor:['firma'],patron:['patrones','rejilla'],repet:['patrones','repetir'],repit:['patrones','repetir'],rejill:['patrones','rejilla'],malla:['mallas','agujeros'],panal:['patrones','mallas'],roset:['patrones','circulo'],rompecab:['rompecabezas'],puzz:['rompecabezas'],puzl:['rompecabezas'],medid:['cotas','medidas','exactas'],agujer:['cotas','agujeros'],centr:['cotas','centrar'],punt:['puntos','varios'],vari:['varios','puntos'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
         laser:['corte','lightburn','vectoriz'],cort:['laser','corte'],grab:['laser','lineas','vectoriz'],dibuj:['lineas','vectoriz'],lapiz:['lineas'],
         impres:['eufymake','imprimir'],eufy:['eufymake','imprimir'],uv:['eufymake','imprimir'],'3d':['stl','3mf','impresora'],filament:['3mf','colores'],bambu:['3mf'],
         letra:['texto','fuente'],nombr:['texto','nombres'],tarta:['topper'],pastel:['topper'],boda:['topper','tema'],navidad:['adorno','tema'],
@@ -12958,7 +13121,7 @@ window.krAsk=function(msg,o){ o=o||{};
     anadir_texto:'añade un texto',anadir_forma:'añade una forma',anadir_imagen:'añade una imagen',cambiar_capa:'cambia una capa',duplicar_capa:'duplica una capa',borrar_capas:'borra capas',
     ordenar_capa:'cambia el orden',anadir_fondo:'pone un fondo',combinar_formas:'combina formas',exportar:'exporta',guardar_proyecto:'guarda el proyecto',abrir_proyecto:'abre un proyecto',deshacer:'deshace',rehacer:'rehace',
     lista_de_plantillas:'mira las plantillas',crear_plantilla:'crea una pieza con una plantilla',editar_plantilla:'cambia una plantilla',pieza_para_cortar:'hace la base para cortar',
-    quitar_fondo:'quita el fondo con IA',recortar_objeto:'recorta un objeto con IA',colocar_en_plancha:'coloca las piezas en la plancha',vectorizar:'vectoriza una imagen',exportar_vectorizado:'guarda lo vectorizado',vectorizar_a_componer:'lleva lo vectorizado a Componer',vista_3d:'mira la pieza en 3D',crear_patron:'hace un patrón',anadir_pdf:'trae un PDF',convertir_archivos:'convierte archivos'};
+    quitar_fondo:'quita el fondo con IA',recortar_objeto:'recorta un objeto con IA',colocar_en_plancha:'coloca las piezas en la plancha',vectorizar:'vectoriza una imagen',exportar_vectorizado:'guarda lo vectorizado',vectorizar_a_componer:'lleva lo vectorizado a Componer',vista_3d:'mira la pieza en 3D',crear_patron:'hace un patrón',anadir_pdf:'trae un PDF',anadir_dibujo:'trae un dibujo',convertir_archivos:'convierte archivos'};
   let mcpQueue=Promise.resolve();
   window.__krafstiMCP={
     nombres:Object.keys(MCP),
@@ -14480,6 +14643,14 @@ ksExtras169Init();
       {el:'[data-cv=ligera]', go:['#tabConv'], tx:'Arrastra la foto y pulsa <b>Foto ligera para enviar</b>: queda en JPG, de menos de 1 MB.'},
       {el:'#cMaxW', tx:'También puedes poner tú el <b>lado mayor</b> en píxeles o el <b>peso máximo</b>. La ficha dice cuánto pesaba y cuánto pesa.'},
       {el:'#cList', tx:'Los datos ocultos se quitan siempre. Si la foto llevaba el sitio donde se hizo, la ficha te lo dice. El original no cambia.'}]},
+    {t:'DXF, PDF o Illustrator a SVG (y al revés)', d:'Convertir: dibujos para la láser, la CNC y los programas de plano', s:[
+      {el:'[data-cv=dxfsvg]', go:['#tabConv'], tx:'Arrastra el dibujo (DXF, PDF o AI) y pulsa este botón: sale un <b>SVG</b> limpio y a su medida, para LightBurn o Inkscape. En un PDF eliges las páginas.'},
+      {el:'[data-cv=svgdxf]', tx:'Para <b>DXF</b> (AutoCAD, Fusion, CNC), pulsa este. Sale en milímetros, con arcos de verdad y una capa por color.'},
+      {el:'#cDxfU', miss:'Las unidades se eligen cuando hay un DXF en la lista.', tx:'Mira la <b>medida</b> en la ficha. Si un DXF sale enorme o diminuto, cambia aquí sus <b>unidades</b>: muchos vienen en pulgadas sin decirlo.'},
+      {el:'#cf-pdf', miss:'PDF está en «Convertir a».', tx:'De <b>SVG a PDF</b> para la imprenta: elige PDF. Las líneas quedan nítidas a cualquier tamaño. Una foto no se vuelve dibujo aquí: para eso está <b>Vectorizar</b>.'}]},
+    {t:'Traer un plano DXF, o sacar el diseño en DXF', d:'Componer: abrir planos de AutoCAD o Fusion y exportar los contornos', s:[
+      {el:'#edImpVec', go:['#tabEd','#edPTabs [data-pane=add]'], tx:'Pulsa <b>Importar dibujo</b> y elige el DXF (o arrástralo). Las líneas que se tocan se unen en un solo contorno. Si no dice sus unidades, te pregunta cuánto mide.'},
+      {el:'#edDxf', go:['#edPTabs [data-pane=save]'], tx:'Para sacarlo: <b>Exportar › DXF</b>. Lleva solo los contornos, en milímetros; las letras también salen como contornos.'}]},
     {t:'Traer una página de un PDF', d:'Componer: elegir la página y traerla como imagen o como dibujo editable', s:[
       {el:'#edImpVec', go:['#tabEd','#edPTabs [data-pane=add]'], tx:'Pulsa <b>Importar dibujo</b> y elige el PDF (o arrástralo).'},
       {el:'#edImpVec', tx:'Si tiene varias páginas, fotos o textos, se abre una ventana con las páginas en pequeño. Toca la que quieras; con <b>Elegir varias páginas</b> traes más de una.'},

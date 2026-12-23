@@ -491,6 +491,32 @@
   }
  },
  {
+  "name": "anadir_dibujo",
+  "title": "Traer un dibujo SVG o DXF",
+  "description": "Trae a Componer un dibujo SVG o un plano DXF del ordenador como capas editables, a su medida real (o reducido para que quepa). Las líneas sueltas del DXF que se tocan se unen en contornos.",
+  "inputSchema": {
+   "type": "object",
+   "required": [
+    "ruta"
+   ],
+   "properties": {
+    "ruta": {
+     "type": "string",
+     "description": "Ruta completa del .svg o .dxf."
+    },
+    "unidades": {
+     "type": "string",
+     "enum": [
+      "mm",
+      "cm",
+      "pulgadas"
+     ],
+     "description": "Unidades del DXF, si no las dice o las dice mal."
+    }
+   }
+  }
+ },
+ {
   "name": "anadir_fondo",
   "title": "Poner un fondo",
   "description": "Pone (o cambia) el fondo: una capa que llena todo el lienzo (rectangular o redondo), va detrás de todo y sigue al lienzo si cambia de tamaño. De un color o con un degradado.",
@@ -845,7 +871,7 @@
  {
   "name": "exportar",
   "title": "Exportar el diseño",
-  "description": "Guarda el diseño. svg (como_se_ve con colores, o solo_contornos con las líneas de 0,1 mm), png o jpg: un archivo en «ruta». Para las máquinas (hace falta una línea de corte ✂: plantilla, pieza_para_cortar o linea_de_corte): laser_eufymake = SVG de corte para LightBurn + PNG del mismo tamaño para imprimir encima con la eufyMake (base_corte.svg y base_impresion.png); stl = la pieza con grosor para impresora 3D (+ el PNG para la UV); 3mf = pieza en varios colores para impresoras con varios filamentos (Bambu/AMS); plantilla_colocacion = SVG del jig de la plancha. Para estos, «ruta» es la ruta completa SIN extensión (nombre de base). Sin ruta, si el proyecto está guardado en una carpeta, se guarda allí. Si hay capas con pieza_3d, stl y 3mf usan esas piezas, cada una con su grosor y su altura.",
+  "description": "Guarda el diseño. svg (como_se_ve con colores, o solo_contornos con las líneas de 0,1 mm), dxf (los contornos en mm, para CNC o CAD), png o jpg: un archivo en «ruta». Para las máquinas (hace falta una línea de corte ✂: plantilla, pieza_para_cortar o linea_de_corte): laser_eufymake = SVG de corte para LightBurn + PNG del mismo tamaño para imprimir encima con la eufyMake (base_corte.svg y base_impresion.png); stl = la pieza con grosor para impresora 3D (+ el PNG para la UV); 3mf = pieza en varios colores para impresoras con varios filamentos (Bambu/AMS); plantilla_colocacion = SVG del jig de la plancha. Para estos, «ruta» es la ruta completa SIN extensión (nombre de base). Sin ruta, si el proyecto está guardado en una carpeta, se guarda allí. Si hay capas con pieza_3d, stl y 3mf usan esas piezas, cada una con su grosor y su altura.",
   "inputSchema": {
    "type": "object",
    "required": [
@@ -856,6 +882,7 @@
      "type": "string",
      "enum": [
       "svg",
+      "dxf",
       "png",
       "jpg",
       "laser_eufymake",
@@ -1355,7 +1382,7 @@
  {
   "name": "convertir_archivos",
   "title": "Convertir archivos",
-  "description": "Cambia el formato de uno o muchos archivos del ordenador y los guarda, sin tocar los originales ni el diseño abierto: fotos de iPhone (HEIC), JPG, PNG, WEBP, SVG y PDF a jpg, png, pdf, webp, tiff, bmp, gif o ico. Sirve para juntar fotos en un PDF, sacar las páginas de un PDF como imágenes, aligerar fotos y quitarles los datos ocultos (ubicación GPS), que se quitan siempre. No pisa archivos que ya existan.",
+  "description": "Cambia el formato de uno o muchos archivos del ordenador y los guarda, sin tocar los originales ni el diseño abierto: fotos de iPhone (HEIC), JPG, PNG, WEBP, SVG, DXF, AI y PDF a jpg, png, pdf, webp, tiff, bmp, gif, ico, svg o dxf. A svg y dxf solo van dibujos (SVG, DXF, AI, PDF): una foto necesita vectorizar. Sirve para juntar fotos en un PDF, sacar las páginas de un PDF como imágenes, aligerar fotos y quitarles los datos ocultos (ubicación GPS), que se quitan siempre. No pisa archivos que ya existan.",
   "inputSchema": {
    "type": "object",
    "required": [
@@ -1380,7 +1407,9 @@
       "tiff",
       "bmp",
       "gif",
-      "ico"
+      "ico",
+      "svg",
+      "dxf"
      ]
     },
     "carpeta": {
@@ -1434,6 +1463,15 @@
     "fondo": {
      "type": "string",
      "description": "#rrggbb para lo transparente en jpg, pdf y bmp (blanco)."
+    },
+    "unidades_dxf": {
+     "type": "string",
+     "enum": [
+      "mm",
+      "cm",
+      "pulgadas"
+     ],
+     "description": "Si un DXF no dice sus unidades (se toma mm) o las dice mal."
     }
    }
   }

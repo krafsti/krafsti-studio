@@ -1,5 +1,14 @@
 # Novedades de Krafsti Studio
 
+## 1.73 — 2026-12-22
+- **Convertir dibujos.** Formatos nuevos de salida, **SVG** y **DXF**, y de entrada, **DXF** e Illustrator (.ai):
+  - **DXF, PDF o AI a SVG**, limpio y a su medida, para LightBurn o Inkscape.
+  - **SVG, PDF o AI a DXF** para AutoCAD, Fusion o una CNC: en milímetros, con arcos de verdad (no rayitas) y una capa por color.
+  - **SVG a PDF** con las líneas nítidas a cualquier tamaño. Si lleva textos o fotos, va como imagen para que no se pierda nada, y lo dice.
+- **Componer abre planos DXF.** Las líneas sueltas que se tocan se unen en un contorno. Si el archivo no dice sus unidades, pregunta.
+- **Exportar DXF** desde Componer: los contornos del diseño, letras incluidas.
+- **Asistentes de IA:** `anadir_dibujo` (35 herramientas), y DXF en `exportar` y `convertir_archivos`. Dos recetas más en la Guía.
+
 ## 1.72 — 2026-12-22
 - **Convertir, mucho más completo.** Ya no hacen falta webs que piden registrarse: todo se hace en el ordenador y nada se sube.
   - **Fotos de iPhone (HEIC)** a JPG, PNG o lo que quieras. También se abren directamente en Componer, Vectorizar y Retocar. La primera vez descarga un lector de 1,5 MB.
