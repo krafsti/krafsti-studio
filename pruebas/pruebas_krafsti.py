@@ -1430,7 +1430,7 @@ async def main():
         r2 = await T("()=>getComputedStyle(document.querySelector('#edViewSw .swb[data-ev=color]')).getPropertyValue('--swc').trim()")
         check('(1.56) abajo pone «Fondo» con circulitos (cuadros, blanco, negro y el color elegido) y el botón «Vista previa 3D»', r['rotulo'] == 'Fondo' and [x[0] for x in r['botones']] == ['check', 'white', 'black', 'color'] and all(x[2] == '50%' for x in r['botones']) and r2 == '#123456' and r['boton'] == 'Vista previa 3D', [r, r2])
         await clear(); await ev(mk, {'k': 'topper', 'vals': {}})
-        await pg.click('#edPv3d'); await pg.wait_for_timeout(2500)
+        await pg.click('#edPv3d'); await pg.wait_for_timeout(1500); await pg.select_option('#pvVer', 'tumbada'); await pg.wait_for_timeout(1500)
         r = await T("""()=>{ const P=window.__krPv.PV, cv=document.getElementById('pvCanvas'), gl=P.gl; window.__krPv.pvDraw();
           const w=cv.width, h=cv.height, px=new Uint8Array(4); gl.readPixels(Math.round(w/2),Math.round(h/2),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
           const zs=P.pieces.map(p=>{ let a=Infinity,b=-Infinity; for(let i=2;i<p.m.pos.length;i+=3){ a=Math.min(a,p.m.pos[i]); b=Math.max(b,p.m.pos[i]); } return [Math.round(a*10)/10,Math.round(b*10)/10]; });
@@ -1470,7 +1470,7 @@ async def main():
         check('(1.57) el tema rellena el formulario: boda → «Mr & Mrs», colores y letras de boda, anillos en el «&»; Navidad sin «o» → sin dibujo',
               r['v'] == ['Mr & Mrs', 'propios', 'Dancing Script', 'Cinzel', 'anillos', '2', '4'] and r['og'] == ['Del tema «Boda»', 'Todos'] and r2 == {'l2': 'Feliz Navidad', 'icon': 'none'}, [r, r2])
         await clear(); await ev(mk, {'k': 'topper', 'vals': {'lote': 'Emilia\nZara'}}); await ev(mk, {'k': 'llavero', 'vals': {'lote': 'Ana\nPedro\nLucas'}})
-        await T("()=>{ __T.edPane('save'); document.getElementById('nsW').value=400; document.getElementById('nsH').value=300; }")
+        await T("()=>{ __T.edPane('save'); document.getElementById('nsW').value=400; document.getElementById('nsH').value=300; document.getElementById('nsEnc').checked=false; }")
         await pg.click('#nsGo'); await pg.wait_for_timeout(2500)
         r = await T("""async()=>{ const G=await window.__krNest.nsGroups(), T=__T, mm=v=>Math.round(v*25.4/T.ED.ppi), B=G.map(g=>g.b);
           let solapes=0; for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++){ const a=B[i], b=B[j]; if(a.x0<b.x1-1&&b.x0<a.x1-1&&a.y0<b.y1-1&&b.y0<a.y1-1) solapes++; }
@@ -1480,7 +1480,7 @@ async def main():
         r = await T("""async()=>{ const j=await window.__krNest.nsJig(), o=await __T.edPairBuild(), im=await createImageBitmap(o.png), vb=/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(j.svg);
           return {huecos:j.n, rect:(j.svg.match(/<rect /g)||[]).length, ancho:+vb[1]===__T.ED.W && +vb[2]===__T.ED.H, png:[im.width===__T.ED.W, im.height===__T.ED.H]}; }""")
         check('(1.57) la plantilla de colocación tiene el borde de la plancha y un hueco por pieza, y con «Toda la plancha» la imagen mide lo mismo que la plantilla', r == {'huecos': 5, 'rect': 1, 'ancho': True, 'png': [True, True]}, r)
-        await T("()=>{ document.getElementById('edPairSheet').checked=false; }")
+        await T("()=>{ document.getElementById('edPairSheet').checked=false; document.getElementById('nsEnc').checked=true; }")
         # (1.58) estilo pegatina: pocos colores, contorno oscuro, borde blanco y se puede quitar
         await pg.click('#tabBg'); await pg.wait_for_timeout(200)
         await ev(PNG_JS, [200, 160, "g.clearRect(0,0,200,160); g.fillStyle='#e9c46a'; g.beginPath(); g.arc(100,80,60,0,7); g.fill(); g.fillStyle='#e76f51'; g.fillRect(70,55,60,50); g.fillStyle='#2a9d8f'; g.fillRect(95,20,10,10);", 'bgFile'])
@@ -2054,6 +2054,32 @@ async def main():
           o.a=await M('convertir_archivos',{rutas:['/f/a.obj','/f/b.3mf'],formato:'stl',unidades_obj:'cm'}); o.b=await M('convertir_archivos',{rutas:['/f/a.obj'],formato:'png'}); o.g=await M('guia',{buscar:'pasar un obj de blender a stl'}); o.G=Object.keys(G); window.__krafstiApp=A0; return o; }""", {'/f/a.obj': _b64.b64encode(OBJ.encode()).decode(), '/f/b.3mf': _b64.b64encode(m3f()).decode()})
         check('(1.77) el asistente pasa a STL, dice la medida y encuentra la receta', not r['a'][0] and '300 × 200 × 100 mm' in r['a'][1] and '254 × 25,4' in r['a'][1] and r['b'][0] and r['G'] == ['/f/a.stl', '/f/b.stl'] and 'de OBJ o 3MF a STL' in r['g'][1].split('\n\n')[0], r)
         await pg.click('#tabEd'); await clear()
+
+        # ---------- (1.78) plancha encajada y topper de pie ----------
+        print('Encajar y de pie')
+        MED = """async()=>{ const T=__T, C=T.CL(), G=await window.__krNest.nsGroups(), k=25.4/T.ED.ppi, R=[]; for(const g of G){ let r=[]; for(const A of g.M.filter(A=>g.cut?A.cut:true)) r=r.concat(await T.bqRegion(A,new Set())); R.push(T.bsOuter(r)); }
+          let min=Infinity; for(let i=0;i<R.length;i++) for(let j=0;j<R.length;j++) if(i!==j) for(const p of R[i]) for(const a of p) for(const q of R[j]) for(let z=0;z<q.length;z++){ const u=q[z], v=q[(z+1)%q.length], dx=v.X-u.X, dy=v.Y-u.Y, t=Math.max(0,Math.min(1,((a.X-u.X)*dx+(a.Y-u.Y)*dy)/(dx*dx+dy*dy||1))); min=Math.min(min,Math.hypot(a.X-u.X-t*dx,a.Y-u.Y-t*dy)); }
+          let pisa=0; for(let i=0;i<R.length;i++) for(let j=i+1;j<R.length;j++) if(T.bqOp(R[i],R[j],C.ClipType.ctIntersection).length) pisa++;
+          const B=T.tplBox([].concat(...R)), m=v=>Math.round(v*k*100)/100; return {n:G.length,sep:m(min/T.BQ),pisa,caja:[m(B.x0),m(B.y0),m(B.x1),m(B.y1)]}; }"""
+        pon = """v=>{ const $=i=>document.getElementById(i); __T.edPane('save'); $('nsW').value=v[0]; $('nsH').value=v[1]; $('nsGap').value=v[2]; $('nsMg').value=v[3]; $('nsEnc').checked=v[4]; $('nsRot').checked=true; }"""
+        await clear(); await ev(mk, {'k': 'topper', 'vals': {'lote': 'Emilia\nZara\nMartina\nLeo'}}); await T("()=>{ window.__antes=JSON.stringify(__T.ED.layers.map(L=>[L.x,L.y,L.rot])); }")
+        await ev(pon, [600, 600, 3, 5, True]); await pg.click('#nsGo'); await pg.wait_for_function("()=>/colocadas/.test(document.getElementById('nsInfo').textContent)&&!document.getElementById('nsGo').disabled", timeout=90000)
+        a = await ev(MED); tx = await pg.text_content('#nsInfo'); await shot('178_encajadas'); jj = await T("async()=>(await window.__krNest.nsJig()).n")
+        check('(1.78) encajar 4 toppers: no se pisan, guardan los 3 mm y el margen, y gastan bastante menos que en filas', a['n'] == 4 and a['pisa'] == 0 and 2.99 <= a['sep'] < 5 and min(a['caja'][:2]) >= 4.99 and max(a['caja'][2:]) <= 595.01 and 'ahorras' in tx and jj == 4, [a, tx[:260], jj])
+        await T("()=>__T.edUndo()"); v = await T("()=>JSON.stringify(__T.ED.layers.map(L=>[L.x,L.y,L.rot]))===window.__antes")
+        await clear(); await ev(mk, {'k': 'posavasos', 'vals': {}}); await ev(mk, {'k': 'llavero', 'vals': {'lote': 'Ana\nPedro\nLucas'}}); await add('[data-shape=star]'); await pg.wait_for_timeout(200)
+        await ev(pon, [200, 80, 0, 0, True]); r = await T("async()=>{ const r=await window.__krNest.nsPlace(); return {n:r.n,out:r.out,msg:r.msg}; }"); await ev(pon, [600, 400, 0, 0, True]); r2 = await T("async()=>{ const r=await window.__krNest.nsPlace(); return {n:r.n,out:r.out}; }"); m2 = await ev(MED)
+        check('(1.78) se deshace de una vez; avisa de lo que no cabe; con separación 0 tampoco se pisan, también una forma sin ✂', v and r['out'] >= 1 and 'Ojo' in r['msg'] and r2['out'] == 0 and m2['pisa'] == 0, [v, r, r2, m2])
+        await clear(); await ev(mk, {'k': 'topper', 'vals': {}}); await pg.click('#edPv3d'); await pg.wait_for_timeout(2500); await shot('178_tarta')
+        Q = "()=>{ const P=window.__krPv.PV, z=[]; P.pieces.forEach(p=>{ for(let i=2;i<p.m.pos.length;i+=3) z.push(p.m.pos[i]); }); let a=1e9,b=-1e9; z.forEach(v=>{ a=Math.min(a,v); b=Math.max(b,v); }); return {ver:document.getElementById('pvVer').value,modo:P.modo,deco:P.deco.length,a:Math.round(a),b:Math.round(b),msg:document.getElementById('pvMsg').textContent,col:!document.getElementById('pvTar').hidden,cam:[P.az,P.el],dos:2*document.getElementById('pvT').value,fondo:P.gl.isEnabled(P.gl.DEPTH_TEST),abajo:(()=>{ window.__krPv.pvDraw(); const c=document.getElementById('pvCanvas'), u=new Uint8Array(4); P.gl.readPixels(Math.round(c.width/2),Math.round(c.height*0.4),1,1,P.gl.RGBA,P.gl.UNSIGNED_BYTE,u); return [...u].slice(0,3); })()}; }"
+        t1 = await T(Q); await pg.select_option('#pvVer', 'pie'); await pg.wait_for_timeout(1200); t2 = await T(Q); await shot('178_de_pie'); await pg.select_option('#pvVer', 'tumbada'); await pg.wait_for_timeout(1200); t3 = await T(Q); await pg.click('#pvClose')
+        check('(1.78) un topper se abre clavado en la tarta (la estaca de 90 mm entra 7 de cada 10), y se puede ver de pie o tumbado', t1['modo'] == t1['ver'] == 'tarta' and t1['deco'] == 3 and t1['col'] and 'entran' in t1['msg'] and 104 - t1['a'] == int(t1['msg'].split('entran ')[1].split(' ')[0]) and t1['b'] > 150 and t1['fondo'] and t1['abajo'][1] > 195 and t2['abajo'][1] < 190 and t2['modo'] == 'pie' and t2['a'] == 0 and t2['deco'] == 0 and t3['modo'] == 'tumbada' and t3['b'] == t3['dos'] and t3['cam'][1] == 1, [t1, t2, t3])
+        await clear(); await ev(mk, {'k': 'llavero', 'vals': {}}); await pg.click('#edPv3d'); await pg.wait_for_timeout(1500); l1 = await T(Q); await pg.select_option('#pvVer', 'tarta'); await pg.wait_for_timeout(1200); l2 = await T(Q); await pg.click('#pvClose'); await pg.click('#edPv3d'); await pg.wait_for_timeout(1200); l3 = await T(Q); await pg.click('#pvClose')
+        check('(1.78) lo que no es un topper se ve tumbado; en la tarta avisa de que no hay estaca; al volver a abrir, tumbado', l1['modo'] == l3['modo'] == 'tumbada' and 'ninguna estaca' in l2['msg'] and l2['a'] == 104, [l1, l2, l3])
+        r = await pg.evaluate("""async mk=>{ const M=async(n,a)=>{ const q=await window.__krafstiMCP.llamar(n,a); return [!!q.isError,q.content.map(c=>c.text||c.type).join(' ')]; }, o={}; __T.ED.layers.length=0; await (eval(mk))({k:'topper',vals:{lote:'Ana\\nEva'}});
+          o.a=await M('colocar_en_plancha',{ancho_mm:400,alto_mm:300}); o.b=await M('colocar_en_plancha',{ancho_mm:400,alto_mm:300,encajar:false}); o.v=await M('vista_3d',{vista:'tarta'}); o.w=await M('vista_3d',{}); o.x=await M('vista_3d',{vista:'luna'}); o.g=await M('guia',{buscar:'encajar piezas para aprovechar material'}); o.h=await M('guia',{buscar:'ver topper en la tarta'}); return o; }""", mk)
+        check('(1.78) el asistente encaja, coloca en filas y ve el topper en la tarta; la Guía lo explica', not any(r[k][0] for k in 'abvwgh') and 'ncajadas' not in r['b'][1] and 'Tarta de' in r['v'][1] and 'Tarta de' not in r['w'][1] and r['x'][0] and 'Muchas piezas' in r['g'][1][:80] and 'Ver la pieza en 3D' in r['h'][1], {k: v[1][:200] for k, v in r.items()})
+        await T("()=>{ document.getElementById('edPairSheet').checked=false; }"); await clear()
 
         check('sin errores en la página', not ERRS, ERRS[:3])
         check('no pide nada a internet', not NET, NET[:3])

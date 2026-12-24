@@ -1,5 +1,10 @@
 # Novedades de Krafsti Studio
 
+## 1.78 — 2026-12-23
+- **Plancha: piezas encajadas.** «Colocar en la plancha» mete unas piezas en los huecos de otras siguiendo su contorno, respeta la separación y dice cuánto material ahorras. Se puede quitar para tenerlas en filas.
+- **El topper, de pie en la tarta.** La Vista previa 3D lo enseña clavado y dice cuánto entra la estaca. En «Ver» se elige tumbada, de pie o en una tarta, y se cambia el color de la tarta.
+- **Asistentes de IA:** `colocar_en_plancha` encaja y `vista_3d` admite `vista` (tumbada, de_pie o tarta).
+
 ## 1.77 — 2026-12-23
 - **Convertir piezas 3D: OBJ y 3MF a STL.** Una o muchas a la vez, en milímetros, con la medida y una vista de la pieza en su ficha. Entiende los 3MF de Bambu Studio y OrcaSlicer, con cada pieza en su sitio. Si un OBJ viene en metros o pulgadas, se elige ahí mismo.
 - **Asistentes de IA:** `convertir_archivos` también pasa a STL.

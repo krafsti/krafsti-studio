@@ -29,7 +29,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cmVjdCB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgcng9IjU2IiBmaWxsPSIjMWIxYTE3Ii8+CiAgIDxyZWN0IHg9IjU4IiB5PSI1MiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjE1MiIgcng9IjYiIGZpbGw9IiNlY2U3ZGMiLz4KICAgPHBvbHlnb24gcG9pbnRzPSIxMDQsMTI4IDE3OCw1MiAyMDQsNTIgMjA0LDc4IDEzMiwxMjgiIGZpbGw9IiMzZmIzYWMiLz4KICAgPHBvbHlnb24gcG9pbnRzPSIxMDQsMTI4IDEzMiwxMjggMjA0LDE3OCAyMDQsMjA0IDE3OCwyMDQiIGZpbGw9IiNmZjZiNTUiLz48L3N2Zz4=">
 <style>body{margin:0}</style>
-<title>Krafsti Studio · Versión 1.77</title>
+<title>Krafsti Studio · Versión 1.78</title>
 <script>try{const t=localStorage.getItem('krafsti-tema');if(['light','mid','dark'].includes(t))document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>.tmfsw{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #0004;margin:0 3px -1px 2px}</style>
 <style id="krFonts">/* Fuentes de Google Fonts (SIL Open Font License 1.1; Satisfy, Permanent Marker y Special Elite: Apache License 2.0), subconjunto latino, vía Fontsource: van dentro para que todo funcione sin internet */
@@ -796,7 +796,7 @@ header{position:relative}
 
 <div class="wrap">
   <header>
-    <h1>Krafsti <span>Studio</span> <small class="ver" id="ver">Versión 1.77</small></h1>
+    <h1>Krafsti <span>Studio</span> <small class="ver" id="ver">Versión 1.78</small></h1>
     <div class="hundo"><button id="hNew" title="Empezar de nuevo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>Nuevo</button><span class="hsplit" id="hOpenWrap"><button id="hOpen" title="Abrir un proyecto (Ctrl+O)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5V9"/><path d="M3 6.5V19h15.5l2.5-9H6l-3 9"/></svg><span>Abrir</span></button><button id="hOpenMore" class="hmore" aria-label="Más formas de abrir" aria-haspopup="true" aria-expanded="false" title="Más formas de abrir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></span><span class="hsplit" id="hSaveWrap"><button id="hSave" title="Guardar (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12.5L20 7.5V20H4z"/><path d="M8 4v5h7V4M7.5 20v-6.5h9V20"/><path d="M12.5 5.6v1.8"/></svg><span id="hSaveTx">Guardar</span><i class="hdot" id="hSaveDot" hidden></i></button><button id="hSaveMore" class="hmore" aria-label="Más formas de guardar y nombre del proyecto" aria-haspopup="true" aria-expanded="false" title="Guardar en una carpeta, como archivo o como paquete; nombre del proyecto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></span><button id="hUndo" class="hicon" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13.5 4 8.5l5-5"/><path d="M4 8.5h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="hRedo" class="hicon" title="Rehacer (Ctrl+Y)" aria-label="Rehacer" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 13.5 5-5-5-5"/><path d="M20 8.5H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button id="hGuide" title="Guía: cómo se hace cada cosa, paso a paso"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M12 7.2a2 2 0 1 1 2.4 2c-.6.2-1.1.6-1.1 1.3v.6M13.3 13.6h0"/></svg>Guía</button><button id="hPers" title="Personalizar: colores de la ventana y tu firma" aria-label="Personalizar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button><button id="hAsis" hidden title="Conectar con asistentes de IA (Claude, ChatGPT…)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 7.6l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z"/></svg>Asistentes</button></div>
     <div class="hpop" id="hOpenPop" hidden role="menu" aria-label="Abrir">
       <div class="hpoplist">
@@ -2034,7 +2034,7 @@ header{position:relative}
 
       <div class="sec edpane" data-pane="save" hidden>
         <div class="label">Plancha: colocar las piezas</div>
-        <p class="hint">Coloca todas las piezas (cada carpeta, o las capas sueltas que se tocan) en filas dentro de la plancha que vas a cortar o imprimir, para aprovechar el material. El lienzo pasa a ser la plancha.</p>
+        <p class="hint">Coloca todas las piezas (cada carpeta, o las capas sueltas que se tocan) dentro de la plancha que vas a cortar o imprimir, para aprovechar el material. El lienzo pasa a ser la plancha.</p>
         <div class="field"><label for="nsPreset">Plancha</label><select id="nsPreset"><option value="">Elige una medida…</option><option value="300x200">30 × 20 cm</option><option value="300x300">30 × 30 cm</option><option value="400x300">40 × 30 cm</option><option value="297x210">A4 (297 × 210 mm)</option><option value="420x297">A3 (420 × 297 mm)</option><option value="lienzo">La del lienzo de ahora</option></select></div>
         <div class="size">
           <div class="field"><label for="nsW">Ancho (mm)</label><input id="nsW" type="number" min="20" max="2000" step="1" value="300" inputmode="decimal"></div>
@@ -2044,7 +2044,8 @@ header{position:relative}
           <div class="field"><label for="nsGap">Separación (mm)</label><input id="nsGap" type="number" min="0" max="50" step="0.5" value="3" inputmode="decimal"></div>
           <div class="field"><label for="nsMg">Margen del borde (mm)</label><input id="nsMg" type="number" min="0" max="50" step="0.5" value="5" inputmode="decimal"></div>
         </div>
-        <label class="check"><input type="checkbox" id="nsRot" checked><span>Girar las piezas 90° si así caben mejor (por ejemplo, los toppers, tumbados)</span></label>
+        <label class="check"><input type="checkbox" id="nsRot" checked><span>Girar las piezas si así caben mejor (por ejemplo, los toppers, tumbados)</span></label>
+        <label class="check"><input type="checkbox" id="nsEnc" checked><span><b>Encajarlas</b> por su contorno, metiendo unas en los huecos de otras (tarda unos segundos). Sin marcar, en filas</span></label>
         <button class="primary" id="nsGo">Colocar en la plancha</button>
         <div class="field" style="margin-top:10px"><label for="nsHol">Holgura de los huecos de la plantilla (mm)</label><input id="nsHol" type="number" min="0" max="3" step="0.1" value="0.2" inputmode="decimal"></div>
         <button id="nsJigBtn" title="Una plancha de MDF o cartón con un hueco por pieza, para que en la eufyMake cada pieza caiga siempre en su sitio">Exportar la plantilla de colocación (jig)</button>
@@ -2264,6 +2265,7 @@ header{position:relative}
   </dialog>
   <dialog class="dlg pv3d" id="pv3dDlg" aria-labelledby="pvTitle">
     <div class="pvbar"><h3 id="pvTitle">Vista previa 3D</h3><span class="sp"></span>
+      <label id="pvVerWrap">Ver <select id="pvVer"><option value="tumbada">tumbada</option><option value="pie">de pie</option><option value="tarta">en una tarta</option></select><input type="color" id="pvTar" value="#f9e3d6" title="Color de la tarta" aria-label="Color de la tarta" hidden></label>
       <label id="pvTWrap">Grosor <input type="number" id="pvT" value="3" min="0.5" max="30" step="0.5" inputmode="decimal"> mm</label>
       <label>Cantos <select id="pvEdge"><option value="pieza">del color de la pieza</option><option value="madera">de madera</option><option value="blanco">blancos</option></select></label>
       <label><input type="checkbox" id="pvSpin"> Girar sola</label>
@@ -10299,29 +10301,66 @@ window.krAsk=function(msg,o){ o=o||{};
     g.M.forEach(A=>{ const dx=A.x-cx, dy=A.y-cy; A.x=cx-dy; A.y=cy+dx; A.rot=((A.rot||0)+90)%360; });
     const w=b.x1-b.x0, h=b.y1-b.y0; g.b={x0:cx-h/2,y0:cy-w/2,x1:cx+h/2,y1:cy+w/2};
   }
+  // dónde va cada pieza: {pos:[{g,q (cuartos de vuelta),cx,cy (su centro)}],out:[g],alto}. nsFilas, en filas; nsEncaja, por su contorno
+  function nsFilas(groups,o){
+    const free=o.W-2*o.mg, L=groups.map(g=>{ let w=g.b.x1-g.b.x0, h=g.b.y1-g.b.y0, q=0; if(o.rot && ((h>w && h<=free) || w>free) && h<=free){ [w,h]=[h,w]; q=1; } return {g,w,h,q}; }).sort((a,b)=>b.h-a.h);   // tumbadas (más anchas que altas), si caben
+    let x=o.mg, y=o.mg, rowH=0, alto=0; const pos=[], out=[];
+    L.forEach(p=>{ if(x>o.mg && x+p.w>o.W-o.mg){ x=o.mg; y+=rowH+o.gap; rowH=0; }
+      if(p.w>free+0.5 || y+p.h>o.H-o.mg+0.5){ out.push(p.g); return; }
+      pos.push({g:p.g,q:p.q,cx:x+p.w/2,cy:y+p.h/2}); alto=Math.max(alto,y+p.h); x+=p.w+o.gap; rowH=Math.max(rowH,p.h); });
+    return {pos,out,alto}; }
+  // (1.78) encajar: cada contorno se pasa a una rejilla fina y se prueba en 4 giros, lo más arriba posible, con varios órdenes; gana el que menos plancha gasta.
+  // La separación se cumple siempre: el hueco lleva de más media diagonal de celda por cada lado (0,71·c).
+  async function nsEncaja(groups,o,ms){
+    const C=CL(), c=Math.max(bsPx(0.25),Math.max(o.W,o.H)/800), dB=c*0.71, dA=o.gap+dB, pad=Math.ceil(dA/c)+1, notes=new Set(), S=[];
+    const ras=(P,w,h)=>{   // contorno → tramos [fila, de, a]
+      const nf=Math.ceil(h/c)+2*pad, X=Array.from({length:nf},()=>[]), Y=v=>(v/BQ)/c+pad-0.5;
+      P.forEach(p=>{ for(let i=0;i<p.length;i++){ const a=p[i], b=p[(i+1)%p.length], y0=Y(a.Y), y1=Y(b.Y); if(y0===y1) continue; for(let r=Math.max(0,Math.ceil(Math.min(y0,y1)));r<nf && r<Math.max(y0,y1);r++) X[r].push(Y(a.X+(b.X-a.X)*(r-y0)/(y1-y0))); } });
+      const T=[]; X.forEach((x,r)=>{ x.sort((a,b)=>a-b); for(let i=0;i+1<x.length;i+=2){ const s=Math.ceil(x[i]), e=Math.floor(x[i+1]); if(e>=s) T.push(r,s,e); } }); return Int32Array.from(T); };
+    for(const g of groups){ let P=[]; const mx=(g.b.x0+g.b.x1)/2*BQ, my=(g.b.y0+g.b.y1)/2*BQ, L=g.M.filter(A=> g.cut ? A.cut && !A.pz && (A.type==='shape'||A.type==='path') : true);
+      for(const A of L){ try{ P=P.concat(await bqRegion(A,notes)); }catch(e){ P=[]; break; } }
+      P=P.length?bsOuter(P):[]; if(!P.length) P=[[tplPt(g.b.x0,g.b.y0),tplPt(g.b.x1,g.b.y0),tplPt(g.b.x1,g.b.y1),tplPt(g.b.x0,g.b.y1)]];
+      const V=[], vis=new Set(); for(let q=0;q<(o.rot?4:1);q++){
+        const Q=P.map(p=>p.map(t=>{ let x=t.X-mx, y=t.Y-my; for(let k=0;k<q;k++) [x,y]=[-y,x]; return {X:Math.round(x),Y:Math.round(y)}; })), b=tplBox(Q), w=b.x1-b.x0, h=b.y1-b.y0, Z=Q.map(p=>p.map(t=>({X:Math.round(t.X-b.x0*BQ),Y:Math.round(t.Y-b.y0*BQ)})));
+        if(w>o.W-2*o.mg+0.5 || h>o.H-2*o.mg+0.5) continue; const crece=d=>ras(bsOuter(bqOffset(Z,d,C.EndType.etClosedPolygon)),w,h), T=crece(dB), k=T.join(); if(vis.has(k)) continue; vis.add(k);
+        V.push({q,w,h,T,A:crece(dA),k,ox:-b.x0,oy:-b.y0}); }
+      const b=tplBox(P); S.push({g,V,area:tplArea(P),lado:Math.max(b.x1-b.x0,b.y1-b.y0),corto:Math.min(b.x1-b.x0,b.y1-b.y0)}); }
+    const nc=Math.ceil((o.W-2*o.mg)/c)+2*pad+2, nf=Math.ceil((o.H-2*o.mg)/c)+2*pad+2, oc=new Uint8Array(nc*nf), nx=new Int32Array((nc+1)*nf), fin=new Int32Array(nc*nf);
+    const prueba=orden=>{ oc.fill(0); nx.fill(1e9); const pos=[], out=[], desde=new Map(); let alto=0, suma=0;
+      for(const s of orden){ let m=null, mt=Infinity;
+        for(const v of s.V){ const T=v.T, n=T.length, xM=Math.floor((o.W-2*o.mg-v.w)/c+1e-6), yM=Math.floor((o.H-2*o.mg-v.h)/c+1e-6); let y=desde.get(v.k)||0, hint=0, ok=false;   // una pieza igual a otra ya puesta no cabe más arriba que ella
+          for(;y<=yM && y*c+v.h<mt;y++){ let x=0;
+            while(x<=xM){ let choca=false; for(let z=0,i=hint;z<n;z+=3,i=i+3<n?i+3:0){ const f=T[i]+y, a=nx[f*(nc+1)+x+T[i+1]]; if(a<=x+T[i+2]){ x=fin[f*nc+a]+1-T[i+1]; hint=i; choca=true; break; } } if(!choca){ ok=true; break; } }
+            if(ok){ const t=y*c+v.h+x*c*0.001; if(t<mt){ mt=t; m={v,x,y}; } break; } }
+          desde.set(v.k,y); }
+        if(!m){ out.push(s.g); continue; }
+        const {v,x,y}=m, F=new Set(); for(let i=0;i<v.A.length;i+=3){ const f=v.A[i]+y; oc.fill(1,f*nc+Math.max(0,x+v.A[i+1]),f*nc+Math.min(nc-1,x+v.A[i+2])+1); F.add(f); }
+        F.forEach(f=>{ const p=f*(nc+1), r=f*nc; for(let i=nc-1;i>=0;i--){ if(oc[r+i]){ nx[p+i]=i; fin[r+i]= i+1<nc && oc[r+i+1] ? fin[r+i+1] : i; } else nx[p+i]=nx[p+i+1]; } });
+        pos.push({g:s.g,q:v.q,cx:o.mg+x*c+v.ox,cy:o.mg+y*c+v.oy}); alto=Math.max(alto,o.mg+y*c+v.h); suma+=y*c+v.h; }
+      return {pos,out,alto,suma}; };
+    const mejor=(a,b)=>!b || a.out.length<b.out.length || (a.out.length===b.out.length && (a.alto<b.alto-0.01 || (a.alto<b.alto+0.01 && a.suma<b.suma-0.01)));
+    const rn=ptRnd(78), t0=performance.now(), O=[S.slice().sort((a,b)=>b.area-a.area),S.slice().sort((a,b)=>b.lado-a.lado),S.slice().sort((a,b)=>b.corto-a.corto)]; let best=null, bo=null;
+    for(let k=0;k<80;k++){ let or=O[k]; if(!or){ or=bo.slice(); for(let z=0;z<1+(k%3);z++){ const i=Math.floor(rn()*or.length), j=Math.floor(rn()*or.length); [or[i],or[j]]=[or[j],or[i]]; } }
+      const r=prueba(or); if(mejor(r,best)){ best=r; bo=or; } if(performance.now()-t0>ms) break; await new Promise(ok=>setTimeout(ok,0)); }
+    return best; }
   async function nsPlace(){
-    const px=bsPx, W=px(Math.max(20,+$('nsW').value||300)), H=px(Math.max(20,+$('nsH').value||200)), gap=px(Math.max(0,+$('nsGap').value||0)), mg=px(Math.max(0,+$('nsMg').value||0)), rot=$('nsRot').checked;
+    const px=bsPx, W=px(Math.max(20,+$('nsW').value||300)), H=px(Math.max(20,+$('nsH').value||200)), gap=px(Math.max(0,+$('nsGap').value||0)), mg=px(Math.max(0,+$('nsMg').value||0)), o={W,H,gap,mg,rot:$('nsRot').checked};
     edFlush();
     const groups=await nsGroups();
     if(!groups.length) throw new Error('No hay piezas que colocar: añade una plantilla o un diseño.');
+    const foto=()=>ED.layers.map(A=>[A.id,A.x,A.y,A.rot,A.s].join()).join(';'), f0=foto(), filas=nsFilas(groups,o), enc= $('nsEnc').checked && groups.length>1 ? await nsEncaja(groups,o,3000) : null;
+    if(foto()!==f0) throw new Error('El diseño cambió mientras se colocaba: pulsa otra vez.');
+    const gana=!!enc && (enc.out.length<filas.out.length || (enc.out.length===filas.out.length && enc.alto<filas.alto-px(0.5))), r= gana ? enc : filas, out=r.out;
     edBefore();
-    const free=W-2*mg;
-    groups.forEach(g=>{ const w=g.b.x1-g.b.x0, h=g.b.y1-g.b.y0;
-      if(rot && ((h>w && h<=free) || w>free) && h<=free) nsRotate(g); });   // tumbadas (más anchas que altas), si caben
-    groups.sort((a,b)=>(b.b.y1-b.b.y0)-(a.b.y1-a.b.y0));
-    let x=mg, y=mg, rowH=0; const out=[];
-    groups.forEach(g=>{ const w=g.b.x1-g.b.x0, h=g.b.y1-g.b.y0;
-      if(x>mg && x+w>W-mg){ x=mg; y+=rowH+gap; rowH=0; }
-      if(w>W-mg*2+0.5 || y+h>H-mg+0.5){ out.push(g); return; }
-      const dx=x-g.b.x0, dy=y-g.b.y0; g.M.forEach(A=>{ A.x+=dx; A.y+=dy; }); g.b={x0:x,y0:y,x1:x+w,y1:y+h};
-      x+=w+gap; rowH=Math.max(rowH,h); });
+    r.pos.forEach(p=>{ const g=p.g; for(let k=0;k<p.q;k++) nsRotate(g); const dx=p.cx-(g.b.x0+g.b.x1)/2, dy=p.cy-(g.b.y0+g.b.y1)/2; g.M.forEach(A=>{ A.x+=dx; A.y+=dy; }); g.b={x0:g.b.x0+dx,y0:g.b.y0+dy,x1:g.b.x1+dx,y1:g.b.y1+dy}; });
     // las que no caben, debajo de la plancha (fuera del lienzo), en fila
     let ox=mg, oy=H+px(15);
     out.forEach(g=>{ const w=g.b.x1-g.b.x0, dx=ox-g.b.x0, dy=oy-g.b.y0; g.M.forEach(A=>{ A.x+=dx; A.y+=dy; }); ox+=w+gap; });
     ED.shape='rect'; ED.W=Math.round(W); ED.H=Math.round(H);
     edFlush(); edSyncCanvasUI(); edSelChanged(); edFit(); edDraw();
-    const n=groups.length-out.length, mm=v=>Math.round(v*25.4/ED.ppi);
-    return {n,out:out.length,msg:`${n===1?'Una pieza colocada':n+' piezas colocadas'} en la plancha de ${mm(W)} × ${mm(H)} mm (el lienzo es ahora la plancha).`+
+    const n=r.pos.length, mm=v=>Math.round(v*25.4/ED.ppi), mas=filas.out.length-out.length;
+    return {n,out:out.length,encajadas:gana,alto:r.alto,msg:`${n===1?'Una pieza colocada':n+' piezas colocadas'} en la plancha de ${mm(W)} × ${mm(H)} mm (el lienzo es ahora la plancha).`+
+      (!gana ? (enc?' En filas ya quedaban lo más juntas posible.':'') : mas>0 ? ` Encajadas ${mas===1?'cabe una más':`caben ${mas} más`} que en filas.` : ` Encajadas ocupan ${mm(r.alto)} mm de alto; en filas, ${mm(filas.alto)}: ahorras ${mm(filas.alto-r.alto)} mm de material.`)+
       (out.length?` Ojo: ${out.length===1?'una pieza no cabe y queda':out.length+' piezas no caben y quedan'} debajo, fuera de la plancha: usa una plancha más grande o haz otra tanda.`:'')};
   }
   // plantilla de colocación: el borde de la plancha y un hueco por pieza (su corte, con holgura), todo para cortar
@@ -10340,16 +10379,16 @@ window.krAsk=function(msg,o){ o=o||{};
   }
   $('nsPreset').addEventListener('change',()=>{ const v=$('nsPreset').value; if(v==='lienzo'){ $('nsW').value=Math.round(ED.W*25.4/ED.ppi); $('nsH').value=Math.round(ED.H*25.4/ED.ppi); }
     else if(v){ const [w,h]=v.split('x'); $('nsW').value=w; $('nsH').value=h; } });
-  $('nsGo').addEventListener('click',async()=>{ const b=$('nsGo'); if(b.disabled) return; b.disabled=true;
+  $('nsGo').addEventListener('click',async()=>{ const b=$('nsGo'), tx0=b.textContent; if(b.disabled) return; b.disabled=true; if($('nsEnc').checked) b.textContent='Buscando el mejor sitio…';
     try{ const r=await nsPlace(); $('nsInfo').textContent=r.msg+' Para la eufyMake, exporta abajo con «Toda la plancha» y, si quieres, la plantilla de colocación.'; edToast(r.msg); $('edPairSheet').checked=true; }
-    catch(e){ console.error(e); edToast(e.message||'No se pudo colocar.'); } finally{ b.disabled=false; } });
+    catch(e){ console.error(e); edToast(e.message||'No se pudo colocar.'); } finally{ b.disabled=false; b.textContent=tx0; } });
   $('nsJigBtn').addEventListener('click',async()=>{ const b=$('nsJigBtn'); if(b.disabled) return; b.disabled=true;
     try{ const r=await nsJig(); const base=(edDir?ED.name:(ED.name&&ED.name!=='proyecto'?ED.name:'pieza')).replace(/[\\/:*?"<>|]+/g,'_');
       const ok=await edExport(base+'_plantilla_colocacion.svg', r.svg, 'image/svg+xml', ''); if(ok===false) return;
       $('nsInfo').textContent=`Guardada «${base}_plantilla_colocacion.svg»: el borde de la plancha y ${r.n===1?'un hueco':r.n+' huecos'} con ${String(+$('nsHol').value||0).replace('.',',')} mm de holgura. Córtala en MDF o cartón, ponla en la esquina de la cama de la eufyMake, mete las piezas en sus huecos e imprime la imagen exportada con «Toda la plancha».`;
       edToast('Plantilla de colocación guardada.'); }
     catch(e){ console.error(e); edToast(e.message||'No se pudo hacer la plantilla.'); } finally{ b.disabled=false; } });
-  window.__krNest={nsGroups,nsPlace,nsJig};
+  window.__krNest={nsGroups,nsPlace,nsJig,nsFilas,nsEncaja};
   // ==================== (1.56) vista previa 3D ====================
   // Cada pieza ✂ (o, si no hay, la silueta del diseño) con grosor: arriba lo que se imprime (el diseño entero como textura),
   // los cantos del color de la pieza o de madera. Las piezas que se pisan se apilan (el topper: letras sobre la base).
@@ -10414,12 +10453,38 @@ window.krAsk=function(msg,o){ o=o||{};
     $('pvPzGo').textContent=Z.suelto?'Montar':'Desmontar'; $('pvSep').disabled=!!Z.suelto; }
   function pvPzStep(){ if(!PV.puz) return; const now=performance.now(), q=1-Math.exp(-Math.min(0.5,(now-(PV.puz.t0||now))/1000)*7); PV.puz.t0=now;   // por tiempo, no por fotogramas: igual en un equipo lento
     PV.pieces.forEach(p=>{ for(let i=0;i<4;i++){ const d=p.to[i]-p.at[i]; p.at[i]= Math.abs(d)<0.002 ? p.to[i] : p.at[i]+d*q; } }); if(PV.puz.dist){ const d=PV.puz.dist-PV.dist; if(Math.abs(d)<0.005) PV.puz.dist=0; else PV.dist+=d*q; } }
+  // ---------- (1.78) ver la pieza de pie, sola o clavada en una tarta ----------
+  const PV_CAM={tumbada:[-0.35,1.0],pie:[-0.35,0.3],tarta:[-0.35,0.32]};
+  const pvCam=()=>{ [PV.az,PV.el]=PV_CAM[PV.modo||'tumbada']; PV.dist=1; };
+  function pvModo(){   // lo que eligió la persona; si no, un solo topper se ve en la tarta y lo demás tumbado
+    if(PV.vista) return PV.vista; const L=ED.layers.filter(nsOk); return L.length && L.every(A=>A.tpl && A.tpl.k==='topper' && A.fold===L[0].fold && !((A.rot||0)%360)) ? 'tarta' : 'tumbada'; }
+  function pvEstaca(R){   // largo (mm) de la estaca o estacas: desde abajo, lo que sigue estrecho
+    const b=tplBox(R), k=25.4/ED.ppi, paso=0.5/k, an=y=>{ const X=[]; R.forEach(p=>{ for(let i=0;i<p.length;i++){ const a=p[i], c=p[(i+1)%p.length], Y=y*BQ; if((a.Y<=Y)!==(c.Y<=Y)) X.push(a.X+(c.X-a.X)*(Y-a.Y)/(c.Y-a.Y)); } }); X.sort((u,v)=>u-v); let s=0; for(let i=0;i+1<X.length;i+=2) s+=X[i+1]-X[i]; return s/BQ*k; };
+    const W=[]; for(let y=b.y1-9/k;y>b.y1-14/k;y-=paso) W.push(an(y)); W.sort((u,v)=>u-v); const w0=W[W.length>>1]||0; if(!w0 || w0>(b.x1-b.x0)*k*0.25) return 0;
+    let y=b.y1-9/k; while(y>b.y0 && an(y)<Math.max(w0*1.8,w0+4)) y-=paso; const l=(b.y1-y)*k; return y>b.y0 && l>=15 ? l : 0; }
+  function pvTorno(P,cx,cy,n){   // un perfil [[radio, altura],…] dado la vuelta
+    const pos=[], nor=[], N=P.slice(1).map((p,i)=>{ const dr=p[0]-P[i][0], dz=p[1]-P[i][1], l=Math.hypot(dr,dz)||1; return [dz/l,-dr/l]; }), vn=(i,s)=>{ const o=N[s===i?i-1:i]; if(!o || o[0]*N[s][0]+o[1]*N[s][1]<0.7) return N[s]; const x=o[0]+N[s][0], y=o[1]+N[s][1], l=Math.hypot(x,y); return [x/l,y/l]; };
+    for(let s=0;s<N.length;s++) for(let j=0;j<n;j++){ const a=j/n*2*Math.PI, b=(j+1)/n*2*Math.PI, v=(i,t)=>{ const m=vn(i,s), c=Math.cos(t), e=Math.sin(t); pos.push(cx+P[i][0]*c,cy+P[i][0]*e,P[i][1]); nor.push(m[0]*c,m[0]*e,m[1]); }; v(s,a); v(s,b); v(s+1,b); v(s,a); v(s+1,b); v(s+1,a); }
+    return {pos,nor}; }
+  function pvTarta(r,h){   // plato, tarta con el borde redondeado y perlas de crema → [{m,claro}]
+    const malla=L=>{ const n=L.reduce((s,q)=>s+q.pos.length,0), pos=new Float32Array(n), nor=new Float32Array(n); let o=0; L.forEach(q=>{ pos.set(q.pos,o); nor.set(q.nor,o); o+=q.pos.length; }); return {pos,nor,uv:new Float32Array(n/3*2),top:new Float32Array(n/3),n:n/3}; };
+    const arco=[]; for(let i=0;i<=8;i++){ const a=i/8*Math.PI/2; arco.push([r-9+9*Math.cos(a),4+h-9+9*Math.sin(a)]); }
+    const perlas=(R,z,q)=>{ const n=Math.round(2*Math.PI*R/(q*1.9)), B=[]; for(let i=0;i<=6;i++){ const a=-Math.PI/2+i/6*Math.PI; B.push([q*Math.cos(a),z+q*Math.sin(a)]); } return Array.from({length:n},(_,i)=>pvTorno(B,R*Math.cos(i/n*2*Math.PI),R*Math.sin(i/n*2*Math.PI),10)); };
+    return [{m:malla([pvTorno([[0,0],[r+18,0],[r+20,2],[r+18,4],[0,4]],0,0,72)]),plato:true},{m:malla([pvTorno([[r,4],...arco,[0,4+h]],0,0,96)])},{m:malla([...perlas(r-6,4+h,4.5),...perlas(r+2,8,5)]),claro:true}]; }
+  function pvTartaCol(){ const c=pvHex($('pvTar').value), hx=v=>'#'+v.map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join(''); (PV.deco||[]).forEach(d=>{ d.col= d.plato ? '#f1efec' : d.claro ? hx(c.map(x=>x*0.45+0.55)) : hx(c); }); }
+  function pvLevanta(Rs){   // pone de pie lo que pvBuild dejó tumbado: la cara impresa mira al frente
+    PV.modo=pvModo(); PV.deco=[]; PV.pieTx=''; if(PV.modo==='tumbada') return;
+    const B=PV.box, cx=(B.x0+B.x1)/2, an=B.x1-B.x0, al=B.y1-B.y0; let z0=Infinity,z1=-Infinity; PV.pieces.forEach(p=>{ const a=p.m.pos; for(let i=2;i<a.length;i+=3){ if(a[i]<z0) z0=a[i]; if(a[i]>z1) z1=a[i]; } });
+    let base=0, r=0; if(PV.modo==='tarta'){ const h=100, mm=v=>String(Math.round(v)), e=pvEstaca(bsOuter([].concat(...Rs))), mete=Math.min(e*0.8,h-15); r=Math.max(90,an/2+15); base=4+h-mete; PV.deco=pvTarta(r,h); pvTartaCol();
+      PV.pieTx=` Tarta de ${mm(r/5)} cm de ancho y ${mm(h/10)} de alto. `+(e ? `De la estaca (${mm(e)} mm) entran ${mm(mete)} mm y el adorno queda a ${mm(e-mete)} mm de la tarta.` : 'No veo ninguna estaca: está apoyado encima.'); }
+    const zm=(z0+z1)/2; PV.pieces.forEach(p=>{ const a=p.m.pos; for(let i=0;i<a.length;i+=3){ const x=a[i], y=a[i+1], z=a[i+2]; a[i]=x-cx; a[i+1]=zm-z; a[i+2]=y-B.y0+base; } });   // las normales se quedan: la luz, como tumbada
+    const an2=Math.max(an,2*r+40), f=Math.max((z1-z0)/2,r+20*(r>0)); PV.box={x0:-an2/2,x1:an2/2,y0:-f,y1:f}; PV.target=[0,0,(base+al)*(r?0.46:0.5)]; PV.diag=Math.hypot(an2,base+al)*(r?1.13:1); }
   async function pvBuild(){
     edFlush();
     if(document.fonts && document.fonts.ready) await document.fonts.ready;
     const C=CL(), t=Math.max(0.5,Math.min(30,+$('pvT').value||3)), notes=new Set();
     let cuts=edCuts(), list=[];
-    const Z=await pvPuzzle(notes); PV.puz=null;
+    const Z=await pvPuzzle(notes); PV.puz=null; if(Z){ PV.modo='tumbada'; PV.deco=[]; PV.pieTx=''; }
     if(Z){ PV.d3=false; const edge=$('pvEdge').value, t2=Z.t;
       PV.pieces=Z.F.map(f=>{ const m=pvBevel(f.R,t2), b=ptBox(f.R), k=25.4/ED.ppi; return {m,sh:pvShade(f.R),col: edge==='madera' ? '#c9a06b' : edge==='blanco' ? '#f4f2ee' : f.col,c:[b.cx*k,-b.cy*k],dia:Math.hypot(b.w,b.h)*k,at:[0,0,0,0],to:[0,0,0,0],up:false,ficha:true}; });
       const B=ptBox([].concat(...Z.F.map(f=>f.R))), k=25.4/ED.ppi; PV.box={x0:B.x0*k,x1:B.x1*k,y0:-B.y1*k,y1:-B.y0*k}; PV.zt=t2; PV.target=[B.cx*k,-B.cy*k,t2/2]; PV.diag=Math.hypot(B.w*k,B.h*k,t2)||100;
@@ -10432,7 +10497,7 @@ window.krAsk=function(msg,o){ o=o||{};
       PV.pieces=D3.map(p=>({m:pvMesh(p.R,p.z0,p.t),col: edge==='madera' ? '#c9a06b' : edge==='blanco' ? '#f4f2ee' : p.col,L:p.L,t:p.t,z0:p.z0,auto:p.auto}));
       let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity,zt=0,zb=0;
       PV.pieces.forEach(p=>{ const a=p.m.pos; for(let i=0;i<a.length;i+=3){ x0=Math.min(x0,a[i]); x1=Math.max(x1,a[i]); y0=Math.min(y0,a[i+1]); y1=Math.max(y1,a[i+1]); zt=Math.max(zt,a[i+2]); zb=Math.min(zb,a[i+2]); } });
-      PV.zt=zt; PV.target=[(x0+x1)/2,(y0+y1)/2,(zt+zb)/2]; PV.diag=Math.hypot(x1-x0,y1-y0,zt-zb)||100; PV.box={x0,y0,x1,y1};
+      PV.zt=zt; PV.target=[(x0+x1)/2,(y0+y1)/2,(zt+zb)/2]; PV.diag=Math.hypot(x1-x0,y1-y0,zt-zb)||100; PV.box={x0,y0,x1,y1}; pvLevanta(D3.map(p=>p.R));
       const kk=Math.min(2048/ED.W,2048/ED.H,2); PV.texCanvas=edRender(false,kk);
       return [...notes].join(' ');
     }
@@ -10450,7 +10515,7 @@ window.krAsk=function(msg,o){ o=o||{};
     // caja y cámara
     let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity,zt=0;
     PV.pieces.forEach(p=>{ const a=p.m.pos; for(let i=0;i<a.length;i+=3){ x0=Math.min(x0,a[i]); x1=Math.max(x1,a[i]); y0=Math.min(y0,a[i+1]); y1=Math.max(y1,a[i+1]); zt=Math.max(zt,a[i+2]); } });
-    PV.zt=zt; PV.target=[(x0+x1)/2,(y0+y1)/2,zt/2]; PV.diag=Math.hypot(x1-x0,y1-y0,zt)||100; PV.box={x0,y0,x1,y1};
+    PV.zt=zt; PV.target=[(x0+x1)/2,(y0+y1)/2,zt/2]; PV.diag=Math.hypot(x1-x0,y1-y0,zt)||100; PV.box={x0,y0,x1,y1}; pvLevanta(list.map(p=>p.R));
     // textura: el diseño entero (lo que se imprime), a 2048 px como mucho
     const kk=Math.min(2048/ED.W,2048/ED.H,2); PV.texCanvas=edRender(false,kk);
     return msg;
@@ -10462,6 +10527,8 @@ window.krAsk=function(msg,o){ o=o||{};
     uniform sampler2D tex; uniform vec3 col; uniform float ground;
     void main(){ vec3 l1=normalize(vec3(-0.45,0.55,0.75)), l2=normalize(vec3(0.6,-0.3,0.5));
       float d=0.42+0.48*abs(dot(normalize(vn),l1))+0.18*max(dot(normalize(vn),l2),0.0);
+      if(ground>0.1 && ground<0.25) d=min(1.0,d*1.14);   // de pie, un poco más de luz
+      if(ground>0.25 && ground<0.75) d=0.8+0.24*dot(normalize(vn),normalize(vec3(-0.4,-0.6,0.7)));   // la tarta
       vec3 c=col;
       if(vtp>0.5){ vec4 t=texture2D(tex,vuv); c=mix(col,t.rgb,t.a); }
       else if(ground<0.5 && abs(vn.z)<0.5){ c=col*0.86; }
@@ -10479,7 +10546,7 @@ window.krAsk=function(msg,o){ o=o||{};
   function pvUpload(){
     const gl=PV.gl, buf=a=>{ const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW); return b; };
     const all=m=>({pos:buf(m.pos),nor:buf(m.nor),uv:buf(m.uv),top:buf(m.top)});
-    PV.pieces.forEach(p=>{ p.b=all(p.m); if(p.sh) p.sb=all(p.sh); });
+    PV.pieces.forEach(p=>{ p.b=all(p.m); if(p.sh) p.sb=all(p.sh); }); (PV.deco||[]).forEach(d=>{ d.b=all(d.m); });
     // suelo: un cuadrado un poco por debajo, más grande que la pieza
     const B=PV.box, m=PV.diag*6, z=-0.05, g=new Float32Array([B.x0-m,B.y0-m,z, B.x1+m,B.y0-m,z, B.x1+m,B.y1+m,z, B.x0-m,B.y0-m,z, B.x1+m,B.y1+m,z, B.x0-m,B.y1+m,z]);
     PV.ground={pos:buf(g),nor:buf(new Float32Array(18).map((_,i)=>i%3===2?1:0)),uv:buf(new Float32Array(12)),top:buf(new Float32Array(6)),n:6};
@@ -10505,17 +10572,19 @@ window.krAsk=function(msg,o){ o=o||{};
   function pvDraw(){
     const gl=PV.gl, cv=$('pvCanvas'); if(!gl) return;
     const w=Math.round(cv.clientWidth*devicePixelRatio), h=Math.round(cv.clientHeight*devicePixelRatio); if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; }
-    gl.viewport(0,0,cv.width,cv.height); gl.clearColor(0.93,0.92,0.9,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    // de pie, el fondo sigue al suelo: sin horizonte
+    gl.viewport(0,0,cv.width,cv.height); if(PV.modo && PV.modo!=='tumbada') gl.clearColor(0.84,0.82,0.78,1); else gl.clearColor(0.93,0.92,0.9,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
     gl.useProgram(PV.prog); const pr=PV.prog, M=pvMat();
     gl.uniformMatrix4fv(gl.getUniformLocation(pr,'M'),false,M);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,PV.tex); gl.uniform1i(gl.getUniformLocation(pr,'tex'),0);
     const att=(name,b,n)=>{ const loc=gl.getAttribLocation(pr,name); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,n,gl.FLOAT,false,0,0); };
     const draw=(B,n,col,ground)=>{ att('p',B.pos,3); att('n',B.nor,3); att('uv',B.uv,2); att('tp',B.top,1);
-      gl.uniform3fv(gl.getUniformLocation(pr,'col'),col); gl.uniform1f(gl.getUniformLocation(pr,'ground'),ground?1:0); gl.drawArrays(gl.TRIANGLES,0,n); };
+      gl.uniform3fv(gl.getUniformLocation(pr,'col'),col); gl.uniform1f(gl.getUniformLocation(pr,'ground'),+ground); gl.drawArrays(gl.TRIANGLES,0,n); };
     const at=(a,c)=>{ gl.uniform4fv(gl.getUniformLocation(pr,'of'),a); gl.uniform2fv(gl.getUniformLocation(pr,'rc'),c); }; at([0,0,0,0],[0,0]);
     if(PV.ground) draw(PV.ground,6,[0.84,0.82,0.78],true);
+    (PV.deco||[]).forEach(d=>draw(d.b,d.m.n,pvHex(d.col),0.5));
     if(PV.puz) PV.pieces.forEach(p=>{ at([p.at[0],p.at[1],0,p.at[3]],p.c); draw(p.sb,p.sh.n,[0.5,0.48,0.45],true); });
-    PV.pieces.forEach(p=>{ let c=pvHex(p.col); if(p.L && PV.sel===p.L.id) c=c.map((v,i)=>v*0.55+[0.25,0.75,0.72][i]*0.45); at(p.at||[0,0,0,0],p.c||[0,0]); draw(p.b,p.m.n,c,false); });
+    PV.pieces.forEach(p=>{ let c=pvHex(p.col); if(p.L && PV.sel===p.L.id) c=c.map((v,i)=>v*0.55+[0.25,0.75,0.72][i]*0.45); at(p.at||[0,0,0,0],p.c||[0,0]); draw(p.b,p.m.n,c,PV.modo&&PV.modo!=='tumbada'?0.2:0); });
   }
   function pvLoop(){ if(!$('pv3dDlg').open){ PV.raf=0; return; } if(PV.spin && !PV.drag) PV.az+=0.006; pvPzStep(); pvDraw(); PV.raf=requestAnimationFrame(pvLoop); }
   async function pvOpen(){
@@ -10524,26 +10593,27 @@ window.krAsk=function(msg,o){ o=o||{};
     try{
       if(!CL() || !window.earcut) throw new Error('No se pudo preparar la geometría.');
       const gl=pvGL(); if(!gl){ $('pvMsg').textContent='Este equipo no puede mostrar 3D (WebGL no está disponible).'; return; }
-      const note=await pvBuild(); pvUpload();
+      const antes=PV.modo||'tumbada', note=await pvBuild(); pvUpload(); if(PV.modo!==antes) pvCam();
       const n=PV.pieces.length, z=PV.zt||0;
       if(PV.puz) $('pvMsg').textContent=`Rompecabezas de ${n} piezas de ${d3Mm(PV.puz.t)} mm. Toca una pieza para levantarla. Arrastra para girar, rueda para acercar.`+(PV.puz.laser?' Es para la láser; si lo quieres imprimir en 3D: «Cambiar el patrón» › «3D: piezas sueltas».':'');
       else if(PV.d3) $('pvMsg').textContent=(note?note+' ':'')+`${n===1?'Una pieza 3D':n+' piezas 3D'} (${PV.pieces.map(p=>edName(p.L)+' '+d3Mm(p.t)+' mm').join(' · ')}), ${d3Mm(z)} mm de alto en total. Toca una pieza para cambiarle el grosor o la altura; arrastra para girar, rueda para acercar.`;
       else
       $('pvMsg').textContent=(note?note+' ':'')+`${n===1?'Una pieza':n+' piezas'} de ${String(+$('pvT').value||3).replace('.',',')} mm${n>1&&z>(+$('pvT').value||3)+0.01?', apiladas':''}. Arrastra para girar, rueda para acercar, doble clic para volver. Los colores de la pantalla no son exactamente los de la impresora.`;
-      pvSelUI(); if(!PV.raf) pvLoop();
+      $('pvMsg').textContent+=PV.pieTx||''; pvSelUI(); if(!PV.raf) pvLoop();
     }catch(e){ console.error(e); $('pvMsg').textContent='No se pudo hacer la vista previa: '+(e.message||e); }
   }
-  $('edPv3d').addEventListener('click',pvOpen);
+  $('edPv3d').addEventListener('click',()=>{ PV.vista=null; pvOpen(); });
+  $('pvVer').addEventListener('change',()=>{ PV.vista=$('pvVer').value; pvOpen(); }); $('pvTar').addEventListener('input',pvTartaCol);
   $('pvClose').addEventListener('click',()=>$('pv3dDlg').close());
   ['pvT','pvEdge'].forEach(id=>$(id).addEventListener('change',()=>{ if($('pv3dDlg').open) pvOpen(); }));
   $('pvSpin').addEventListener('change',()=>{ PV.spin=$('pvSpin').checked; });
-  $('pvReset').addEventListener('click',()=>{ PV.az=-0.35; PV.el=1.0; PV.dist=1; });
+  $('pvReset').addEventListener('click',pvCam);
   { const cv=$('pvCanvas');
     cv.addEventListener('pointerdown',e=>{ PV.drag={x:e.clientX,y:e.clientY,az:PV.az,el:PV.el}; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener('pointermove',e=>{ if(!PV.drag) return; PV.az=PV.drag.az-(e.clientX-PV.drag.x)*0.008; PV.el=Math.max(0.08,Math.min(1.55,PV.drag.el+(e.clientY-PV.drag.y)*0.008)); });
     cv.addEventListener('pointerup',()=>{ PV.drag=null; }); cv.addEventListener('pointercancel',()=>{ PV.drag=null; });
     cv.addEventListener('wheel',e=>{ e.preventDefault(); PV.dist=Math.max(0.25,Math.min(4,PV.dist*Math.exp(e.deltaY*0.0012))); },{passive:false});
-    cv.addEventListener('dblclick',()=>{ PV.az=-0.35; PV.el=1.0; PV.dist=1; }); }
+    cv.addEventListener('dblclick',pvCam); }
   window.__krPv={PV,pvOpen,pvBuild,pvDraw};
   // ==================== (1.65) capas 3D: cada capa puede ser una pieza con su grosor y su altura ====================
   // Como en un programa de CAD: el dibujo plano de la capa (su silueta) se «extruye» con L.d3={on, t (grosor mm), z (empieza a, mm;
@@ -10651,7 +10721,7 @@ window.krAsk=function(msg,o){ o=o||{};
         const t=f*(e2[0]*q[0]+e2[1]*q[1]+e2[2]*q[2]); if(t>0 && t<bt){ bt=t; best=p; } } });
     return best; }
   function pvSelUI(){
-    const box=$('pvSel'); if(!box) return; const d3=!!PV.d3, pz=PV.puz; $('pvPz').hidden=!pz;
+    const box=$('pvSel'); if(!box) return; const d3=!!PV.d3, pz=PV.puz; $('pvPz').hidden=!pz; $('pvVerWrap').hidden=!!pz; $('pvVer').value=PV.modo||'tumbada'; $('pvTar').hidden=PV.modo!=='tarta';
     $('pvAll').hidden=d3||!!pz; $('pvTWrap').hidden=d3||!!(pz&&!pz.laser); $('pvPieces').hidden=!d3;
     if(!d3){ $('pvEd').hidden=true; return; }
     const P=PV.pieces.filter(p=>p.L); if(!P.some(p=>p.L.id===PV.sel)) PV.sel=null;
@@ -13155,7 +13225,7 @@ window.krAsk=function(msg,o){ o=o||{};
     const w=mcpNum(a,'ancho_mm',20,2000), h=mcpNum(a,'alto_mm',20,2000);
     if(w===undefined||h===undefined) throw mcpErr('Faltan ancho_mm y alto_mm de la plancha (por ejemplo 300 × 200).');
     $('nsW').value=w; $('nsH').value=h; const gp=mcpNum(a,'separacion_mm',0,50), mg=mcpNum(a,'margen_mm',0,100);
-    if(gp!==undefined) $('nsGap').value=gp; if(mg!==undefined) $('nsMg').value=mg; if(a.girar!==undefined) $('nsRot').checked=!!a.girar;
+    if(gp!==undefined) $('nsGap').value=gp; if(mg!==undefined) $('nsMg').value=mg; if(a.girar!==undefined) $('nsRot').checked=!!a.girar; $('nsEnc').checked=a.encajar!==false;
     const r=await nsPlace().catch(e=>{ throw mcpErr(e.message||String(e)); });
     if($('edPairSheet')) $('edPairSheet').checked=true;
     return r.msg+' Para exportarla entera: exportar con formato laser_eufymake y toda_la_plancha: true; la plantilla de colocación, formato plantilla_colocacion.';
@@ -13343,11 +13413,12 @@ window.krAsk=function(msg,o){ o=o||{};
   };
   // (1.65) la vista previa 3D, como imagen, para que el asistente vea las piezas con su grosor
   MCP.vista_3d=async a=>{
-    const D=$('pv3dDlg'), was=D.open; await pvOpen(); if(!PV.pieces || !PV.pieces.length) throw mcpErr($('pvMsg').textContent||'No hay nada que ver en 3D.');
-    const V={arriba:[-0.0001,1.5],frente:[0,0.25],lado:[-1.5708,0.25],normal:[-0.35,1.0]}[String(a.angulo||'normal')]||[-0.35,1.0];
+    const D=$('pv3dDlg'), was=D.open, vis0=PV.vista; if(a.vista!==undefined && !{tumbada:1,de_pie:1,tarta:1}[a.vista]) throw mcpErr('«vista» tiene que ser tumbada, de_pie o tarta.');
+    PV.vista= a.vista ? (a.vista==='de_pie'?'pie':a.vista) : was ? vis0 : null; await pvOpen(); PV.vista=vis0; if(!PV.pieces || !PV.pieces.length) throw mcpErr($('pvMsg').textContent||'No hay nada que ver en 3D.');
+    const V={arriba:[-0.0001,1.5],frente:[0,0.25],lado:[-1.5708,0.25],}[String(a.angulo||'normal')]||PV_CAM[PV.modo||'tumbada'];
     const keep=[PV.az,PV.el,PV.dist,PV.spin]; PV.az=V[0]; PV.el=V[1]; PV.dist=1; PV.spin=false; pvDraw();
     const data=$('pvCanvas').toDataURL('image/png').split(',')[1], tx=$('pvMsg').textContent;
-    [PV.az,PV.el,PV.dist,PV.spin]=keep; if(!was) D.close();
+    [PV.az,PV.el,PV.dist,PV.spin]=keep; if(!was) D.close(); else if(a.vista) await pvOpen();
     return {content:[{type:'image',data,mimeType:'image/png'},{type:'text',text:'Vista 3D: '+tx}]};
   };
   MCP.guia=a=>{
@@ -13363,7 +13434,7 @@ window.krAsk=function(msg,o){ o=o||{};
       if(!W.length) throw mcpErr('Di qué buscar con alguna palabra más concreta (por ejemplo «fondo», «llavero», «láser»).');
       const stem=w=>w.length>5 ? w.slice(0,-2) : w.length>4 ? w.slice(0,-1) : w;
       // cómo lo dice la gente → cómo lo dice la Guía
-      const SIN={blender:['obj'],psd:['photoshop'],photoshop:['photoshop'],photopea:['photoshop'],gimp:['photoshop'],krita:['photoshop'],dxf:['dxf'],autocad:['dxf'],fusion:['dxf'],cnc:['dxf'],plano:['dxf','plano'],illustr:['illustrator'],heic:['iphone','heic'],iphone:['iphone','heic'],convert:['convertir'],pdf:['pdf'],liger:['ligera'],pesa:['ligera','peso'],gps:['ubicacion'],ubicac:['ubicacion'],pagin:['pdf','pagina'],calc:['calcar','50'],tema:['personalizar','colores'],oscur:['personalizar','colores'],firma:['personalizar','firma'],copyright:['firma'],autor:['firma'],patron:['patrones','rejilla'],repet:['patrones','repetir'],repit:['patrones','repetir'],rejill:['patrones','rejilla'],malla:['mallas','agujeros'],panal:['patrones','mallas'],roset:['patrones','circulo'],rompecab:['rompecabezas'],puzz:['rompecabezas'],puzl:['rompecabezas'],medid:['cotas','medidas','exactas'],agujer:['cotas','agujeros'],centr:['cotas','centrar'],punt:['puntos','varios'],vari:['varios','puntos'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
+      const SIN={blender:['obj'],encaj:['encajar','plancha'],anidar:['encajar','plancha'],aprovech:['aprovechar','plancha'],psd:['photoshop'],photoshop:['photoshop'],photopea:['photoshop'],gimp:['photoshop'],krita:['photoshop'],dxf:['dxf'],autocad:['dxf'],fusion:['dxf'],cnc:['dxf'],plano:['dxf','plano'],illustr:['illustrator'],heic:['iphone','heic'],iphone:['iphone','heic'],convert:['convertir'],pdf:['pdf'],liger:['ligera'],pesa:['ligera','peso'],gps:['ubicacion'],ubicac:['ubicacion'],pagin:['pdf','pagina'],calc:['calcar','50'],tema:['personalizar','colores'],oscur:['personalizar','colores'],firma:['personalizar','firma'],copyright:['firma'],autor:['firma'],patron:['patrones','rejilla'],repet:['patrones','repetir'],repit:['patrones','repetir'],rejill:['patrones','rejilla'],malla:['mallas','agujeros'],panal:['patrones','mallas'],roset:['patrones','circulo'],rompecab:['rompecabezas'],puzz:['rompecabezas'],puzl:['rompecabezas'],medid:['cotas','medidas','exactas'],agujer:['cotas','agujeros'],centr:['cotas','centrar'],punt:['puntos','varios'],vari:['varios','puntos'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
         laser:['corte','lightburn','vectoriz'],cort:['laser','corte'],grab:['laser','lineas','vectoriz'],dibuj:['lineas','vectoriz'],lapiz:['lineas'],
         impres:['eufymake','imprimir'],eufy:['eufymake','imprimir'],uv:['eufymake','imprimir'],'3d':['stl','3mf','impresora'],filament:['3mf','colores'],bambu:['3mf'],
         letra:['texto','fuente'],nombr:['texto','nombres'],tarta:['topper'],pastel:['topper'],boda:['topper','tema'],navidad:['adorno','tema'],
@@ -14728,12 +14799,14 @@ ksExtras169Init();
       {el:'#edTplBtn', tx:'Arriba del formulario, elige un <b>Tema</b> (Navidad, boda, cumpleaños, San Valentín, Halloween, bebé, graduación, mascotas o naturaleza): rellena solo los <b>colores</b>, las <b>letras</b> y el <b>dibujo</b> a juego. Luego puedes cambiar cualquiera de ellos.'},
       {el:'#edTplBtn', tx:'Escribe el texto, elige la forma, la medida y los colores, y pulsa <b>Crear</b>. El texto sigue siendo texto: lo puedes cambiar después en la pestaña Capa.'},
       {el:'#edPair', go:['#edPTabs [data-pane=save]'], tx:'En <b>Exportar</b>, pulsa <b>Láser + eufyMake</b>: el SVG de corte (con el agujero) y el PNG del mismo tamaño para imprimir encima con la UV. Para un juego de 4 posavasos, pon 4 en <b>Copias</b>.'}]},
-    {t:'Ver la pieza en 3D antes de cortarla', d:'Vista previa: la pieza con su grosor, lo impreso encima y las piezas apiladas', s:[
+    {t:'Ver la pieza en 3D antes de cortarla', d:'Vista previa: la pieza con su grosor, lo impreso encima, y el topper de pie en la tarta', s:[
       {el:'#edPv3d', go:['#tabEd'], tx:'Con tu diseño en Componer (por ejemplo, una plantilla), pulsa <b>Vista previa 3D</b>, abajo, junto a los colores del <b>Fondo</b>.'},
-      {el:'#edPv3d', tx:'Se ve cada pieza ✂ con su <b>grosor</b>, lo que se imprime encima y los <b>cantos</b> (del color de la pieza, de madera o blancos). Arrastra para girarla y usa la rueda para acercarte; doble clic, vista inicial.'}]},
-    {t:'Muchas piezas en una plancha (eufyMake)', d:'Colocar las piezas para aprovechar el material e imprimirlas todas a la vez con la plantilla de colocación', s:[
+      {el:'#edPv3d', tx:'Se ve cada pieza ✂ con su <b>grosor</b>, lo que se imprime encima y los <b>cantos</b> (del color de la pieza, de madera o blancos). Arrastra para girarla y usa la rueda para acercarte; doble clic, vista inicial.'},
+      {el:'#edPv3d', tx:'Arriba, en <b>Ver</b>, elige <b>tumbada</b>, <b>de pie</b> o <b>en una tarta</b>. Un topper sale ya clavado en la tarta, y abajo pone cuánto entra la estaca. El color de la tarta se cambia al lado.'}]},
+    {t:'Muchas piezas en una plancha (eufyMake)', d:'Colocar y encajar las piezas para aprovechar el material e imprimirlas todas a la vez con la plantilla de colocación', s:[
       {el:'#nsPreset', go:['#tabEd','#edPTabs [data-pane=save]'], tx:'Con tus piezas en Componer (por ejemplo, un lote de llaveros), ve a <b>Exportar › Plancha</b> y elige la medida de la plancha.'},
-      {el:'#nsGo', tx:'Pulsa <b>Colocar en la plancha</b>: las piezas se ponen en filas, sin pisarse; el lienzo pasa a ser la plancha. Te avisa si alguna no cabe.'},
+      {el:'#nsGo', tx:'Pulsa <b>Colocar en la plancha</b>: el lienzo pasa a ser la plancha y las piezas se ponen sin pisarse. Te avisa si alguna no cabe.'},
+      {el:'#nsEnc', tx:'Con <b>Encajarlas</b> marcado, cada pieza se mete en los huecos de las otras (la estaca de un topper junto a la del siguiente) y te dice cuánto material ahorras. Sin marcar, van en filas ordenadas.'},
       {el:'#nsJigBtn', tx:'Pulsa <b>Exportar la plantilla de colocación (jig)</b> y córtala en MDF o cartón: es una plancha con un hueco por pieza.'},
       {el:'#edPairSheet', tx:'Marca <b>Toda la plancha</b> y pulsa <b>Exportar para láser + eufyMake</b>: corta las piezas, ponlas en la plantilla sobre la cama de la eufyMake e imprime la imagen: cada una cae en su sitio.'}]},
     {t:'Varios nombres de una vez', d:'Plantillas en lote: un topper, llavero o adorno por cada nombre de una lista', s:[

@@ -1338,7 +1338,7 @@
  {
   "name": "colocar_en_plancha",
   "title": "Colocar las piezas en la plancha",
-  "description": "Coloca todas las piezas (cada carpeta o grupo de capas que se pisan) en filas dentro de una plancha de material, sin pisarse, y hace del lienzo la plancha. Después se exporta toda la plancha (laser_eufymake con toda_la_plancha) y la plantilla de colocación para la eufyMake.",
+  "description": "Coloca todas las piezas (cada carpeta o grupo de capas que se pisan) dentro de una plancha de material, encajadas por su contorno para gastar menos y sin pisarse, y hace del lienzo la plancha. Después se exporta toda la plancha (laser_eufymake con toda_la_plancha) y la plantilla de colocación para la eufyMake.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -1361,7 +1361,7 @@
     "girar": {
      "type": "boolean",
      "description": "Girar piezas si así caben mejor (sí por defecto)."
-    }
+    }, "encajar": {"type": "boolean", "description": "Meter unas piezas en los huecos de otras (sí por defecto). false: en filas."}
    },
    "required": [
     "ancho_mm",
@@ -1492,7 +1492,7 @@
       "lado"
      ],
      "description": "Desde dónde se mira (normal: en diagonal)."
-    }
+    }, "vista": {"type": "string", "enum": ["tumbada", "de_pie", "tarta"], "description": "Cómo está la pieza. Sin decirlo, un topper sale clavado en una tarta y lo demás tumbado."}
    }
   }
  },
