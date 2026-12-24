@@ -4,6 +4,7 @@
 - **Bosquejo 3D (nuevo).** Dibuja piezas a medida exacta, como en Fusion 360 o SolidWorks: línea continua, arco suave, rectángulo, círculo y esquinas redondeadas. Las medidas se quedan puestas y, al cambiar una, lo demás se recoloca solo. Está en **Añadir › Bosquejo 3D** y funciona sin internet.
 - **Reglas** que se ponen solas al dibujar (recto, unido, suave) o a mano: paralelas, ángulo recto, iguales, centrar, anclar. Lo cerrado por dentro es un agujero.
 - **Al terminar** queda como una capa con grosor y línea de corte: sale en STL, 3MF, SVG y DXF. Se vuelve a abrir con **Editar el bosquejo**, y **Llevar a Ilustración** hace una copia como trazo normal.
+- **Cantos con bisel o redondeados** en cualquier pieza 3D (bosquejos, letras y formas): arriba y abajo por separado, con o sin los agujeros. Si no cabe, dice la medida máxima. Se ven en la vista 3D y salen en STL y 3MF.
 - **Asistentes de IA:** `crear_bosquejo` y `cambiar_bosquejo` (40 herramientas).
 
 ## 1.78 — 2026-12-23

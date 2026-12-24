@@ -668,7 +668,7 @@
      "type": "boolean",
      "description": "Pieza 3D: la capa (forma, trazo, texto o imagen por su silueta) tiene grosor, como una extrusión. Se ve con vista_3d y sale en el STL y el 3MF, cada pieza con su grosor."
     },
-    "grosor_mm": {
+    "cantos": {"type": "object", "description": "Cantos de la pieza para la impresora 3D. «abajo» es la cara contra la cama: ahí, mejor bisel. Si no cabe, dice cuánto como mucho.", "properties": {"arriba": {"type": "object", "properties": {"tipo": {"type": "string", "enum": ["vivo", "bisel", "redondeado"]}, "mm": {"type": "number"}}, "required": ["tipo"]}, "abajo": {"type": "object", "properties": {"tipo": {"type": "string", "enum": ["vivo", "bisel", "redondeado"]}, "mm": {"type": "number"}}, "required": ["tipo"]}, "agujeros": {"type": "boolean", "description": "También en los agujeros (sí por defecto)."}}}, "grosor_mm": {
      "type": "number",
      "description": "Grosor de la pieza 3D en mm (por defecto 3). Pone pieza_3d."
     },
@@ -1609,6 +1609,54 @@
     "type": "number",
     "description": "3 si no se dice."
    },
+   "cantos": {
+    "type": "object",
+    "description": "Cantos de la pieza para la impresora 3D. «abajo» es la cara contra la cama: ahí, mejor bisel. Si no cabe, dice cuánto como mucho.",
+    "properties": {
+     "arriba": {
+      "type": "object",
+      "properties": {
+       "tipo": {
+        "type": "string",
+        "enum": [
+         "vivo",
+         "bisel",
+         "redondeado"
+        ]
+       },
+       "mm": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "tipo"
+      ]
+     },
+     "abajo": {
+      "type": "object",
+      "properties": {
+       "tipo": {
+        "type": "string",
+        "enum": [
+         "vivo",
+         "bisel",
+         "redondeado"
+        ]
+       },
+       "mm": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "tipo"
+      ]
+     },
+     "agujeros": {
+      "type": "boolean",
+      "description": "También en los agujeros (sí por defecto)."
+     }
+    }
+   },
    "color": {
     "type": "string",
     "description": "#rrggbb"
@@ -1745,6 +1793,54 @@
    },
    "grosor_mm": {
     "type": "number"
+   },
+   "cantos": {
+    "type": "object",
+    "description": "Cantos de la pieza para la impresora 3D. «abajo» es la cara contra la cama: ahí, mejor bisel. Si no cabe, dice cuánto como mucho.",
+    "properties": {
+     "arriba": {
+      "type": "object",
+      "properties": {
+       "tipo": {
+        "type": "string",
+        "enum": [
+         "vivo",
+         "bisel",
+         "redondeado"
+        ]
+       },
+       "mm": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "tipo"
+      ]
+     },
+     "abajo": {
+      "type": "object",
+      "properties": {
+       "tipo": {
+        "type": "string",
+        "enum": [
+         "vivo",
+         "bisel",
+         "redondeado"
+        ]
+       },
+       "mm": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "tipo"
+      ]
+     },
+     "agujeros": {
+      "type": "boolean",
+      "description": "También en los agujeros (sí por defecto)."
+     }
+    }
    }
   }
  }

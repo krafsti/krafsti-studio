@@ -810,6 +810,7 @@ header{position:relative}
 .bext,.bfle{pointer-events:none}.bext{stroke:var(--muted);stroke-width:1;opacity:.55;fill:none}.bfle{stroke:var(--muted);stroke-width:1.200;fill:none}#bosF path,#bosG path{fill:var(--muted)}.bmed{cursor:pointer}.bmed rect{fill:var(--panel);stroke:var(--line)}.bmed:hover rect,.bmed.on rect{stroke:var(--accent);stroke-width:2}.bmed text{text-anchor:middle;font:600 14px var(--font-body);fill:var(--ink)}.bmed.vivo{opacity:.6;pointer-events:none}
 .breg{cursor:pointer}.breg rect{fill:var(--panel);stroke:var(--line)}.breg text{text-anchor:middle;font:600 11px var(--font-body);fill:var(--muted)}.breg:hover rect,.breg.on rect{stroke:var(--accent);stroke-width:2}
 .bnuevo{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 4;pointer-events:none}.btxt{font:600 14px var(--font-body);fill:var(--accent);paint-order:stroke;stroke:var(--bg);stroke-width:4px;pointer-events:none}.bguia{stroke:var(--accent);stroke-width:1;stroke-dasharray:3 4;fill:none;pointer-events:none}.biman{fill:none;stroke:var(--muted);stroke-width:1.500;pointer-events:none}.biman.si{stroke:var(--accent);stroke-width:2.500}
+.canfil{display:flex;align-items:center;gap:6px;margin:5px 0;font-size:.86rem}.canfil label{width:40px}.canfil select{flex:1;min-width:0}.canfil input{width:44px;text-align:right}.canfil input,.canfil select{padding:4px 5px;font:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}.canfil input:disabled{opacity:.45}.candet{margin-top:10px}.candet summary{cursor:pointer;font-weight:600;padding:3px 0}.candet .hint.mal{color:var(--cut)}
 </style>
 </head>
 <body>
@@ -1798,6 +1799,11 @@ header{position:relative}
                 <div class="field"><label for="edD3Z">Empieza a (mm)</label><input id="edD3Z" type="number" min="-100" max="500" step="0.1" inputmode="decimal" placeholder="encima"></div>
               </div>
               <label class="check"><input type="checkbox" id="edD3Auto" checked><span>Apoyada encima de lo que tiene debajo</span></label>
+              <details class="candet" id="edCan"><summary>Cantos: bisel o redondeado</summary>
+        <div class="canfil"><label for="edCanA">Arriba</label><select id="edCanA"><option value="">vivo</option><option value="b">bisel</option><option value="r">redondeado</option></select><input id="edCanAV" inputmode="decimal" aria-label="Medida del canto de arriba en mm" disabled> mm</div>
+        <div class="canfil"><label for="edCanD">Abajo</label><select id="edCanD"><option value="">vivo</option><option value="b">bisel</option><option value="r">redondeado</option></select><input id="edCanDV" inputmode="decimal" aria-label="Medida del canto de abajo en mm" disabled> mm</div>
+        <label class="check"><input type="checkbox" id="edCanAg" checked><span>También en los agujeros</span></label>
+        <p class="hint">Se ven en la Vista previa 3D y salen en STL y 3MF; el corte de la láser no cambia. Abajo es la cara de la cama: ahí, mejor bisel.</p></details>
               <p class="hint">Como en un programa de 3D: el dibujo de la capa se levanta ese grosor. Sin marcar «apoyada», pones tú a qué altura empieza (0 = en la cama; puede ir hundida dentro de otra). En la <b>Vista previa 3D</b> se ve y se cambia tocando la pieza.</p>
             </div>
           </div>
@@ -2304,6 +2310,11 @@ header{position:relative}
       <aside class="bospan">
         <canvas id="bosVista" width="360" height="360" aria-label="La pieza con su grosor"></canvas>
         <div class="bosfil"><label>Grosor <input id="bosT" inputmode="decimal" value="3"> mm</label><label>Color <input type="color" id="bosCol" value="#7fb0c4"></label></div>
+        <details class="candet" id="bosCan"><summary>Cantos: bisel o redondeado</summary>
+        <div class="canfil"><label for="bosCanA">Arriba</label><select id="bosCanA"><option value="">vivo</option><option value="b">bisel</option><option value="r">redondeado</option></select><input id="bosCanAV" inputmode="decimal" aria-label="Medida del canto de arriba en mm" disabled> mm</div>
+        <div class="canfil"><label for="bosCanD">Abajo</label><select id="bosCanD"><option value="">vivo</option><option value="b">bisel</option><option value="r">redondeado</option></select><input id="bosCanDV" inputmode="decimal" aria-label="Medida del canto de abajo en mm" disabled> mm</div>
+        <label class="check"><input type="checkbox" id="bosCanAg" checked><span>También en los agujeros</span></label>
+        <p class="hint" id="bosCanH">Solo para la impresora 3D. Abajo es la cara que va contra la cama: ahí el bisel imprime mejor que el redondeado.</p></details>
         <h4>Medidas</h4><div id="bosMeds"></div><p class="hint" id="bosMedsV">Aún no hay. Pulsa «Medida» y toca una línea.</p>
         <h4>Reglas</h4><p class="hint" id="bosSelT"></p><div id="bosRegs"></div><button type="button" id="bosBorra" disabled>Borrar lo elegido</button>
       </aside></div>
@@ -2312,7 +2323,7 @@ header{position:relative}
     <div class="pvbar"><h3 id="pvTitle">Vista previa 3D</h3><span class="sp"></span>
       <label id="pvVerWrap">Ver <select id="pvVer"><option value="tumbada">tumbada</option><option value="pie">de pie</option><option value="tarta">en una tarta</option></select><input type="color" id="pvTar" value="#f9e3d6" title="Color de la tarta" aria-label="Color de la tarta" hidden></label>
       <label id="pvTWrap">Grosor <input type="number" id="pvT" value="3" min="0.5" max="30" step="0.5" inputmode="decimal"> mm</label>
-      <label>Cantos <select id="pvEdge"><option value="pieza">del color de la pieza</option><option value="madera">de madera</option><option value="blanco">blancos</option></select></label>
+      <label>Lados <select id="pvEdge"><option value="pieza">del color de la pieza</option><option value="madera">de madera</option><option value="blanco">blancos</option></select></label>
       <label><input type="checkbox" id="pvSpin"> Girar sola</label>
       <button type="button" id="pvReset">Vista inicial</button>
       <button type="button" class="primary" id="pvClose">Cerrar</button></div>
@@ -3691,6 +3702,47 @@ if(typeof define === 'function' && define.amd){
     const path=Array.isArray(p)?p[0]:p; if(!path) throw abort(); remember(parent(path)); return [new FileH(path)]; };
   // para el resto de la herramienta (abrir un proyecto de carpeta, el MCP)
   window.__krafstiApp={DirH, FileH, writePath, readPath, parent, join, base, inv, remember};
+})();
+</script>
+<script>
+// ---------- (1.79) cantos: bisel o redondeado en la cara de arriba y en la de abajo de una pieza con grosor ----------
+// c={a:['b'|'r',mm]|null (arriba), d:[…]|null (abajo), ag:true si también los agujeros}. R: contornos de Clipper, u: unidades por mm.
+// Cada canto son varios contornos, cada vez más metidos, unidos por tiras de triángulos: la malla sale siempre cerrada.
+window.krCanto=(function(){
+  const C=()=>window.ClipperLib, ar=p=>C().Clipper.Area(p);
+  const niveles=s=>{ if(!s||!(s[1]>0)) return [[0,0]]; const v=s[1]; if(s[0]==='b') return [[0,v],[v,0]]; const n=Math.max(3,Math.min(10,Math.round(v*4))), L=[]; for(let i=0;i<=n;i++){ const f=i/n*Math.PI/2; L.push([v*(1-Math.cos(f)),v*(1-Math.sin(f))]); } return L; };   // [cuánto se mete, a qué distancia de la cara]
+  function piezas(R,u){   // → [{O,H:[…]}]
+    const K=C(), T=new K.PolyTree(), c=new K.Clipper(), d2=Math.pow(Math.max(1.5,0.01*u),2), out=[]; c.StrictlySimple=true;
+    R=R.map(p=>{ const o=[]; for(const q of p){ const l=o[o.length-1]; if(!l||(q.X-l.X)**2+(q.Y-l.Y)**2>d2) o.push(q); } while(o.length>3&&(o[0].X-o[o.length-1].X)**2+(o[0].Y-o[o.length-1].Y)**2<=d2) o.pop(); return o; }).filter(p=>p.length>=3);
+    c.AddPaths(R,K.PolyType.ptSubject,true); c.Execute(K.ClipType.ctUnion,T,K.PolyFillType.pftNonZero,K.PolyFillType.pftNonZero); const go=N=>N.forEach(n=>{ const h=n.Childs(); out.push({O:n.Contour(),H:h.map(x=>x.Contour())}); h.forEach(x=>go(x.Childs())); }); go(T.Childs()); return out; }
+  function mueve(p,d,u){   // un contorno, metido (d<0) o agrandado (d>0); null si se parte o desaparece
+    if(!d) return p; const K=C(), o=new K.ClipperOffset(2,Math.max(1,0.004*u)), S=new K.Paths(); const q=ar(p)<0?p.slice().reverse():p; o.AddPath(q,K.JoinType.jtRound,K.EndType.etClosedPolygon); o.Execute(S,d*u); const L=S.filter(x=>Math.abs(ar(x))>1); return L.length===1 && ar(L[0])>0 ? L[0] : null; }
+  function cara(P,d,ag,u){   // la cara que queda después de meter el canto: {O,H} o null si no cabe
+    const O=mueve(P.O,-d,u); if(!O) return null; const H=P.H.map(h=>mueve(h,ag?d:0,u)); if(H.some(h=>!h)) return null; if(!d) return {O,H}; const K=C(), c=new K.Clipper(), T=new K.PolyTree(); c.AddPath(O,K.PolyType.ptSubject,true); if(H.length) c.AddPaths(H,K.PolyType.ptClip,true); c.Execute(K.ClipType.ctDifference,T,K.PolyFillType.pftNonZero,K.PolyFillType.pftNonZero);
+    const t=T.Childs(); if(t.length!==1||t[0].Childs().length!==H.length) return null; const a=Math.abs(ar(t[0].Contour())); if(Math.abs(a-Math.abs(ar(O)))>a*1e-4+50) return null; const s=H.reduce((x,h)=>x+Math.abs(ar(h)),0), s2=t[0].Childs().reduce((x,h)=>x+Math.abs(ar(h.Contour())),0); return Math.abs(s-s2)<=s*1e-4+50 ? {O,H} : null; }
+  const entra=(p,v,ag,u)=>{ for(let i=1;i<=12;i++) if(!cara(p,v*i/12,ag,u)) return false; return true; };   // también a medio camino: un trozo puede partirse y luego desaparecer
+  const val=s=>s&&s[1]>0?s[1]:0, hay=c=>!!c&&(val(c.a)>0||val(c.d)>0);
+  const cabe=(P,u,t,c)=>{ const A=val(c.a), D=val(c.d); if(A+D>t-0.05) return false; const m=Math.max(A,D); return P.every(p=>entra(p,m,c.ag!==false,u)); };
+  function maximo(R,u,t,c,lado){   // lo más que cabe en ese lado, con el otro como está (mm, a décimas)
+    const P=piezas(R,u), o=val(c[lado==='a'?'d':'a']); let lo=0, hi=Math.max(0,t-o-0.05); const T=v=>P.every(p=>entra(p,v,c.ag!==false,u)); if(hi>0&&!T(hi)) for(let i=0;i<14;i++){ const m=(lo+hi)/2; if(T(m)) lo=m; else hi=m; } else lo=hi; return Math.max(0,Math.floor(lo*0.99*10+1e-6)/10); }
+  function malla(R,u,t,c,o={}){   // → {tris:[[a,b,c],…] en mm, menos: true si hubo que achicar el canto para que cupiera}
+    const {x0=0,y0=0,sy=1,z0=0}=o, P=piezas(R,u), tris=[]; let k=1, menos=false; const esc=(s,k)=>s&&s[1]>0?[s[0],s[1]*k]:null; if(!cabe(P,u,t,c)){ menos=true; let lo=0, hi=1; for(let i=0;i<9;i++){ const m=(lo+hi)/2; if(cabe(P,u,t,{...c,a:esc(c.a,m),d:esc(c.d,m)})) lo=m; else hi=m; } k=lo*0.96; }
+    const A=niveles(k>0.02?esc(c.a,k):null), D=niveles(k>0.02?esc(c.d,k):null), ag=c.ag!==false, V=q=>[(q.X-x0)/u,sy*(q.Y-y0)/u];
+    const cose=(ext,ints,ze,zi,arr)=>{   // superficie entre un contorno y los que tiene dentro, cada uno a su altura
+      const f=[], z=[], hi=[]; ext.forEach(q=>{ f.push(q[0],q[1]); z.push(ze); }); ints.forEach(r=>{ hi.push(f.length/2); r.forEach(q=>{ f.push(q[0],q[1]); z.push(zi); }); }); const ix=window.earcut(f,hi,2); for(let i=0;i<ix.length;i+=3){ let [a,b,d]=[ix[i],ix[i+1],ix[i+2]]; const s=(f[2*b]-f[2*a])*(f[2*d+1]-f[2*a+1])-(f[2*b+1]-f[2*a+1])*(f[2*d]-f[2*a]); if((s<0)===arr) [b,d]=[d,b]; tris.push([a,b,d].map(j=>[f[2*j],f[2*j+1],z[j]])); } };
+    const pared=(r,za,zb,fuera)=>{ let s=0; r.forEach((p,i)=>{ const q=r[(i+1)%r.length]; s+=p[0]*q[1]-q[0]*p[1]; }); if((s>0)!==fuera) r=r.slice().reverse(); r.forEach((a,i)=>{ const b=r[(i+1)%r.length]; tris.push([[...a,za],[...b,za],[...b,zb]],[[...a,za],[...b,zb],[...a,zb]]); }); };
+    const zt=z0+t, za=z0+D[0][1], zb=zt-A[0][1];
+    for(const p of P){ const an=(L)=>L.map(([d])=>({O:mueve(p.O,-d,u).map(V),H:p.H.map(h=>mueve(h,ag?d:0,u).map(V))})), a=an(A), d=an(D);
+      pared(a[0].O,za,zb,true); p.H.forEach((_,i)=>pared(a[0].H[i],ag?za:z0,ag?zb:zt,false));
+      [[a,A,true],[d,D,false]].forEach(([q,L,arr])=>{ const Z=i=>arr?zt-L[i][1]:z0+L[i][1]; for(let i=0;i+1<q.length;i++){ cose(q[i].O,[q[i+1].O],Z(i),Z(i+1),arr); if(ag) q[i].H.forEach((h,j)=>cose(q[i+1].H[j],[h],Z(i+1),Z(i),arr)); } const n=q.length-1; cose(q[n].O,q[n].H,Z(n),Z(n),arr); }); }
+    return {tris,menos}; }
+  const NOM={b:'bisel',r:'redondeado'}, tx=c=>{ const f=s=>s&&s[1]>0?`${NOM[s[0]]} de ${String(s[1]).replace('.',',')} mm`:'vivo'; return hay(c)?`arriba ${f(c.a)}, abajo ${f(c.d)}${c.ag===false?', sin tocar los agujeros':''}`:'vivos'; };
+  // casillas (las mismas en el Bosquejo y en la pestaña Capa): pre = 'bos' o 'ed'
+  function casillas(pre,lee,pon,max,avisa){ const $=i=>document.getElementById(pre+i), nuevo=()=>({a:null,d:null,ag:true,...(lee()||{})});
+    [['a','CanA'],['d','CanD']].forEach(([l,n])=>{ $(n).addEventListener('change',()=>{ const c=nuevo(), t=$(n).value; if(!t) c[l]=null; else{ const m=max({...c,[l]:null},l), v=Math.min(m,(c[l]&&c[l][1])||1); if(!(v>=0.2)){ avisa('Aquí no cabe ningún canto: la pieza es demasiado fina.'); pinta(c0()); return; } c[l]=[t,v]; } pon(c); });
+      $(n+'V').addEventListener('change',()=>{ const c=nuevo(), v=Math.round(Number(String($(n+'V').value).replace(',','.'))*100)/100; if(!c[l]) return; const m=max({...c,[l]:null},l); if(!(v>=0.2)||v>m+1e-6){ avisa(m>=0.2?`El canto puede ir de 0,2 a ${String(m).replace('.',',')} mm en esta pieza.`:'Aquí no cabe ningún canto.'); pinta(c0()); return; } c[l]=[c[l][0],v]; pon(c); }); });
+    $('CanAg').addEventListener('change',()=>{ const c=nuevo(); c.ag=$('CanAg').checked; pon(c); }); const c0=()=>lee()||{}; function pinta(c){ c=c||{}; [['a','CanA'],['d','CanD']].forEach(([l,n])=>{ const s=c[l]&&c[l][1]>0?c[l]:null; $(n).value=s?s[0]:''; $(n+'V').value=s?String(s[1]).replace('.',','):''; $(n+'V').disabled=!s; }); $('CanAg').checked=c.ag!==false; } return pinta; }
+  return {malla,maximo,hay,tx,casillas,piezas,cabe};
 })();
 </script>
 <script>
@@ -10124,7 +10176,8 @@ window.krAsk=function(msg,o){ o=o||{};
   // La región de corte (la misma que «Exportar para láser + eufyMake», en px del lienzo ×BQ) se ordena con un PolyTree
   // (contornos de fuera y sus huecos), se triangula con earcut (tapa de arriba y de abajo) y se cierran las paredes.
   // Medidas en mm; la Y se da la vuelta (en 3D la Y va hacia arriba). STL binario.
-  function edStlMesh(R,t,z0,ref){   // (1.59) z0 y ref (esquina común {x0,y1}) para apilar varios cuerpos en el 3MF
+  function edStlMesh(R,t,z0,ref,cn){   // (1.79) cn: cantos
+    if(krCanto.hay(cn)){ let x0=Infinity,y1=-Infinity; R.forEach(p=>p.forEach(q=>{ if(q.X<x0)x0=q.X; if(q.Y>y1)y1=q.Y; })); return krCanto.malla(R,ED.ppi/25.4*BQ,t,cn,{x0:ref?ref.x0:x0,y0:ref?ref.y1:y1,sy:-1,z0:z0||0}).tris; }   // (1.59) z0 y ref (esquina común {x0,y1}) para apilar varios cuerpos en el 3MF
     const C=CL(), c=new C.Clipper(), T=new C.PolyTree(); c.StrictlySimple=true;   // (1.59) sin vértices que se tocan ni puntos casi iguales (earcut se lía con ellos)
     { const d2=Math.pow(Math.max(1.5,bsPx(0.01)*BQ),2);   // (1.59) solo quita puntos pegados al anterior (sin tocar las curvas)
       R=R.map(p=>{ const o=[]; for(const q of p){ const l=o[o.length-1]; if(!l || (q.X-l.X)*(q.X-l.X)+(q.Y-l.Y)*(q.Y-l.Y)>d2) o.push(q); }
@@ -10441,7 +10494,11 @@ window.krAsk=function(msg,o){ o=o||{};
   const PV={gl:null,prog:null,pieces:[],tex:null,az:-0.35,el:1.0,dist:1,target:[0,0,0],spin:false,raf:0,diag:100,drag:null,ground:null};
   function pvHex(c){ const m=/^#?([0-9a-f]{6})$/i.exec(c||''); const n=m?parseInt(m[1],16):0xdddddd; return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]; }
   // malla de una pieza: posiciones (mm), normales, uv (del lienzo) y si es la cara de arriba
-  function pvMesh(R,z0,t){
+  function pvMesh(R,z0,t,cn){
+    if(krCanto.hay(cn)){ const T=krCanto.malla(R,ED.ppi/25.4*BQ,t,cn,{sy:-1,z0}).tris, n=T.length*3, pos=new Float32Array(n*3), nor=new Float32Array(n*3), uv=new Float32Array(n*2), top=new Float32Array(n), m_=ED.ppi/25.4; let j=0;
+      const N=T.map(([a,b,d])=>{ const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], w=[d[0]-a[0],d[1]-a[1],d[2]-a[2]], v=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]]; v.push(Math.hypot(...v)||1e-9); return v; }), G=new Map(), key=v=>Math.round(v[0]*1e3)+','+Math.round(v[1]*1e3)+','+Math.round(v[2]*1e3); T.forEach((q,i)=>q.forEach(v=>{ const k=key(v), g=G.get(k); if(g) g.push(i); else G.set(k,[i]); }));
+      T.forEach((q,i)=>{ const n0=N[i], f=n0[2]/n0[3]>0.98?1:0; for(const v of q){ let x=0,y=0,z=0; const D=[]; for(const k of G.get(key(v))){ const m=N[k]; if(m[3]<1e-7||(m[0]*n0[0]+m[1]*n0[1]+m[2]*n0[2])/(m[3]*n0[3])<0.86) continue; const e=[m[0]/m[3],m[1]/m[3],m[2]/m[3]]; if(D.some(d=>d[0]*e[0]+d[1]*e[1]+d[2]*e[2]>0.998)) continue; D.push(e); x+=e[0]; y+=e[1]; z+=e[2]; } if(!D.length){ x=n0[0]; y=n0[1]; z=n0[2]; } const l=Math.hypot(x,y,z)||1; pos.set(v,j*3); nor.set([x/l,y/l,z/l],j*3); uv.set([v[0]*m_/ED.W,-v[1]*m_/ED.H],j*2); top[j++]=f; } });   // curvas lisas, aristas vivas
+      return {pos,nor,uv,top,n,suave:true}; }
     const C=CL(), c=new C.Clipper(), T=new C.PolyTree(), k=25.4/ED.ppi;
     c.AddPaths(R,C.PolyType.ptSubject,true); c.Execute(C.ClipType.ctUnion,T,C.PolyFillType.pftNonZero,C.PolyFillType.pftNonZero);
     const pos=[], nor=[], uv=[], top=[], z1=z0+t;
@@ -10539,7 +10596,7 @@ window.krAsk=function(msg,o){ o=o||{};
     const D3=await d3Pieces(notes); PV.d3=!!D3;   // (1.65) capas 3D: cada una con su grosor y su altura
     if(D3){ if(!D3.length) throw new Error('Las piezas 3D no tienen nada dibujado.');
       const edge=$('pvEdge').value;
-      PV.pieces=D3.map(p=>({m:pvMesh(p.R,p.z0,p.t),col: edge==='madera' ? '#c9a06b' : edge==='blanco' ? '#f4f2ee' : p.col,L:p.L,t:p.t,z0:p.z0,auto:p.auto}));
+      PV.pieces=D3.map(p=>({m:pvMesh(p.R,p.z0,p.t,p.L.d3.c),col: edge==='madera' ? '#c9a06b' : edge==='blanco' ? '#f4f2ee' : p.col,L:p.L,t:p.t,z0:p.z0,auto:p.auto}));
       let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity,zt=0,zb=0;
       PV.pieces.forEach(p=>{ const a=p.m.pos; for(let i=0;i<a.length;i+=3){ x0=Math.min(x0,a[i]); x1=Math.max(x1,a[i]); y0=Math.min(y0,a[i+1]); y1=Math.max(y1,a[i+1]); zt=Math.max(zt,a[i+2]); zb=Math.min(zb,a[i+2]); } });
       PV.zt=zt; PV.target=[(x0+x1)/2,(y0+y1)/2,(zt+zb)/2]; PV.diag=Math.hypot(x1-x0,y1-y0,zt-zb)||100; PV.box={x0,y0,x1,y1}; pvLevanta(D3.map(p=>p.R));
@@ -10572,11 +10629,12 @@ window.krAsk=function(msg,o){ o=o||{};
     uniform sampler2D tex; uniform vec3 col; uniform float ground;
     void main(){ vec3 l1=normalize(vec3(-0.45,0.55,0.75)), l2=normalize(vec3(0.6,-0.3,0.5));
       float d=0.42+0.48*abs(dot(normalize(vn),l1))+0.18*max(dot(normalize(vn),l2),0.0);
+      bool sv=ground>0.05 && ground<0.17; if(sv) d=0.68+0.30*dot(normalize(vn),normalize(vec3(-0.40,-0.45,0.80)));   // (1.79) con cantos: una sola luz, sin valles
       if(ground>0.1 && ground<0.25) d=min(1.0,d*1.14);   // de pie, un poco más de luz
       if(ground>0.25 && ground<0.75) d=0.8+0.24*dot(normalize(vn),normalize(vec3(-0.4,-0.6,0.7)));   // la tarta
       vec3 c=col;
       if(vtp>0.5){ vec4 t=texture2D(tex,vuv); c=mix(col,t.rgb,t.a); }
-      else if(ground<0.5 && abs(vn.z)<0.5){ c=col*0.86; }
+      else if(!sv && ground<0.5 && abs(vn.z)<0.5){ c=col*0.86; }
       if(ground>0.5){ gl_FragColor=vec4(col,1.0); return; }
       gl_FragColor=vec4(c*d,1.0); }`;
   function pvGL(){
@@ -10629,7 +10687,7 @@ window.krAsk=function(msg,o){ o=o||{};
     if(PV.ground) draw(PV.ground,6,[0.84,0.82,0.78],true);
     (PV.deco||[]).forEach(d=>draw(d.b,d.m.n,pvHex(d.col),0.5));
     if(PV.puz) PV.pieces.forEach(p=>{ at([p.at[0],p.at[1],0,p.at[3]],p.c); draw(p.sb,p.sh.n,[0.5,0.48,0.45],true); });
-    PV.pieces.forEach(p=>{ let c=pvHex(p.col); if(p.L && PV.sel===p.L.id) c=c.map((v,i)=>v*0.55+[0.25,0.75,0.72][i]*0.45); at(p.at||[0,0,0,0],p.c||[0,0]); draw(p.b,p.m.n,c,PV.modo&&PV.modo!=='tumbada'?0.2:0); });
+    PV.pieces.forEach(p=>{ let c=pvHex(p.col); if(p.L && PV.sel===p.L.id) c=c.map((v,i)=>v*0.55+[0.25,0.75,0.72][i]*0.45); at(p.at||[0,0,0,0],p.c||[0,0]); { const pie=PV.modo&&PV.modo!=='tumbada'; draw(p.b,p.m.n,c,p.m.suave?(pie?0.15:0.07):pie?0.2:0); } });
   }
   function pvLoop(){ if(!$('pv3dDlg').open){ PV.raf=0; return; } if(PV.spin && !PV.drag) PV.az+=0.006; pvPzStep(); pvDraw(); PV.raf=requestAnimationFrame(pvLoop); }
   async function pvOpen(){
@@ -10687,7 +10745,7 @@ window.krAsk=function(msg,o){ o=o||{};
   function d3Set(L,o,rebuild){   // cambia la pieza 3D de una capa (un paso de deshacer)
     edFlush(); edBefore(); L.d3=Object.assign({on:true,t:D3_DEF},L.d3||{});
     if(o.on!==undefined) L.d3.on=!!o.on; if(o.t!==undefined) L.d3.t=Math.max(0.2,Math.min(100,+(+o.t).toFixed(2)));
-    if(o.z!==undefined){ if(o.z===null) delete L.d3.z; else L.d3.z=Math.max(-100,Math.min(500,+(+o.z).toFixed(2))); }
+    if(o.z!==undefined){ if(o.z===null) delete L.d3.z; else L.d3.z=Math.max(-100,Math.min(500,+(+o.z).toFixed(2))); } if(o.c!==undefined){ if(o.c) L.d3.c=o.c; else delete L.d3.c; }
     edFlush(); edSelChanged(); d3SyncExport();
     if(rebuild!==false && $('pv3dDlg').open) pvRebuild();
   }
@@ -10725,7 +10783,7 @@ window.krAsk=function(msg,o){ o=o||{};
     const exts=[]; let zt=0;
     const parts=P.map((p,i)=>{ let e=exts.findIndex(c=>tmfDist(c,p.col)<24); if(e<0){ exts.push(p.col); e=exts.length-1; }
       zt=Math.max(zt,p.z0+p.t);
-      const tr= sep ? edStlMesh(p.R,p.t,0) : edStlMesh(p.R,p.t,p.z0,ref);
+      const tr= sep ? edStlMesh(p.R,p.t,0,null,p.L.d3.c) : edStlMesh(p.R,p.t,p.z0,ref,p.L.d3.c);
       return {col:p.col,ext:e+1,name:p.name,tris: sep && flip && tr.length ? d3Flip(tr) : tr,t:p.t,z0:p.z0}; }).filter(p=>p.tris.length);
     if(sep) d3Layout(parts,5,240);
     if(!sep && P.some(p=>p.z0<0)) notes.add('Alguna pieza empieza por debajo de 0 mm: en el programa de la impresora, súbela o «pon en la cama».');
@@ -12773,7 +12831,7 @@ window.krAsk=function(msg,o){ o=o||{};
     if(L.type==='shape'){ o.forma=MCP_KIND[L.sh.kind]; if(L.sh.kind!=='line') o.relleno=mcpFill(L.sh); if(L.sh.sw) { o.contorno_mm=pxMm(L.sh.sw); o.color_contorno=L.sh.sc; } }
     if(L.type==='path'){ o.cerrado=!!L.p.closed; o.contornos=1+(L.p.more||[]).length; o.relleno=mcpFill(L.p); if(L.p.sw){ o.contorno_mm=pxMm(L.p.sw); o.color_contorno=L.p.sc; } }
     if(edBlendOf(L)) o.modo_fusion=ED_BLEND_NAME[L.blend]; if(L.fondo) o.fondo='sigue al lienzo';
-    if(L.free) o.proporcion='libre'; if(edAR(L)!==1) o.deformada=true; if(L.calco!==undefined) o.calco=true; if(L.cut) o.linea_de_corte=true; if(!L.fondo && !L.tz && !L.pad){ o.papel=cotaPapel(L); if(o.papel==='pieza' && !L.pat) mcpCotas(L,o); } if(L.bos) o.bosquejo_3d={medidas:bosTx(L),grosor_mm:L.bos.t}; if(L.pat) o.patron={rejilla:'rejilla',circulo:'círculo',rompe:'rompecabezas'}[L.pat.v.tipo]; if(L.d3&&L.d3.on) o.pieza_3d={grosor_mm:d3T(L),altura_mm:typeof L.d3.z==='number'?L.d3.z:'encima de lo de debajo'}; if(L.mask) o.con_mascara=true; if(L.chain) o.encadenada=true; if(L.fold) o.carpeta=L.foldName||'Carpeta'; if(L.tpl) o.plantilla=L.tpl.k; if(L.base) o.base_para_cortar=true; if(L.fx && L.fx.tint) o.pintada_de=L.fx.tint;
+    if(L.free) o.proporcion='libre'; if(edAR(L)!==1) o.deformada=true; if(L.calco!==undefined) o.calco=true; if(L.cut) o.linea_de_corte=true; if(!L.fondo && !L.tz && !L.pad){ o.papel=cotaPapel(L); if(o.papel==='pieza' && !L.pat) mcpCotas(L,o); } if(L.bos) o.bosquejo_3d={medidas:bosTx(L),grosor_mm:L.bos.t}; if(L.d3&&krCanto.hay(L.d3.c)) o.cantos=krCanto.tx(L.d3.c); if(L.pat) o.patron={rejilla:'rejilla',circulo:'círculo',rompe:'rompecabezas'}[L.pat.v.tipo]; if(L.d3&&L.d3.on) o.pieza_3d={grosor_mm:d3T(L),altura_mm:typeof L.d3.z==='number'?L.d3.z:'encima de lo de debajo'}; if(L.mask) o.con_mascara=true; if(L.chain) o.encadenada=true; if(L.fold) o.carpeta=L.foldName||'Carpeta'; if(L.tpl) o.plantilla=L.tpl.k; if(L.base) o.base_para_cortar=true; if(L.fx && L.fx.tint) o.pintada_de=L.fx.tint;
     return o;
   }
   const mcpShort=L=>{ const o=mcpInfo(L); return `id ${o.id} (${o.tipo}${o.texto!==undefined?' «'+o.texto.replace(/\n/g,' / ')+'»':o.forma?' '+o.forma:''}${L.lname?', nombre «'+L.lname+'»':''})`+(o.ancho_mm!==undefined?`, centro en ${o.x_mm} × ${o.y_mm} mm, mide ${o.ancho_mm} × ${o.alto_mm} mm`:''); };
@@ -12988,12 +13046,13 @@ window.krAsk=function(msg,o){ o=o||{};
     for(const [k,f] of [['diametro_mm','d'],['radio_esquina_mm','r']]) if(a[k]!==undefined){
       if(L.type!=='shape' || (f==='d' && L.sh.kind!=='ellipse') || (f==='r' && L.sh.kind!=='rect')) throw mcpErr(k+' es para '+(f==='d'?'los círculos':'los rectángulos')+'.');
       const v=mcpNum(a,k,f==='r'?0:0.01,5000); if(f==='r' && v===0){ L.sh.rad=0; continue; } const S2=cotaFijarForma(L.sh,f,mmPx(v),L.s); if(!S2) throw mcpErr(k+' no válido.'); L.sh=S2; }
-    if(a.pieza_3d!==undefined || a.grosor_mm!==undefined || a.altura_mm!==undefined){   // (1.65) capa 3D
+    if(a.pieza_3d!==undefined || a.grosor_mm!==undefined || a.altura_mm!==undefined || a.cantos!==undefined){   // (1.65) capa 3D
       if(L.tz || L.pad || L.ref || L.fondo || edIsMask(L)) throw mcpErr('Esta capa no puede ser una pieza 3D (es un trazado, una referencia, el fondo o una máscara).');
       L.d3=Object.assign({on:true,t:3},L.d3||{});
       if(a.pieza_3d!==undefined) L.d3.on=!!a.pieza_3d; else L.d3.on=true;
       const gt=mcpNum(a,'grosor_mm',0.2,100); if(gt!==undefined) L.d3.t=gt;
       if(a.altura_mm!==undefined){ if(a.altura_mm===null || a.altura_mm==='encima' || a.altura_mm==='auto') delete L.d3.z; else { const z=mcpNum(a,'altura_mm',-100,500); L.d3.z=z; } }
+      if(a.cantos!==undefined){ const c=await cnMcp(a,L); if(c) L.d3.c=c; else delete L.d3.c; }
       d3SyncExport(); }
     if(L.type==='text') await mcpText(L,a);
     else{ if(L.type==='shape'||L.type==='path') mcpGeo(L,a);
@@ -13038,19 +13097,29 @@ window.krAsk=function(msg,o){ o=o||{};
     const an=R.cruza ? R.anillos.slice().sort((p,q)=>Math.abs(krBos.areaDe(q.map(z=>[z.x,z.y])))-Math.abs(krBos.areaDe(p.map(z=>[z.x,z.y])))) : R.anillos;
     const G=an.map(r=>r.map(q=>Object.assign(edPt(f((q.x-cx)*k),f(-(q.y-cy)*k)),{ix:f(q.ix*k),iy:f(-q.iy*k),ox:f(q.ox*k),oy:f(-q.oy*k)}))), bos=JSON.parse(JSON.stringify(S)); bos.cen=[cx,cy];
     let L=L0; edFlush(); edBefore();
-    if(L){ const c0=(L.bos&&L.bos.cen)||[cx,cy], dx=(cx-c0[0])*k, dy=-(cy-c0[1])*k, a=(L.rot||0)*Math.PI/180; L.x+=dx*Math.cos(a)-dy*Math.sin(a); L.y+=dx*Math.sin(a)+dy*Math.cos(a); L.s=1; L.fh=L.fv=false; delete L.p.more; if(S.col!==L.bos.col) L.p.fill=tplFill(S.col); L.d3={...(L.d3||{on:true}),t:S.t}; }
-    else{ const [dx,dy]=tplPlace({x0:-w/2,y0:-h/2,x1:w/2,y1:h/2,w,h,cx:0,cy:0}); L={id:++ED.seq,type:'path',x:dx,y:dy,s:1,rot:0,fh:false,fv:false,op:100,vis:true,lock:false,cut:true,bname:nombre||'Bosquejo 3D',p:{fill:tplFill(S.col),sw:0,sc:'#1c1a17'},d3:{on:true,t:S.t}}; ED.layers.push(L); }
+    if(L){ const c0=(L.bos&&L.bos.cen)||[cx,cy], dx=(cx-c0[0])*k, dy=-(cy-c0[1])*k, a=(L.rot||0)*Math.PI/180; L.x+=dx*Math.cos(a)-dy*Math.sin(a); L.y+=dx*Math.sin(a)+dy*Math.cos(a); L.s=1; L.fh=L.fv=false; delete L.p.more; if(S.col!==L.bos.col) L.p.fill=tplFill(S.col); L.d3={...(L.d3||{on:true}),t:S.t}; if(S.c) L.d3.c=S.c; else delete L.d3.c; }
+    else{ const [dx,dy]=tplPlace({x0:-w/2,y0:-h/2,x1:w/2,y1:h/2,w,h,cx:0,cy:0}); L={id:++ED.seq,type:'path',x:dx,y:dy,s:1,rot:0,fh:false,fv:false,op:100,vis:true,lock:false,cut:true,bname:nombre||'Bosquejo 3D',p:{fill:tplFill(S.col),sw:0,sc:'#1c1a17'},d3:{on:true,t:S.t,...(S.c?{c:S.c}:{})}}; ED.layers.push(L); }
     L.p.pts=G[0]; L.p.closed=true; if(G.length>1) L.p.more=G.slice(1); L.bos=bos; L.bos.marca=bosMarca(L); ED.sel=L.id; ED.msel.clear(); if(ED.tool!=='move') edSetTool('move'); edFlush(); edSyncCanvasUI(); edSelChanged(); d3SyncExport(); if(!L0) edFit(); edDraw(); return L; }
-  async function bosVista(R,t,col){   // miniatura de la pieza con su grosor
-    const C=CL(), T=new C.PolyTree(), c=new C.Clipper(), P=[], I=[], pon=(x,y,z)=>{ P.push(x,y,z); return P.length/3-1; }; c.AddPaths(R.R,C.PolyType.ptSubject,true); c.Execute(C.ClipType.ctUnion,T,C.PolyFillType.pftEvenOdd,C.PolyFillType.pftEvenOdd);
+  async function bosVista(R,t,col,cn){   // miniatura de la pieza con su grosor
+    const C=CL(), T=new C.PolyTree(), c=new C.Clipper(), P=[], I=[], pon=(x,y,z)=>{ P.push(x,y,z); return P.length/3-1; };
+    if(krCanto.hay(cn)) krCanto.malla(R.R,R.U,t,cn).tris.forEach(q=>q.forEach(v=>I.push(pon(...v)))); else{ c.AddPaths(R.R,C.PolyType.ptSubject,true); c.Execute(C.ClipType.ctUnion,T,C.PolyFillType.pftEvenOdd,C.PolyFillType.pftEvenOdd);
     const go=ns=>ns.forEach(n=>{ const H=n.Childs(), an=[n.Contour(),...H.map(h=>h.Contour())].map(r=>r.map(q=>[q.X/R.U,q.Y/R.U])), f=[], hi=[]; an.forEach((r,i)=>{ if(i) hi.push(f.length/2); r.forEach(q=>f.push(...q)); }); const ix=window.earcut(f,hi,2); [t,0].forEach(z=>{ const b=P.length/3; for(let i=0;i<f.length;i+=2) pon(f[i],f[i+1],z); ix.forEach(j=>I.push(b+j)); });
-      an.forEach(r=>r.forEach((q,i)=>{ const s=r[(i+1)%r.length], a=pon(...q,0), b=pon(...s,0), d=pon(...s,t), e=pon(...q,t); I.push(a,b,d,a,d,e); })); H.forEach(h=>go(h.Childs())); }); go(T.Childs()); if(!I.length) return null; const u=URL.createObjectURL(await mallaVista(P,I,col)); try{ return await loadImg(u); } finally{ URL.revokeObjectURL(u); } }
+      an.forEach(r=>r.forEach((q,i)=>{ const s=r[(i+1)%r.length], a=pon(...q,0), b=pon(...s,0), d=pon(...s,t), e=pon(...q,t); I.push(a,b,d,a,d,e); })); H.forEach(h=>go(h.Childs())); }); go(T.Childs()); } if(!I.length) return null; const u=URL.createObjectURL(await mallaVista(P,I,col)); try{ return await loadImg(u); } finally{ URL.revokeObjectURL(u); } }
   async function bosAbre(L){
-    let S=null; if(L){ if(L.lock){ edToast('La capa está bloqueada.'); return; } if(L.bos.marca!==bosMarca(L) && !(await krAsk('Esta pieza se cambió fuera del bosquejo (tamaño o forma). Al terminar volverá a lo que diga el bosquejo. ¿Lo abro?',{ok:'Abrir el bosquejo',no:'Dejarla como está'}))) return; S=JSON.parse(JSON.stringify(L.bos)); delete S.marca; delete S.cen; if(L.d3&&L.d3.t) S.t=d3T(L); }
+    let S=null; if(L){ if(L.lock){ edToast('La capa está bloqueada.'); return; } if(L.bos.marca!==bosMarca(L) && !(await krAsk('Esta pieza se cambió fuera del bosquejo (tamaño o forma). Al terminar volverá a lo que diga el bosquejo. ¿Lo abro?',{ok:'Abrir el bosquejo',no:'Dejarla como está'}))) return; S=JSON.parse(JSON.stringify(L.bos)); delete S.marca; delete S.cen; if(L.d3&&L.d3.t) S.t=d3T(L); if(L.d3&&L.d3.c) S.c=JSON.parse(JSON.stringify(L.d3.c)); else delete S.c; }
     const i=L&&L.id; await krBos.abre(S,{vista:bosVista,guarda:N=>{ const A=i&&edById(i); const Z=bosGuarda(N,A||null); edToast(`${A?'Pieza actualizada':'Pieza creada'}: ${d3Mm(N.t)} mm de grosor. Sirve para la láser (✂), STL y 3MF. Para cambiarla, «Editar el bosquejo», en la pestaña Capa.`); return Z; }}); }
   $('edBosBtn').addEventListener('click',()=>bosAbre(null)); $('edBosEdit').addEventListener('click',()=>{ const L=edSelL(); if(L&&L.bos) bosAbre(L); });
   $('edBosCopia').addEventListener('click',()=>{ const L=edSelL(); if(!L||!L.bos) return; edFlush(); edBefore(); const N=JSON.parse(JSON.stringify(L)); N.id=++ED.seq; delete N.bos; delete N.fold; delete N.foldName; N.x+=bsPx(5); N.y+=bsPx(5); N.bname='Copia del bosquejo'; delete N.lname; ED.layers.splice(ED.layers.indexOf(L)+1,0,N); ED.sel=N.id; ED.msel.clear(); edFlush(); edSelChanged(); edDraw(); edToast('Copia hecha: es un trazo normal, con sus puntos y colores. El bosquejo sigue debajo, sin cambios.'); });
   { const sp0=edSyncProps; edSyncProps=function(){ sp0.apply(this,arguments); const SS=edSelSet(); $('edBosWrap').hidden=!(SS.length===1 && SS[0].bos); }; }
+  // cantos de cualquier pieza 3D (letras, formas, bosquejos), en la pestaña Capa
+  const cnReg=async L=>krCanto.maximo.bind(null,await bqRegion(L,new Set()),ED.ppi/25.4*BQ,d3T(L));
+  let cnMax=null; const cnPinta=krCanto.casillas('ed',()=>{ const L=edSelL(); return L&&L.d3&&L.d3.c; },c=>{ const L=edSelL(); if(L&&!L.lock) d3Set(L,{c:krCanto.hay(c)||c.ag===false?c:null}); },(c,l)=>cnMax?cnMax(c,l):0,t=>edToast(t));
+  ['edCanA','edCanAV','edCanD','edCanDV','edCanAg'].forEach(i=>$(i).addEventListener('change',e=>{ if(e.listo) return; e.stopImmediatePropagation(); const L=edSelL(); if(!L||L.lock){ cnPinta(L&&L.d3&&L.d3.c); return; } cnReg(L).then(f=>{ cnMax=f; const z=new Event('change',{bubbles:true}); z.listo=true; $(i).dispatchEvent(z); }).catch(()=>edToast('No se pudo preparar el canto.')); },true));
+  { const sp0=edSyncProps; edSyncProps=function(){ sp0.apply(this,arguments); const L=edSelL(); cnPinta(L&&L.d3&&L.d3.c); if(L&&L.d3&&krCanto.hay(L.d3.c)) $('edCan').open=true; }; }
+  async function cnMcp(a,L,S){   // «cantos» de los asistentes → c, comprobando que cabe
+    const q=a.cantos, c={a:null,d:null,ag:true,...JSON.parse(JSON.stringify((S?S.c:L.d3&&L.d3.c)||{}))}; if(!q||typeof q!=='object') throw mcpErr('«cantos» lleva arriba y/o abajo, cada uno con tipo y mm.'); if(q.agujeros!==undefined) c.ag=!!q.agujeros; const T={vivo:'',bisel:'b',redondeado:'r'};
+    for(const [n,l] of [['arriba','a'],['abajo','d']]){ if(q[n]===undefined) continue; const t=T[q[n]&&q[n].tipo]; if(t===undefined) throw mcpErr('El «tipo» del canto es vivo, bisel o redondeado.'); if(!t){ c[l]=null; continue; } const v=+q[n].mm; if(!(v>=0.2)) throw mcpErr('El canto necesita «mm», desde 0,2.'); c[l]=[t,Math.round(v*100)/100]; }
+    let R,u,t; if(S){ const r=krBos.region(S); R=r.R; u=r.U; t=S.t; } else{ R=await bqRegion(L,new Set()); u=ED.ppi/25.4*BQ; t=d3T(L); } if(krCanto.hay(c)&&R.length&&!krCanto.cabe(krCanto.piezas(R,u),u,t,c)){ const l=c.a?'a':'d', m=krCanto.maximo(R,u,t,{...c,[l]:null},l); throw mcpErr(`Ese canto no cabe en la pieza: ${l==='a'?'arriba':'abajo'}, como mucho ${krBos.tx(m)} mm. No se cambió nada.`); } return krCanto.hay(c)?c:null; }
   // para los asistentes
   const bosTx=L=>L.bos.k.filter(krBos.esMed).map((k,i)=>`${k.n||krBos.NOM[k.t]+' '+(i+1)}: ${krBos.tx(k.v)} mm`), bosMeds=S=>S.k.filter(krBos.esMed);
   MCP.crear_bosquejo=async a=>{
@@ -13064,12 +13133,13 @@ window.krAsk=function(msg,o){ o=o||{};
     for(const m of Array.isArray(a.medidas)?a.medidas:[]){ const t={horizontal:'dx',vertical:'dy',directa:'dl'}[m.tipo], p=pt[m.de], q=pt[m.a]; if(!t) throw mcpErr('En «medidas», «tipo» es horizontal, vertical o directa.'); if(!p||!q||p===q) throw mcpErr(`No encuentro los puntos «${m.de}» y «${m.a}». Se nombran 1.1, 1.2… (contorno.punto) y c1, c2… (círculos).`);
       const A=S.p[p], Q=S.p[q], n=m.nombre?String(m.nombre).slice(0,40):undefined, k={t,p,q,n,o:t==='dx'?[0,-10]:t==='dy'?[-10,0]:[6,6]}; k.v=B.mide(S,k); if(!(k.v>0.005)){ avisos.push(`${n||m.de+'–'+m.a}: mide 0.`); continue; } const antes=S; pone(k,n||`${m.de}–${m.a}`); if(S!==antes&&m.mm!==undefined){ const z=B.valor(S,S.k[S.k.length-1].id,Nn(m.mm,'mm')); if(z) S=z; else avisos.push(`${n||m.de+'–'+m.a}: ${m.mm} mm no se puede.`); } }
     for(const [n,r,q] of red){ const x=B.redondea(S,n,r); if(x.S) S=x.S; else avisos.push(`Redondeo en ${q}: ${x.mal}`); }
-    const res=B.resolver(S); let L; try{ L=bosGuarda(res.S,null,a.nombre?String(a.nombre).slice(0,80):''); }catch(e){ throw mcpErr(e.message); }
+    if(a.cantos!==undefined){ const c=await cnMcp(a,null,S).catch(e=>{ avisos.push(e.message); return null; }); if(c) S.c=c; }
+    const res=B.resolver(S); let L; if(S.c) res.S.c=S.c; try{ L=bosGuarda(res.S,null,a.nombre?String(a.nombre).slice(0,80):''); }catch(e){ throw mcpErr(e.message); }
     return `Pieza creada (id ${L.id}), ${B.tx(S.t)} mm de grosor. Medidas que se pueden cambiar: ${bosTx(L).join('; ')||'ninguna'}. ${res.dof?`Quedan ${res.dof} cosas sin medir: con más «medidas» no se moverán al cambiar otras.`:'Todo queda medido.'}${avisos.length?' Avisos: '+avisos.join(' '):''} Mírala con vista_3d; las medidas se cambian con cambiar_bosquejo.`; };
   MCP.cambiar_bosquejo=async a=>{
     const L=mcpLayer(a.id), B=krBos; if(!L.bos) throw mcpErr('Esa capa no es un bosquejo 3D.'); if(L.lock) throw mcpErr('La capa está bloqueada.'); await B.abrir(); let S=JSON.parse(JSON.stringify(L.bos)); delete S.marca; delete S.cen; const M=bosMeds(S), h=[];
     for(const m of Array.isArray(a.medidas)?a.medidas:[]){ const i=M.findIndex((k,i)=>mcpNorm(k.n||B.NOM[k.t]+' '+(i+1))===mcpNorm(String(m.nombre||''))); if(i<0) throw mcpErr(`No hay ninguna medida «${m.nombre}». Hay: ${bosTx(L).join('; ')}.`); const v=+m.mm; if(!(v>=0.01&&v<=5000)) throw mcpErr('«mm» tiene que ser un número mayor que 0.'); const z=B.valor(S,M[i].id,v); if(!z) throw mcpErr(`Con ${v} mm en «${m.nombre}» la pieza no se puede formar. No se cambió nada.`); S=z; h.push(`${m.nombre}: ${B.tx(v)} mm`); }
-    if(a.grosor_mm!==undefined){ S.t=mcpNum(a,'grosor_mm',0.2,100); h.push(`grosor: ${B.tx(S.t)} mm`); } if(!h.length) throw mcpErr('Di qué cambiar: «medidas» o «grosor_mm».'); try{ bosGuarda(S,L); }catch(e){ throw mcpErr(e.message); }
+    if(a.grosor_mm!==undefined){ S.t=mcpNum(a,'grosor_mm',0.2,100); h.push(`grosor: ${B.tx(S.t)} mm`); } if(L.d3&&L.d3.c) S.c=JSON.parse(JSON.stringify(L.d3.c)); else delete S.c; if(a.cantos!==undefined){ const c=await cnMcp(a,L,S); if(c) S.c=c; else delete S.c; h.push('cantos: '+krCanto.tx(c)); } if(!h.length) throw mcpErr('Di qué cambiar: «medidas», «grosor_mm» o «cantos».'); try{ bosGuarda(S,L); }catch(e){ throw mcpErr(e.message); }
     return `Cambiado: ${h.join('; ')}. Lo demás se recolocó solo. Ahora: ${bosTx(L).join('; ')}.`; };
   window.__krBosP={bosGuarda,bosMarca,bosAbre,bosVista};
   // (1.72) PDF y Convertir para el asistente
@@ -13521,7 +13591,7 @@ window.krAsk=function(msg,o){ o=o||{};
       if(!W.length) throw mcpErr('Di qué buscar con alguna palabra más concreta (por ejemplo «fondo», «llavero», «láser»).');
       const stem=w=>w.length>5 ? w.slice(0,-2) : w.length>4 ? w.slice(0,-1) : w;
       // cómo lo dice la gente → cómo lo dice la Guía
-      const SIN={bosquej:['bosquejo'],boceto3d:['bosquejo'],parametr:['bosquejo'],solidw:['bosquejo'],cad:['bosquejo'],blender:['obj'],encaj:['encajar','plancha'],anidar:['encajar','plancha'],aprovech:['aprovechar','plancha'],psd:['photoshop'],photoshop:['photoshop'],photopea:['photoshop'],gimp:['photoshop'],krita:['photoshop'],dxf:['dxf'],autocad:['dxf'],fusion:['dxf'],cnc:['dxf'],plano:['dxf','plano'],illustr:['illustrator'],heic:['iphone','heic'],iphone:['iphone','heic'],convert:['convertir'],pdf:['pdf'],liger:['ligera'],pesa:['ligera','peso'],gps:['ubicacion'],ubicac:['ubicacion'],pagin:['pdf','pagina'],calc:['calcar','50'],tema:['personalizar','colores'],oscur:['personalizar','colores'],firma:['personalizar','firma'],copyright:['firma'],autor:['firma'],patron:['patrones','rejilla'],repet:['patrones','repetir'],repit:['patrones','repetir'],rejill:['patrones','rejilla'],malla:['mallas','agujeros'],panal:['patrones','mallas'],roset:['patrones','circulo'],rompecab:['rompecabezas'],puzz:['rompecabezas'],puzl:['rompecabezas'],medid:['cotas','medidas','exactas'],agujer:['cotas','agujeros'],centr:['cotas','centrar'],punt:['puntos','varios'],vari:['varios','puntos'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
+      const SIN={bosquej:['bosquejo'],bisel:['bisel'],chafl:['bisel'],filo:['bisel'],canto:['bisel','canto'],redond:['redondeado'],boceto3d:['bosquejo'],parametr:['bosquejo'],solidw:['bosquejo'],cad:['bosquejo'],blender:['obj'],encaj:['encajar','plancha'],anidar:['encajar','plancha'],aprovech:['aprovechar','plancha'],psd:['photoshop'],photoshop:['photoshop'],photopea:['photoshop'],gimp:['photoshop'],krita:['photoshop'],dxf:['dxf'],autocad:['dxf'],fusion:['dxf'],cnc:['dxf'],plano:['dxf','plano'],illustr:['illustrator'],heic:['iphone','heic'],iphone:['iphone','heic'],convert:['convertir'],pdf:['pdf'],liger:['ligera'],pesa:['ligera','peso'],gps:['ubicacion'],ubicac:['ubicacion'],pagin:['pdf','pagina'],calc:['calcar','50'],tema:['personalizar','colores'],oscur:['personalizar','colores'],firma:['personalizar','firma'],copyright:['firma'],autor:['firma'],patron:['patrones','rejilla'],repet:['patrones','repetir'],repit:['patrones','repetir'],rejill:['patrones','rejilla'],malla:['mallas','agujeros'],panal:['patrones','mallas'],roset:['patrones','circulo'],rompecab:['rompecabezas'],puzz:['rompecabezas'],puzl:['rompecabezas'],medid:['cotas','medidas','exactas'],agujer:['cotas','agujeros'],centr:['cotas','centrar'],punt:['puntos','varios'],vari:['varios','puntos'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
         laser:['corte','lightburn','vectoriz'],cort:['laser','corte'],grab:['laser','lineas','vectoriz'],dibuj:['lineas','vectoriz'],lapiz:['lineas'],
         impres:['eufymake','imprimir'],eufy:['eufymake','imprimir'],uv:['eufymake','imprimir'],'3d':['stl','3mf','impresora'],filament:['3mf','colores'],bambu:['3mf'],
         letra:['texto','fuente'],nombr:['texto','nombres'],tarta:['topper'],pastel:['topper'],boda:['topper','tema'],navidad:['adorno','tema'],
@@ -14874,6 +14944,10 @@ ksExtras169Init();
       {el:'#hNew', tx:'<b>Nuevo</b> empieza otro trabajo (si hay algo sin guardar, primero lo pregunta).'},
       {el:'#hSaveWrap', tx:'<b>Abrir</b> y <b>Guardar</b> 💾 tu trabajo. Un puntito rojo en Guardar avisa de que hay cambios sin guardar. Las flechitas de al lado tienen más opciones (carpeta, archivo, paquete .zip y el nombre del proyecto). Lo que sacas para las máquinas (PNG, SVG, PDF) está en la pestaña <b>Exportar</b>.'},
       {el:'#hGuide', tx:'Si cambias una barra y quieres volver a como estaba, pulsa la flechita <b>↺</b> que sale junto a su número. Y aquí está siempre esta <b>Guía</b>; al final de las recetas, <b>Enviar comentario</b> para contar un fallo o una idea. ¡Listo!'}]},
+    {t:'Bisel o canto redondeado en una pieza 3D', d:'Componer: quitar el filo de las piezas, letras y agujeros para la impresora 3D', s:[
+      {el:'#edCan', go:['#tabEd','#edPTabs [data-pane=layer]'], miss:'Sale en la pestaña Capa al elegir una capa y marcar «Pieza 3D».', tx:'Elige la pieza y abre <b>Cantos</b>. <b>Bisel</b> corta la esquina a 45°; <b>redondeado</b> la deja curva. Pon los milímetros: si no caben, te dice cuánto como mucho.'},
+      {el:'#edCan', miss:'Sale en la pestaña Capa al elegir una capa y marcar «Pieza 3D».', tx:'<b>Arriba</b> es la cara que se ve y <b>Abajo</b>, la que va contra la cama: ahí el bisel imprime mejor que el redondeado. Con <b>También en los agujeros</b> se biselan los de los tornillos.'},
+      {el:'#edPv3d', tx:'Míralo en la <b>Vista previa 3D</b> y sácalo en <b>STL</b> o <b>3MF</b>. En el <b>Bosquejo 3D</b> está a la derecha, debajo del grosor. La láser corta igual que siempre.'}]},
     {t:'Bosquejo 3D: una pieza a medida exacta', d:'Componer: dibujar como en Fusion 360 o SolidWorks, con medidas que se mantienen, para imprimir en 3D o cortar', s:[
       {el:'#edBosBtn', go:['#tabEd','#edPTabs [data-pane=add]'], tx:'Pulsa <b>Bosquejo 3D</b>. Con <b>Línea</b> ve tocando las esquinas de la pieza vista de lado o de frente, y cierra tocando la primera. Mientras dibujas puedes <b>escribir el largo</b> y pulsar Intro.'},
       {el:'#edBosBtn', tx:'<b>Arco suave</b> sale sin pico desde la última línea; <b>Redondear</b> pone un radio en una esquina; un <b>Círculo</b> dentro de la pieza es un agujero.'},
@@ -15960,11 +16034,14 @@ window.krBos=(function(){
   function panel(){
     const {r}=quePuede(), n=sel.filter(i=>S.p[i]||ent(S,i)).length, kk=S.k.find(k=>sel.length===1&&k.id===sel[0]); $('bosSelT').textContent= kk ? (esMed(kk)?'Medida: ':'Regla: ')+B.NOM[kk.t].toLowerCase() : n ? `${n} ${n===1?'elegido':'elegidos'}` : 'Elige algo en el dibujo para ponerle una regla.';
     $('bosRegs').replaceChildren(...REG.map(([t,nom])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=nom; b.dataset.regla=t; b.disabled=!r[t]; b.title=TIT[t]; b.addEventListener('click',()=>regla(t)); return b; })); $('bosBorra').disabled=!sel.length;
-    $('bosMeds').replaceChildren(...S.k.filter(esMed).map(k=>{ const l=document.createElement('label'), i=document.createElement('input'), s=document.createElement('span'); s.textContent=k.n||B.NOM[k.t]; i.value=tx(k.v); i.inputMode='decimal'; i.dataset.med=k.id; i.addEventListener('focus',()=>{ sel=[k.id]; pinta(); }); l.addEventListener('pointerenter',()=>{ if(!arr){ sel=[k.id]; pinta(); } }); i.addEventListener('keydown',e=>{ if(e.key==='Enter') i.blur(); }); i.addEventListener('change',()=>{ if(!cambia(k.id,num(i.value))) i.value=tx((S.k.find(o=>o.id===k.id)||k).v); }); l.append(s,i,' mm'); return l; })); $('bosMedsV').hidden=S.k.some(esMed); if(document.activeElement!==$('bosT')) $('bosT').value=S.t; $('bosCol').value=S.col; }
+    $('bosMeds').replaceChildren(...S.k.filter(esMed).map(k=>{ const l=document.createElement('label'), i=document.createElement('input'), s=document.createElement('span'); s.textContent=k.n||B.NOM[k.t]; i.value=tx(k.v); i.inputMode='decimal'; i.dataset.med=k.id; i.addEventListener('focus',()=>{ sel=[k.id]; pinta(); }); l.addEventListener('pointerenter',()=>{ if(!arr){ sel=[k.id]; pinta(); } }); i.addEventListener('keydown',e=>{ if(e.key==='Enter') i.blur(); }); i.addEventListener('change',()=>{ if(!cambia(k.id,num(i.value))) i.value=tx((S.k.find(o=>o.id===k.id)||k).v); }); l.append(s,i,' mm'); return l; })); $('bosMedsV').hidden=S.k.some(esMed); if(document.activeElement!==$('bosT')) $('bosT').value=S.t; $('bosCol').value=S.col; cantos(); }
+  // cantos (solo cambian la pieza en 3D, no el dibujo)
+  const CH0=$('bosCanH').textContent, canPinta=window.krCanto.casillas('bos',()=>S.c,c=>{ const N=copia(S); if(krCanto.hay(c)||c.ag===false) N.c=c; else delete N.c; paso(N); aviso(); },(c,l)=>{ const R=B.region(S); return R.R.length?krCanto.maximo(R.R,R.U,S.t,c,l):0; },t=>aviso(t,true));
+  function cantos(){ canPinta(S.c); let t=CH0, mal=false; if(krCanto.hay(S.c)){ $('bosCan').open=true; const R=B.region(S); if(R.R.length&&!R.seCruza&&!krCanto.cabe(krCanto.piezas(R.R,R.U),R.U,S.t,S.c)){ mal=true; t='Con estas medidas el canto no cabe entero: sale más pequeño. Baja su medida o agranda la pieza.'; } } $('bosCanH').textContent=t; $('bosCanH').classList.toggle('mal',mal); }
   const TIT={h:'Pone rectas en horizontal las líneas elegidas, o dos puntos a la misma altura',v:'Pone rectas en vertical las líneas elegidas, o dos puntos uno encima del otro',par:'Elige dos líneas',perp:'Elige dos líneas',ig:'Dos líneas del mismo largo, o dos círculos del mismo tamaño',tan:'Un círculo o arco que toca una línea u otro círculo sin hacer pico',unir:'Dos puntos en uno, o un punto encima de una línea o círculo',cen:'Un punto o círculo en medio de una línea, entre dos líneas o entre dos puntos',fijo:'El punto no se mueve de su sitio',aux:'Línea de ayuda: sirve para medir, pero no es parte de la pieza'};
   function botones(){ document.querySelectorAll('#bosTools [data-bt]').forEach(b=>{ b.classList.toggle('on',b.dataset.bt===tool); b.setAttribute('aria-pressed',b.dataset.bt===tool); }); svg.dataset.t=tool; }
   function elige(t){ cierraVal(false); if(cur && !((tool==='lin'||tool==='arc')&&(t==='lin'||t==='arc')&&!cur.forma)) fin(); if(t!==tool) med=[]; tool=t; if(t!=='sel') sel=[]; botones(); if(t!=='sel'||!$('bosAviso').textContent.startsWith('Cerrado.')) aviso(); if(raton) mueve(); pinta(); panel(); }
-  async function vista(){ if(!D.open||!ctx||!ctx.vista) return; const R=B.region(S), c=$('bosVista'), t0=S; try{ const im_=R.R.length&&!R.seCruza?await ctx.vista(R,S.t,S.col):null; if(S!==t0) return; const g=c.getContext('2d'); g.clearRect(0,0,c.width,c.height); if(im_) g.drawImage(im_,0,0,c.width,c.height); }catch(e){ console.warn(e); } }
+  async function vista(){ if(!D.open||!ctx||!ctx.vista) return; const R=B.region(S), c=$('bosVista'), t0=S; try{ const im_=R.R.length&&!R.seCruza?await ctx.vista(R,S.t,S.col,S.c):null; if(S!==t0) return; const g=c.getContext('2d'); g.clearRect(0,0,c.width,c.height); if(im_) g.drawImage(im_,0,0,c.width,c.height); }catch(e){ console.warn(e); } }
   function encaja(){ const P=[]; S.e.forEach(e=>{ if(e.t==='l') P.push(S.p[e.a],S.p[e.b]); else{ const c=S.p[e.c]; P.push([c[0]-e.r,c[1]-e.r],[c[0]+e.r,c[1]+e.r]); } }); const W=svg.clientWidth||800, A=svg.clientHeight||500; if(!P.length){ V={e:5,ox:W*0.3,oy:A*0.7}; return; } const X=P.map(p=>p[0]), Y=P.map(p=>p[1]), x0=Math.min(...X), x1=Math.max(...X), y0=Math.min(...Y), y1=Math.max(...Y), e=Math.min((W-190)/Math.max(1,x1-x0),(A-170)/Math.max(1,y1-y0),40); V={e,ox:W/2-(x0+x1)/2*e,oy:A/2+(y0+y1)/2*e}; }
   function encajaSi(){ const P=S.e.flatMap(e=>[e.a,e.b,e.c]).filter(Boolean).map(i=>px(S.p[i])); if(P.some(p=>p[0]<20||p[1]<20||p[0]>svg.clientWidth-20||p[1]>svg.clientHeight-20)){ encaja(); pinta(); } }
   // --- ratón ---
