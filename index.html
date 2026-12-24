@@ -29,7 +29,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cmVjdCB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgcng9IjU2IiBmaWxsPSIjMWIxYTE3Ii8+CiAgIDxyZWN0IHg9IjU4IiB5PSI1MiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjE1MiIgcng9IjYiIGZpbGw9IiNlY2U3ZGMiLz4KICAgPHBvbHlnb24gcG9pbnRzPSIxMDQsMTI4IDE3OCw1MiAyMDQsNTIgMjA0LDc4IDEzMiwxMjgiIGZpbGw9IiMzZmIzYWMiLz4KICAgPHBvbHlnb24gcG9pbnRzPSIxMDQsMTI4IDEzMiwxMjggMjA0LDE3OCAyMDQsMjA0IDE3OCwyMDQiIGZpbGw9IiNmZjZiNTUiLz48L3N2Zz4=">
 <style>body{margin:0}</style>
-<title>Krafsti Studio · Versión 1.76</title>
+<title>Krafsti Studio · Versión 1.77</title>
 <script>try{const t=localStorage.getItem('krafsti-tema');if(['light','mid','dark'].includes(t))document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>.tmfsw{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #0004;margin:0 3px -1px 2px}</style>
 <style id="krFonts">/* Fuentes de Google Fonts (SIL Open Font License 1.1; Satisfy, Permanent Marker y Special Elite: Apache License 2.0), subconjunto latino, vía Fontsource: van dentro para que todo funcione sin internet */
@@ -450,7 +450,7 @@ button.danger{color:var(--cut)}
 .seg.seg4{grid-template-columns:repeat(4,1fr)}
 .seg.seg4 label{border-bottom:0;font-size:.8rem;padding:7px 2px;font-weight:500}
 .seg.seg4 label:nth-of-type(3n){border-right:1px solid var(--line)}
-.seg.seg4 label:last-of-type{grid-column:auto;border-right:0}#bgStkEd{flex:1 0 100%;grid-column:1/-1}#bgStkUndo[hidden]~#bgStkEd{display:none}.seg.seg4.seg5{grid-template-columns:repeat(5,1fr)}
+.seg.seg4 label:last-of-type{grid-column:auto;border-right:0}#bgStkEd{flex:1 0 100%;grid-column:1/-1}#bgStkUndo[hidden]~#bgStkEd{display:none}.seg.seg4.seg5{grid-template-columns:repeat(5,1fr)}.seg.seg4.seg5 label[for=cf-stl],.cvpre [data-cv=stl]{grid-column:1/-1}
 /* V19: cabecera compacta (todas las pestañas) */
 .wrap{max-width:1800px;padding-block:10px 24px;gap:10px}
 header{align-items:center;padding-bottom:8px;gap:8px 18px;justify-content:flex-start}
@@ -796,7 +796,7 @@ header{position:relative}
 
 <div class="wrap">
   <header>
-    <h1>Krafsti <span>Studio</span> <small class="ver" id="ver">Versión 1.76</small></h1>
+    <h1>Krafsti <span>Studio</span> <small class="ver" id="ver">Versión 1.77</small></h1>
     <div class="hundo"><button id="hNew" title="Empezar de nuevo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>Nuevo</button><span class="hsplit" id="hOpenWrap"><button id="hOpen" title="Abrir un proyecto (Ctrl+O)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5V9"/><path d="M3 6.5V19h15.5l2.5-9H6l-3 9"/></svg><span>Abrir</span></button><button id="hOpenMore" class="hmore" aria-label="Más formas de abrir" aria-haspopup="true" aria-expanded="false" title="Más formas de abrir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></span><span class="hsplit" id="hSaveWrap"><button id="hSave" title="Guardar (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12.5L20 7.5V20H4z"/><path d="M8 4v5h7V4M7.5 20v-6.5h9V20"/><path d="M12.5 5.6v1.8"/></svg><span id="hSaveTx">Guardar</span><i class="hdot" id="hSaveDot" hidden></i></button><button id="hSaveMore" class="hmore" aria-label="Más formas de guardar y nombre del proyecto" aria-haspopup="true" aria-expanded="false" title="Guardar en una carpeta, como archivo o como paquete; nombre del proyecto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button></span><button id="hUndo" class="hicon" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13.5 4 8.5l5-5"/><path d="M4 8.5h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="hRedo" class="hicon" title="Rehacer (Ctrl+Y)" aria-label="Rehacer" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 13.5 5-5-5-5"/><path d="M20 8.5H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button id="hGuide" title="Guía: cómo se hace cada cosa, paso a paso"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M12 7.2a2 2 0 1 1 2.4 2c-.6.2-1.1.6-1.1 1.3v.6M13.3 13.6h0"/></svg>Guía</button><button id="hPers" title="Personalizar: colores de la ventana y tu firma" aria-label="Personalizar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button><button id="hAsis" hidden title="Conectar con asistentes de IA (Claude, ChatGPT…)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 7.6l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z"/></svg>Asistentes</button></div>
     <div class="hpop" id="hOpenPop" hidden role="menu" aria-label="Abrir">
       <div class="hpoplist">
@@ -1124,9 +1124,9 @@ header{position:relative}
         <div class="drop" id="cDrop" tabindex="0" role="button" aria-label="Elegir archivos para convertir">
           <strong>Arrastra aquí tus archivos</strong>
           o toca para elegirlos · varios a la vez
-          <small>Fotos (también HEIC de iPhone), PSD, PDF, SVG, DXF y AI</small>
+          <small>Fotos (también HEIC de iPhone), PSD, PDF, SVG, DXF, AI, OBJ y 3MF</small>
         </div>
-        <input type="file" id="cFile" accept="image/*,.psd,.psb,.svg,.dxf,.ai,.heic,.heif,.pdf,application/pdf" multiple hidden>
+        <input type="file" id="cFile" accept="image/*,.psd,.psb,.svg,.dxf,.ai,.heic,.heif,.obj,.3mf,.pdf,application/pdf" multiple hidden>
         <button id="cClear" disabled>Quitar todos</button>
         <p class="hint">Todo se hace en este ordenador: tus archivos no se suben a ningún sitio.</p>
       </div>
@@ -1139,7 +1139,8 @@ header{position:relative}
           <button type="button" data-cv="unpdf">Fotos en un PDF</button>
           <button type="button" data-cv="paginas">PDF a imágenes</button>
           <button type="button" data-cv="dxfsvg" title="También de PDF o AI a SVG">DXF, PDF o AI a SVG</button>
-          <button type="button" data-cv="svgdxf" title="También de PDF o AI a DXF">SVG a DXF</button></div>
+          <button type="button" data-cv="svgdxf" title="También de PDF o AI a DXF">SVG a DXF</button>
+          <button type="button" data-cv="stl" title="Pieza para la impresora 3D">Pieza 3D (OBJ o 3MF) a STL</button></div>
       </div>
 
       <div class="sec">
@@ -1155,9 +1156,10 @@ header{position:relative}
           <input type="radio" name="cfmt" id="cf-ico" value="ico"><label for="cf-ico">ICO</label>
           <input type="radio" name="cfmt" id="cf-svg" value="svg"><label for="cf-svg">SVG</label>
           <input type="radio" name="cfmt" id="cf-dxf" value="dxf"><label for="cf-dxf">DXF</label>
+          <input type="radio" name="cfmt" id="cf-stl" value="stl"><label for="cf-stl">STL (pieza 3D)</label>
         </div>
         <p class="hint" id="cFmtHint"></p>
-        <div class="field" id="cDxfWrap" hidden><label for="cDxfU">Unidades del DXF</label><select id="cDxfU"><option value="0">Las que diga el archivo</option><option value="1">Milímetros</option><option value="10">Centímetros</option><option value="25.4">Pulgadas</option></select></div>
+        <div class="field" id="cDxfWrap" hidden><label for="cDxfU">Unidades del DXF</label><select id="cDxfU"><option value="0">Las que diga el archivo</option><option value="1">Milímetros</option><option value="10">Centímetros</option><option value="25.4">Pulgadas</option><option value="1000">Metros</option></select></div>
         <div id="cPdfWrap" hidden>
           <label class="check"><input type="checkbox" id="cUno" checked><span>Todo en un solo PDF, en el orden de la lista</span></label>
           <div class="field"><label for="cHoja">Tamaño de la hoja</label><select id="cHoja"><option value="foto">A la medida de cada foto</option><option value="carta">Carta (EE. UU.)</option><option value="a4">A4</option></select></div>
@@ -1203,7 +1205,7 @@ header{position:relative}
     <section class="stage" aria-label="Archivos convertidos">
       <div class="conv-empty" id="cEmpty">
         <strong>Aún no hay archivos</strong>
-        <span>Arrastra uno o varios archivos al panel de la izquierda: fotos del iPhone, imágenes, SVG o PDF. Aquí verás cada uno ya convertido, con su medida en píxeles y su peso, listo para guardar.</span>
+        <span>Arrastra uno o varios archivos al panel de la izquierda: fotos del iPhone, imágenes, SVG, PDF o piezas 3D. Aquí verás cada uno ya convertido, con su medida y su peso, listo para guardar.</span>
       </div>
       <div class="conv-list" id="cList"></div>
     </section>
@@ -5159,11 +5161,87 @@ window.krAsk=function(msg,o){ o=o||{};
     throw new Error('Una foto no se convierte sola en dibujo: ábrela en «Vectorizar» y expórtala desde allí.'); }
   function cvDxf(it,u){ if(it.dxf===undefined) return ''; const q=dxfLee(it.dxf,u); it.text=q.svg; it.isSvg=true; return (q.sinU&&!u?' · no dice las unidades: tomado como mm':'')+(q.notas.length?' · '+q.notas.join(' '):''); }
 
+  // ---------- (1.77) piezas 3D: OBJ y 3MF → STL ----------
+  // objLee y tmfLee dan una malla {P:[x,y,z,…] en mm, I:[a,b,c,…], notas, sinU}; mallaStl la escribe y mallaVista la dibuja en pequeño.
+  const esMalla=f=>/\.(obj|3mf)$/i.test(f.name||''), MA_MAX=30e6;
+  function maCara(P,I,ix){   // un polígono de OBJ → triángulos, sin cambiar hacia dónde mira
+    const n=ix.length; if(n<3) return; if(n===3){ I.push(ix[0],ix[1],ix[2]); return; }
+    let N=[0,0,0]; for(let i=0;i<n;i++){ const a=ix[i]*3, b=ix[(i+1)%n]*3; N[0]+=(P[a+1]-P[b+1])*(P[a+2]+P[b+2]); N[1]+=(P[a+2]-P[b+2])*(P[a]+P[b]); N[2]+=(P[a]-P[b])*(P[a+1]+P[b+1]); }
+    const k=[0,1,2].reduce((m,i)=>Math.abs(N[i])>Math.abs(N[m])?i:m,0), u=(k+1)%3, v=(k+2)%3, s=N[k]<0?-1:1, f=[]; ix.forEach(i=>f.push(P[i*3+u],P[i*3+v]));
+    const ar=(a,b,c)=>((f[2*b]-f[2*a])*(f[2*c+1]-f[2*a+1])-(f[2*b+1]-f[2*a+1])*(f[2*c]-f[2*a]))*s; let hueco=false; for(let i=0;i<n;i++) if(ar(i,(i+1)%n,(i+2)%n)<-1e-9*Math.abs(N[k])) hueco=true;
+    const T=hueco?window.earcut(f):[]; if(!T.length){ for(let i=1;i<n-1;i++) I.push(ix[0],ix[i],ix[i+1]); return; }
+    for(let i=0;i<T.length;i+=3){ const [a,b,c]=[T[i],T[i+1],T[i+2]]; if(ar(a,b,c)<0) I.push(ix[a],ix[c],ix[b]); else I.push(ix[a],ix[b],ix[c]); } }
+  function objLee(u8,u){
+    let t=new TextDecoder().decode(u8); if(/\\\r?\n/.test(t)) t=t.replace(/\\\r?\n/g,' '); const P=[], I=[], C=[]; let color=false, curvas=false;
+    for(let p=0;p<t.length;){ let e=t.indexOf('\n',p); if(e<0) e=t.length; const l=t.slice(p,e).trim(); p=e+1; const c=l.charCodeAt(0), sep=l.charCodeAt(1);
+      if(c===118 && (sep===32||sep===9)){ const q=l.split(/\s+/); P.push(+q[1],+q[2],+q[3]); if(q.length>=7) color=true; }   // «v x y z», a veces con r g b
+      else if(c===102 && (sep===32||sep===9)){ const n=P.length/3; C.push(l.split('#')[0].trim().split(/\s+/).slice(1).map(w=>{ const k=parseInt(w,10); return k<0?n+k:k-1; })); }
+      else if(/^usemtl\s/.test(l)) color=true; else if(/^(curv|surf)\b/.test(l)) curvas=true; }
+    const n=P.length/3; for(const c of C){ if(c.some(i=>!(i>=0&&i<n))) throw new Error('Ese OBJ está dañado: hay caras que piden puntos que no están.'); maCara(P,I,c); if(I.length>MA_MAX*3) throw new Error('Esa pieza es demasiado grande para convertirla aquí.'); }
+    if(!I.length) throw new Error(curvas?'Ese OBJ lleva superficies curvas, no triángulos: expórtalo como malla desde tu programa.':'Ese OBJ no lleva ninguna pieza.');
+    if(u && u!==1) for(let i=0;i<P.length;i++) P[i]*=u;
+    return {P,I,sinU:!u,notas:[...(color?['Los colores no van en un STL.']:[]),...(curvas?['Las superficies curvas no se traen.']:[])]}; }
+  async function tmfLee(buf){
+    let Z; try{ Z=await zipRead(buf); }catch(e){ throw new Error('Ese 3MF está dañado o no es un 3MF.'); }
+    const nor=p=>{ try{ p=decodeURIComponent(p); }catch(e){} return p.replace(/^\/+/,'').toLowerCase(); }, F=new Map([...Z].map(([k,f])=>[nor(k),f])), lee=async k=>new TextDecoder().decode(await F.get(k)());
+    const RE={}, at=(s,k)=>{ const m=(RE[k]=RE[k]||new RegExp(`(?:^|\\s)(?:[\\w.-]+:)?${k}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`)).exec(s); return m?(m[1]!==undefined?m[1]:m[2]):''; };
+    const mat=s=>{ const m=s.trim().split(/\s+/).map(Number); return m.length===12&&m.every(isFinite)?m:null; };
+    const por=(a,b)=>{ if(!a) return b; if(!b) return a; const o=[]; for(let r=0;r<4;r++) for(let c=0;c<3;c++) o.push(a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c]+(r===3?b[9+c]:0)); return o; };   // primero a, luego b
+    let color=false, saltadas=false; const mods=new Map();
+    const modelo=async k=>{ if(mods.has(k)) return mods.get(k); if(!F.has(k)) throw new Error('Ese 3MF está incompleto: falta una de sus piezas.');
+      const t=(await lee(k)).replace(/<!--[\s\S]*?-->/g,''), M={u:1,O:new Map(),items:[]}, re=/<(\/?)(?:[\w.-]+:)?([\w.-]+)((?:[^<>"']|"[^"]*"|'[^']*')*)>/g; mods.set(k,M); let m, o=null, malla=false;
+      while((m=re.exec(t))){ const n=m[2], s=m[3];
+        if(m[1]){ if(n==='mesh') malla=false; else if(n==='object') o=null; continue; }
+        if(n==='vertex'){ if(malla) o.P.push(+at(s,'x'),+at(s,'y'),+at(s,'z')); }
+        else if(n==='triangle'){ if(malla){ o.I.push(+at(s,'v1'),+at(s,'v2'),+at(s,'v3')); if(!color && /paint_color|mmu_segmentation/.test(s)) color=true; } }
+        else if(n==='object'){ o={P:[],I:[],C:[],tipo:at(s,'type')||'model'}; M.O.set(at(s,'id'),o); if(s.endsWith('/')) o=null; }
+        else if(n==='mesh') malla=!!o&&!s.endsWith('/');
+        else if(n==='component'){ if(o) o.C.push({id:at(s,'objectid'),ruta:at(s,'path'),t:mat(at(s,'transform'))}); }
+        else if(n==='item') M.items.push({id:at(s,'objectid'),ruta:at(s,'path'),t:mat(at(s,'transform')),no:/^(0|false)$/.test(at(s,'printable'))});
+        else if(n==='model') M.u={micron:0.001,centimeter:10,inch:25.4,foot:304.8,meter:1000}[at(s,'unit')]||1;
+        else if(n==='basematerials'||n==='colorgroup'||n==='texture2dgroup') color=true; }
+      return M; };
+    let raiz=''; if(F.has('_rels/.rels')) for(const r of (await lee('_rels/.rels')).match(/<[^>]*Relationship\s[^>]*>/g)||[]) if(/3dmodel$/.test(at(r,'Type'))) raiz=nor(at(r,'Target'));
+    if(!F.has(raiz)) raiz=F.has('3d/3dmodel.model')?'3d/3dmodel.model':[...F.keys()].find(k=>k.endsWith('.model'))||''; if(!raiz) throw new Error('Ese 3MF no lleva ninguna pieza.');
+    const M0=await modelo(raiz), P=[], I=[];
+    const pon=async(k,id,T,prof)=>{ const M=await modelo(k), o=M.O.get(id); if(!o||prof>40) throw new Error('Ese 3MF está dañado: falta una de sus piezas.'); if(o.tipo!=='model'&&o.tipo!=='solidsupport'){ saltadas=true; return; }   // modificadores y soportes
+      if(o.I.length){ const b=P.length/3, n=o.P.length/3; if((I.length+o.I.length)/3>MA_MAX) throw new Error('Esa pieza es demasiado grande para convertirla aquí.');
+        for(let i=0;i<o.P.length;i+=3){ const x=o.P[i], y=o.P[i+1], z=o.P[i+2]; if(T) P.push(x*T[0]+y*T[3]+z*T[6]+T[9],x*T[1]+y*T[4]+z*T[7]+T[10],x*T[2]+y*T[5]+z*T[8]+T[11]); else P.push(x,y,z); }
+        const esp=T && T[0]*(T[4]*T[8]-T[5]*T[7])-T[1]*(T[3]*T[8]-T[5]*T[6])+T[2]*(T[3]*T[7]-T[4]*T[6])<0;   // en espejo: se da la vuelta a los triángulos
+        for(let i=0;i<o.I.length;i+=3){ const a=o.I[i], c=o.I[i+(esp?2:1)], d=o.I[i+(esp?1:2)]; if(!(a>=0&&a<n&&c>=0&&c<n&&d>=0&&d<n)) throw new Error('Ese 3MF está dañado: hay caras que piden puntos que no están.'); I.push(a+b,c+b,d+b); } }
+      for(const c of o.C) await pon(c.ruta?nor(c.ruta):k,c.id,por(c.t,T),prof+1); };
+    const si=M0.items.filter(i=>!i.no), L=si.length?si:M0.items; if(si.length && si.length<M0.items.length) saltadas=true;
+    if(L.length) for(const i of L) await pon(i.ruta?nor(i.ruta):raiz,i.id,i.t,0); else for(const id of M0.O.keys()) await pon(raiz,id,null,0);
+    if(!I.length) throw new Error('Ese 3MF no lleva ninguna pieza (puede que solo tenga lo ya laminado).');
+    if(M0.u!==1) for(let i=0;i<P.length;i++) P[i]*=M0.u;
+    return {P,I,notas:[...(color?['Los colores no van en un STL.']:[]),...(saltadas?['Sin los modificadores, los soportes ni lo marcado para no imprimir.']:[])]}; }
+  function mallaStl(P,I,nombre){
+    const n=I.length/3, b=new ArrayBuffer(84+50*n), v=new DataView(b), h=('Krafsti Studio - '+nombre).slice(0,79); for(let i=0;i<h.length;i++) v.setUint8(i,h.charCodeAt(i)&127); v.setUint32(80,n,true);
+    for(let i=0,o=84;i<I.length;i+=3,o+=50){ const a=I[i]*3, c=I[i+1]*3, d=I[i+2]*3, ux=P[c]-P[a], uy=P[c+1]-P[a+1], uz=P[c+2]-P[a+2], wx=P[d]-P[a], wy=P[d+1]-P[a+1], wz=P[d+2]-P[a+2], x=uy*wz-uz*wy, y=uz*wx-ux*wz, z=ux*wy-uy*wx, l=Math.hypot(x,y,z)||1;
+      v.setFloat32(o,x/l,true); v.setFloat32(o+4,y/l,true); v.setFloat32(o+8,z/l,true); [a,c,d].forEach((q,k)=>{ for(let j=0;j<3;j++) v.setFloat32(o+12+k*12+j*4,P[q+j],true); }); }
+    return new Blob([b],{type:MIME.stl}); }
+  async function mallaVista(P,I){   // la pieza vista desde delante y arriba
+    const S=720, n=P.length/3, X=new Float32Array(n), Y=new Float32Array(n), D=new Float32Array(n), ca=Math.cos(0.6), sa=Math.sin(0.6), ce=Math.cos(0.6), se=Math.sin(0.6); let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+    for(let i=0;i<n;i++){ const a=P[i*3]*ca-P[i*3+1]*sa, b=P[i*3]*sa+P[i*3+1]*ca, z=P[i*3+2]; X[i]=a; Y[i]=-(z*ce+b*se); D[i]=b*ce-z*se; }
+    for(const i of I){ if(X[i]<x0) x0=X[i]; if(X[i]>x1) x1=X[i]; if(Y[i]<y0) y0=Y[i]; if(Y[i]>y1) y1=Y[i]; }
+    const k=(S-40)/(Math.max(x1-x0,y1-y0)||1), dx=(S-(x1-x0)*k)/2-x0*k, dy=(S-(y1-y0)*k)/2-y0*k; for(let i=0;i<n;i++){ X[i]=X[i]*k+dx; Y[i]=Y[i]*k+dy; D[i]*=k; }
+    const zb=new Float32Array(S*S).fill(Infinity), im=new ImageData(S,S), q=im.data;
+    for(let i=0;i<I.length;i+=3){ const a=I[i], b=I[i+1], c=I[i+2], ar=(X[b]-X[a])*(Y[c]-Y[a])-(X[c]-X[a])*(Y[b]-Y[a]); if(!ar) continue;
+      const ux=X[b]-X[a], uy=Y[b]-Y[a], uz=D[b]-D[a], wx=X[c]-X[a], wy=Y[c]-Y[a], wz=D[c]-D[a]; let nx=uy*wz-uz*wy, ny=uz*wx-ux*wz, nz=ux*wy-uy*wx; const l=(nz>0?-1:1)*(Math.hypot(nx,ny,nz)||1), luz=0.36+0.64*Math.max(0,(nx*-0.42+ny*-0.68+nz*-0.6)/l);
+      const px0=Math.max(0,Math.ceil(Math.min(X[a],X[b],X[c]))), px1=Math.min(S-1,Math.floor(Math.max(X[a],X[b],X[c]))), py0=Math.max(0,Math.ceil(Math.min(Y[a],Y[b],Y[c]))), py1=Math.min(S-1,Math.floor(Math.max(Y[a],Y[b],Y[c])));
+      for(let y=py0;y<=py1;y++) for(let x=px0;x<=px1;x++){ const v=((x-X[a])*(Y[c]-Y[a])-(X[c]-X[a])*(y-Y[a]))/ar, w=((X[b]-X[a])*(y-Y[a])-(x-X[a])*(Y[b]-Y[a]))/ar; if(v<-1e-4||w<-1e-4||v+w>1.0001) continue; const z=D[a]+v*uz+w*wz, p=y*S+x; if(z>=zb[p]) continue; zb[p]=z; q[p*4]=232*luz; q[p*4+1]=150*luz; q[p*4+2]=84*luz; q[p*4+3]=255; } }
+    const cv=document.createElement('canvas'); cv.width=cv.height=S; cv.getContext('2d').putImageData(im,0,0); return cvBlob(cvEscala(cv,0.5),'image/png'); }
+  async function cvMalla(it,o){
+    const b=await it.file.arrayBuffer(), M=/\.3mf$/i.test(it.file.name) ? await tmfLee(b) : objLee(new Uint8Array(b),o.objU), {P,I}=M, lo=[Infinity,Infinity,Infinity], hi=[-Infinity,-Infinity,-Infinity];
+    for(const i of I) for(let j=0;j<3;j++){ const v=P[i*3+j]; if(!isFinite(v)) throw new Error('Ese archivo está dañado: tiene medidas que no son números.'); if(v<lo[j]) lo[j]=v; if(v>hi[j]) hi[j]=v; }
+    const mm=v=>(Math.round(v*100)/100).toString().replace('.',','), n=I.length/3;
+    return {blob:mallaStl(P,I,it.base),prev:await mallaVista(P,I),med:`${mm(hi[0]-lo[0])} × ${mm(hi[1]-lo[1])} × ${mm(hi[2]-lo[2])} mm · ${n.toLocaleString('es')} triángulos`,extra:(M.sinU?' · no dice las unidades: tomado como mm':'')+(M.notas.length?' · '+M.notas.join(' '):''),name:it.base+'.stl'}; }
+
   // ---------- Convertir formato (1.72: HEIC, PDF, TIFF, BMP, GIF, ICO, peso máximo, .zip) ----------
   // cvUna(it,o) convierte un archivo con unas opciones (las de la pestaña, cvOpc(), o las del asistente). Nada sale del ordenador.
   const CV={ items:[], seq:0 };
   const cfmt=()=>document.querySelector('input[name=cfmt]:checked').value;
-  const MIME={png:'image/png',jpg:'image/jpeg',webp:'image/webp',pdf:'application/pdf',tiff:'image/tiff',bmp:'image/bmp',gif:'image/gif',ico:'image/x-icon',svg:'image/svg+xml',dxf:'image/vnd.dxf'};
+  const MIME={png:'image/png',jpg:'image/jpeg',webp:'image/webp',pdf:'application/pdf',tiff:'image/tiff',bmp:'image/bmp',gif:'image/gif',ico:'image/x-icon',svg:'image/svg+xml',dxf:'image/vnd.dxf',stl:'model/stl'};
   const CV_SINALFA=['jpg','pdf','bmp'], CV_CALIDAD=['jpg','webp','pdf'];
   function cToast(t){ $('cToast').textContent=t; clearTimeout(cToast._t); cToast._t=setTimeout(()=>$('cToast').textContent='',6000); }
   const fmtKB=b=> b>1048576 ? (b/1048576).toFixed(1).replace('.',',')+' MB' : Math.max(1,Math.round(b/1024))+' KB';
@@ -5235,7 +5313,7 @@ window.krAsk=function(msg,o){ o=o||{};
       if(p.vec) obj(n+2,()=>put('null')); else obj(n+2,()=>{ put(`<< /Type /XObject /Subtype /Image /Width ${p.W} /Height ${p.H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`); put(j); put('\nendstream'); }); }
     const T=4+P.length*3, x=len; put(`xref\n0 ${T}\n0000000000 65535 f \n`); for(let i=1;i<T;i++) put(String(offs[i]).padStart(10,'0')+' 00000 n \n'); put(`trailer\n<< /Size ${T} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${x}\n%%EOF\n`); return new Blob(parts,{type:MIME.pdf}); }
 
-  const cvOpc=()=>({fmt:cfmt(),max:parseInt($('cMaxW').value)||0,dpi:+$('cDpi').value,ppp:Math.max(0,Math.min(2400,parseInt($('cPpp').value)||0)),trans:$('cTrans').checked,bg:$('cBg').value,q:+$('cQ').value/100,peso:(parseFloat(String($('cPeso').value).replace(',','.'))||0)*1048576,dxfU:+$('cDxfU').value||0,uno:$('cUno').checked,hoja:$('cHoja').value});
+  const cvOpc=()=>({fmt:cfmt(),max:parseInt($('cMaxW').value)||0,dpi:+$('cDpi').value,ppp:Math.max(0,Math.min(2400,parseInt($('cPpp').value)||0)),trans:$('cTrans').checked,bg:$('cBg').value,q:+$('cQ').value/100,peso:(parseFloat(String($('cPeso').value).replace(',','.'))||0)*1048576,dxfU:+$('cDxfU').value||0,objU:+$('cDxfU').value||0,uno:$('cUno').checked,hoja:$('cHoja').value});
   const cvBlob=(cv,t,q)=>new Promise(ok=>cv.toBlob(ok,t,q));
   const cvEscala=(cv,k)=>{ const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(cv.width*k)); c.height=Math.max(1,Math.round(cv.height*k)); const g=c.getContext('2d'); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage(cv,0,0,c.width,c.height); return c; };
   async function cvPesa(cv,tipo,q,lim){   // JPG o WEBP que no pase de lim bytes: primero baja la calidad; si no basta, el tamaño
@@ -5244,6 +5322,8 @@ window.krAsk=function(msg,o){ o=o||{};
     return {b:await cvBlob(cv,tipo,0.55),cv}; }
 
   async function cvUna(it,o){
+    if(it.malla){ if(o.fmt!=='stl') throw new Error('Una pieza 3D (OBJ o 3MF) solo pasa a STL.'); return cvMalla(it,o); }   // (1.77)
+    if(o.fmt==='stl') throw new Error('A STL solo pasan las piezas 3D (OBJ y 3MF). Para darle grosor a un dibujo: ábrelo en Componer y ve a Exportar › Impresora 3D.');
     const nDxf=cvDxf(it,o.dxfU); let nVec='';
     if(o.fmt==='svg'||o.fmt==='dxf'||(o.fmt==='pdf'&&it.isSvg)){   // (1.73) salida vectorial
       const V=await cvVec(it), mm=v=>(Math.round(v*10)/10).toString().replace('.',',');
@@ -5296,8 +5376,9 @@ window.krAsk=function(msg,o){ o=o||{};
     const inf=card.querySelector('.cinfo'), antes=!it.pdf && it.out && !pdf ? fmtKB(it.file.size)+' → ' : ''; inf.className='cinfo'+(it.err?' err':'');
     inf.textContent= it.err ? it.err : it.out ? `${it.out.med||`${it.out.W} × ${it.out.H} px`} · ${antes}${fmtKB(it.out.blob.size)}${it.out.extra}` : 'Convirtiendo…';
     const [b,up,dn]=card.querySelectorAll('.cact button'); b.disabled=!it.out; b.hidden=pdf; up.hidden=dn.hidden=!pdf; up.disabled=k<1; dn.disabled=k>=CV.items.length-1; }
+  function cvUnidades(){ const d=CV.items.some(i=>i.dxf!==undefined), b=CV.items.some(i=>i.malla&&/\.obj$/i.test(i.file.name)); $('cDxfWrap').hidden=!d&&!b; $('cDxfWrap').querySelector('label').textContent='Unidades del '+(d&&b?'DXF y del OBJ':b?'OBJ':'DXF'); }
   function renderConvList(){
-    const list=$('cList'); $('cDxfWrap').hidden=!CV.items.some(i=>i.dxf!==undefined);
+    const list=$('cList'); cvUnidades();
     CV.items.forEach(it=>{ if(it.card) return; const card=it.card=document.createElement('div'); card.className='citem'; card.innerHTML='<div class="cthumb"></div><div class="cmeta"><div class="cname"></div><div class="cinfo"></div></div><div class="cact"><button>Exportar</button><button title="Ponerla antes" aria-label="Ponerla antes">←</button><button title="Ponerla después" aria-label="Ponerla después">→</button><button class="rm">Quitar</button></div>';
       const [b,up,dn,rm]=card.querySelectorAll('.cact button'), mueve=d=>{ const i=CV.items.indexOf(it), j=i+d; if(j<0||j>=CV.items.length) return; CV.items.splice(i,1); CV.items.splice(j,0,it); renderConvList(); };
       b.addEventListener('click',()=>saveFile(it.out.name,it.out.blob,it.out.blob.type,cToast)); up.addEventListener('click',()=>mueve(-1)); dn.addEventListener('click',()=>mueve(1)); rm.setAttribute('aria-label','Quitar '+it.file.name);
@@ -5317,10 +5398,14 @@ window.krAsk=function(msg,o){ o=o||{};
           const D=await ivPdfOpen(await f.arrayBuffer()), n=D.pdf.numPages, p= n>1 ? await ivPdfPick(D,f.name,'imagen',true) : {pags:[1]}; if(!p){ cToast('No se trajo nada del PDF.'); continue; }
           p.pags.forEach(k=>CV.items.push({id:++CV.seq,file:f,pdf:D,pag:k,base:n>1?`${base}_pag${String(k).padStart(String(n).length,'0')}`:base}));
         }catch(e){ cToast(`«${f.name}»: `+(e.message||e)); } continue; }
+      if(esMalla(f)){ CV.items.push({id:++CV.seq,file:f,base,malla:true}); continue; }   // (1.77)
       if(/\.dwg$/i.test(f.name)){ cToast('Los DWG no se pueden leer: en tu programa de CAD, guárdalo como DXF.'); continue; }
       if(!isSvg && !isDxf && !heic && !f.type.startsWith('image/')){ cToast(`«${f.name}» no es de un tipo que sepa convertir.`); continue; }
       if(heic && !esPsd(f) && !(await window.krHEIC.listo())){ try{ if(!(await krAsk('Para abrir las fotos de iPhone (HEIC) hace falta descargar una vez un lector (1,5 MB). Después funciona sin internet, y tus fotos no salen de este ordenador. ¿Descargarlo ahora?',{ok:'Descargar',no:'Ahora no'}))) continue; cToast('Descargando el lector de fotos HEIC…'); await window.krHEIC.descargar(); cToast(''); }catch(e){ cToast(e.message||String(e)); continue; } }
       const it={id:++CV.seq,file:f,isSvg,heic,base}; if(isSvg) it.text=await f.text(); if(isDxf) it.dxf=await dxfTexto(f); CV.items.push(it); }
+    // (1.77) si solo hay piezas 3D, se pasa solo a STL; al volver a otros archivos, al formato de antes
+    const mal=CV.items.filter(i=>i.malla).length; if(mal && mal===CV.items.length && cfmt()!=='stl'){ CV.antes=cfmt(); $('cf-stl').checked=true; syncConv(); reconvertAll(); return; }
+    if(!mal && CV.antes && cfmt()==='stl'){ $('cf-'+CV.antes).checked=true; CV.antes=null; syncConv(); reconvertAll(); return; }
     reconvertAll(true); }
   window.__convAdd=convAdd;
   const cDrop=$('cDrop');
@@ -5359,14 +5444,15 @@ window.krAsk=function(msg,o){ o=o||{};
                    gif:'Para dibujos y logos sencillos: solo 256 colores. En fotos se nota.',
                    svg:'Dibujo por líneas, para la láser, Inkscape o Illustrator. Acepta DXF, PDF, AI y SVG; las fotos van en Vectorizar.',
                    dxf:'Para láser, CNC y programas de plano (AutoCAD, Fusion). En milímetros, con curvas de verdad y una capa por color.',
+                   stl:'Pieza para la impresora 3D. Acepta OBJ y 3MF; sale en milímetros y sin colores.',
                    ico:'Icono de Windows o de una página web (favicon): lleva dentro seis tamaños, de 16 a 256 px.' };
   function syncConv(){
     const f=cfmt(); $('cFmtHint').textContent=fmtHints[f];
     $('cTransWrap').hidden=CV_SINALFA.includes(f); $('cBgWrap').hidden=!CV_SINALFA.includes(f) && $('cTrans').checked;
-    $('cQWrap').hidden=!CV_CALIDAD.includes(f); $('cPesoWrap').hidden=!['jpg','webp'].includes(f); $('cPdfWrap').hidden=f!=='pdf'; const v=f==='svg'||f==='dxf'; $('cPppWrap').hidden=v||['pdf','gif','ico','webp'].includes(f); $('cTamSec').hidden=$('cFonSec').hidden=v; $('cDxfWrap').hidden=!CV.items.some(i=>i.dxf!==undefined); }
-  const cvPon=(f,o)=>{ $('cf-'+f).checked=true; $('cMaxW').value=o.max||''; $('cPeso').value=o.peso||''; $('cPpp').value=''; $('cQ').value=o.q||92; $('cQOut').textContent=$('cQ').value; if(o.dpi){ $('cDpi').value=o.dpi; $('cDpiOut').textContent=o.dpi+' ppp'; } if(o.uno!==undefined) $('cUno').checked=o.uno; syncConv(); reconvertAll(); };
-  document.querySelectorAll('[data-cv]').forEach(b=>b.addEventListener('click',()=>{ ({iphone:()=>cvPon('jpg',{}),ligera:()=>cvPon('jpg',{max:2048,peso:1,q:85}),unpdf:()=>cvPon('pdf',{uno:true}),paginas:()=>cvPon('jpg',{dpi:198}),dxfsvg:()=>cvPon('svg',{}),svgdxf:()=>cvPon('dxf',{})})[b.dataset.cv](); if(!CV.items.length) $('cFile').click(); }));
-  document.querySelectorAll('input[name=cfmt]').forEach(r=>r.addEventListener('change',()=>{ syncConv(); reconvertAll(); }));
+    $('cQWrap').hidden=!CV_CALIDAD.includes(f); $('cPesoWrap').hidden=!['jpg','webp'].includes(f); $('cPdfWrap').hidden=f!=='pdf'; const v=['svg','dxf','stl'].includes(f); $('cPppWrap').hidden=v||['pdf','gif','ico','webp'].includes(f); $('cTamSec').hidden=$('cFonSec').hidden=v; cvUnidades(); }
+  const cvPon=(f,o)=>{ CV.antes=null; $('cf-'+f).checked=true; $('cMaxW').value=o.max||''; $('cPeso').value=o.peso||''; $('cPpp').value=''; $('cQ').value=o.q||92; $('cQOut').textContent=$('cQ').value; if(o.dpi){ $('cDpi').value=o.dpi; $('cDpiOut').textContent=o.dpi+' ppp'; } if(o.uno!==undefined) $('cUno').checked=o.uno; syncConv(); reconvertAll(); };
+  document.querySelectorAll('[data-cv]').forEach(b=>b.addEventListener('click',()=>{ ({iphone:()=>cvPon('jpg',{}),ligera:()=>cvPon('jpg',{max:2048,peso:1,q:85}),unpdf:()=>cvPon('pdf',{uno:true}),paginas:()=>cvPon('jpg',{dpi:198}),dxfsvg:()=>cvPon('svg',{}),svgdxf:()=>cvPon('dxf',{}),stl:()=>cvPon('stl',{})})[b.dataset.cv](); if(!CV.items.length) $('cFile').click(); }));
+  document.querySelectorAll('input[name=cfmt]').forEach(r=>r.addEventListener('change',()=>{ CV.antes=null; syncConv(); reconvertAll(); }));
   $('cTrans').addEventListener('change',()=>{ syncConv(); reconvertAll(); });
   ['cBg','cMaxW','cPeso','cPpp'].forEach(i=>$(i).addEventListener('input',reconvertAll));
   $('cUno').addEventListener('change',reconvertAll); $('cDxfU').addEventListener('change',reconvertAll); $('cHoja').addEventListener('change',reconvertAll);
@@ -12243,10 +12329,12 @@ window.krAsk=function(msg,o){ o=o||{};
     const u=new Uint8Array(buf), v=new DataView(buf); let e=-1;
     for(let i=u.length-22;i>=Math.max(0,u.length-66000);i--) if(v.getUint32(i,true)===0x06054b50){ e=i; break; }
     if(e<0) throw new Error('Ese .zip está dañado o no es un .zip.');
-    const n=v.getUint16(e+10,true); let p=v.getUint32(e+16,true); const out=new Map(), dec=new TextDecoder();
+    let n=v.getUint16(e+10,true), p=v.getUint32(e+16,true); const out=new Map(), dec=new TextDecoder(), g64=q=>Number(v.getBigUint64(q,true));
+    if((n===0xFFFF||p===0xFFFFFFFF) && e>=20 && v.getUint32(e-20,true)===0x07064b50){ const z=g64(e-12); n=g64(z+32); p=g64(z+48); }   // (1.77) zip64
     for(let k=0;k<n;k++){
       if(v.getUint32(p,true)!==0x02014b50) throw new Error('Ese .zip está dañado.');
-      const meth=v.getUint16(p+10,true), csz=v.getUint32(p+20,true), nl=v.getUint16(p+28,true), xl=v.getUint16(p+30,true), cl=v.getUint16(p+32,true), lo=v.getUint32(p+42,true);
+      const meth=v.getUint16(p+10,true), nl=v.getUint16(p+28,true), xl=v.getUint16(p+30,true), cl=v.getUint16(p+32,true); let csz=v.getUint32(p+20,true), lo=v.getUint32(p+42,true);
+      for(let x=p+46+nl, fx=x+xl;x+4<=fx;x+=4+v.getUint16(x+2,true)) if(v.getUint16(x,true)===1){ let q=x+4; if(v.getUint32(p+24,true)===0xFFFFFFFF) q+=8; if(csz===0xFFFFFFFF){ csz=g64(q); q+=8; } if(lo===0xFFFFFFFF) lo=g64(q); }
       const name=dec.decode(u.subarray(p+46,p+46+nl)); p+=46+nl+xl+cl;
       if(name.endsWith('/')) continue;
       const ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true), raw=u.subarray(ds,ds+csz);
@@ -12843,15 +12931,16 @@ window.krAsk=function(msg,o){ o=o||{};
       const L=ivColoca(sv,base,'',nm,ex); return $('edToast').textContent+` Ids: ${L.slice(0,40).map(x=>x.id).join(', ')}${L.length>40?'…':''}.`+av; }catch(e){ throw mcpErr(e.message||String(e)); } };
   MCP.convertir_archivos=async a=>{
     const A=mcpApp(), R=Array.isArray(a.rutas)?a.rutas.map(String):[], fmt={jpeg:'jpg',tif:'tiff'}[a.formato]||a.formato; if(!R.length) throw mcpErr('Falta «rutas»: la lista de archivos.'); if(R.length>200) throw mcpErr('Como mucho, 200 archivos de una vez.'); if(!MIME[fmt]) throw mcpErr('«formato» tiene que ser '+Object.keys(MIME).join(', ')+'.');
-    const o={auto:true,fmt,max:mcpNum(a,'lado_max_px',16,16000)||0,dpi:mcpNum(a,'ppp_de_pdf_y_svg',36,1200)||300,ppp:mcpNum(a,'ppp',1,2400)||0,trans:true,bg:a.fondo!==undefined?mcpCol(a,'fondo'):'#ffffff',q:(mcpNum(a,'calidad',10,100)||92)/100,peso:(mcpNum(a,'peso_max_mb',0.02,500)||0)*1048576,uno:a.un_solo_pdf!==false,hoja:a.hoja||'foto',dxfU:{mm:1,cm:10,pulgadas:25.4}[a.unidades_dxf]||0};
+    const o={auto:true,fmt,max:mcpNum(a,'lado_max_px',16,16000)||0,dpi:mcpNum(a,'ppp_de_pdf_y_svg',36,1200)||300,ppp:mcpNum(a,'ppp',1,2400)||0,trans:true,bg:a.fondo!==undefined?mcpCol(a,'fondo'):'#ffffff',q:(mcpNum(a,'calidad',10,100)||92)/100,peso:(mcpNum(a,'peso_max_mb',0.02,500)||0)*1048576,uno:a.un_solo_pdf!==false,hoja:a.hoja||'foto',dxfU:{mm:1,cm:10,pulgadas:25.4}[a.unidades_dxf]||0,objU:{mm:1,cm:10,m:1000,pulgadas:25.4}[a.unidades_obj]||0};
     if(!['foto','carta','a4'].includes(o.hoja)) throw mcpErr('«hoja» tiene que ser foto, carta o a4.');
     const dir=String(a.carpeta||A.parent(R[0])), L=[], mal=[], abiertos=[], hechos=[], avisos=[], hay=async p=>{ try{ await A.inv('info_archivo',{ruta:p}); return true; }catch(e){ return false; } };
     const guarda=async(nombre,b)=>{ let p=A.join(dir,nombre), k=2; while(await hay(p)) p=A.join(dir,nombre.replace(/(\.[^.]+)$/,` (${k++})$1`)); await A.writePath(p,b); hechos.push(`${p} (${fmtKB(b.size)})`); };   // nunca pisa un archivo que ya existe
     try{ for(const r of R){ const nm=r.split(/[\\/]/).pop(), base=nm.replace(/\.[^.]+$/,'')||'imagen'; edToast(`Asistente: convirtiendo «${nm}»…`);
         try{ const b=await A.readPath(r), f=new File([b],nm,{type:b.type||''}), it=[];
           if(esPdf(f)){ const D=await ivPdfOpen(await f.arrayBuffer()); abiertos.push(D); const n=D.pdf.numPages, P=Array.isArray(a.paginas)&&a.paginas.length ? a.paginas.map(Number).filter(k=>k>=1&&k<=n) : Array.from({length:n},(_,i)=>i+1); if(!P.length) throw new Error(`solo tiene ${n} páginas`); if(P.length>300) throw new Error('son más de 300 páginas: di cuáles en «paginas»'); P.forEach(k=>it.push({file:f,pdf:D,pag:k,base:n>1?`${base}_pag${String(k).padStart(String(n).length,'0')}`:base})); }
+          else if(esMalla(f)) it.push({file:f,base,malla:true});
           else it.push({file:f,...(/\.dxf$/i.test(nm)?{dxf:await dxfTexto(f)}:{}),isSvg:/\.svg$/i.test(nm),text:/\.svg$/i.test(nm)?await f.text():'',heic:esHeic(f),base});
-          for(const x of it){ const q=await cvUna(x,o); if(fmt==='pdf'&&o.uno) L.push({...q,base}); else await guarda(q.name,q.blob); if(x.gps) o.gps=(o.gps||0)+1; if(/unidades|textos|imagen|se traj|se traen/.test(q.extra)) avisos.push(nm+': '+q.extra.replace(/^ · /,'')); }
+          for(const x of it){ const q=await cvUna(x,o); if(fmt==='pdf'&&o.uno) L.push({...q,base}); else await guarda(q.name,q.blob); if(x.gps) o.gps=(o.gps||0)+1; if(x.malla) avisos.push(`${nm}: ${q.med}${q.extra}`); else if(/unidades|textos|imagen|se traj|se traen/.test(q.extra)) avisos.push(nm+': '+q.extra.replace(/^ · /,'')); }
         }catch(e){ mal.push(`${nm}: ${e.message||e}`); } }
       if(L.length) await guarda((a.nombre_pdf?String(a.nombre_pdf).replace(/\.pdf$/i,'').replace(/[\\/:*?"<>|]/g,'_'):L[0].base)+'.pdf',await cvPdf(L,o.hoja,L[0].base));
     } finally { abiertos.forEach(D=>{ try{ D.pdf.destroy(); if(D.pinta) D.pinta.then(p=>p.destroy()).catch(()=>{}); }catch(e){} }); }
@@ -13274,7 +13363,7 @@ window.krAsk=function(msg,o){ o=o||{};
       if(!W.length) throw mcpErr('Di qué buscar con alguna palabra más concreta (por ejemplo «fondo», «llavero», «láser»).');
       const stem=w=>w.length>5 ? w.slice(0,-2) : w.length>4 ? w.slice(0,-1) : w;
       // cómo lo dice la gente → cómo lo dice la Guía
-      const SIN={psd:['photoshop'],photoshop:['photoshop'],photopea:['photoshop'],gimp:['photoshop'],krita:['photoshop'],dxf:['dxf'],autocad:['dxf'],fusion:['dxf'],cnc:['dxf'],plano:['dxf','plano'],illustr:['illustrator'],heic:['iphone','heic'],iphone:['iphone','heic'],convert:['convertir'],pdf:['pdf'],liger:['ligera'],pesa:['ligera','peso'],gps:['ubicacion'],ubicac:['ubicacion'],pagin:['pdf','pagina'],calc:['calcar','50'],tema:['personalizar','colores'],oscur:['personalizar','colores'],firma:['personalizar','firma'],copyright:['firma'],autor:['firma'],patron:['patrones','rejilla'],repet:['patrones','repetir'],repit:['patrones','repetir'],rejill:['patrones','rejilla'],malla:['mallas','agujeros'],panal:['patrones','mallas'],roset:['patrones','circulo'],rompecab:['rompecabezas'],puzz:['rompecabezas'],puzl:['rompecabezas'],medid:['cotas','medidas','exactas'],agujer:['cotas','agujeros'],centr:['cotas','centrar'],punt:['puntos','varios'],vari:['varios','puntos'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
+      const SIN={blender:['obj'],psd:['photoshop'],photoshop:['photoshop'],photopea:['photoshop'],gimp:['photoshop'],krita:['photoshop'],dxf:['dxf'],autocad:['dxf'],fusion:['dxf'],cnc:['dxf'],plano:['dxf','plano'],illustr:['illustrator'],heic:['iphone','heic'],iphone:['iphone','heic'],convert:['convertir'],pdf:['pdf'],liger:['ligera'],pesa:['ligera','peso'],gps:['ubicacion'],ubicac:['ubicacion'],pagin:['pdf','pagina'],calc:['calcar','50'],tema:['personalizar','colores'],oscur:['personalizar','colores'],firma:['personalizar','firma'],copyright:['firma'],autor:['firma'],patron:['patrones','rejilla'],repet:['patrones','repetir'],repit:['patrones','repetir'],rejill:['patrones','rejilla'],malla:['mallas','agujeros'],panal:['patrones','mallas'],roset:['patrones','circulo'],rompecab:['rompecabezas'],puzz:['rompecabezas'],puzl:['rompecabezas'],medid:['cotas','medidas','exactas'],agujer:['cotas','agujeros'],centr:['cotas','centrar'],punt:['puntos','varios'],vari:['varios','puntos'],cota:['cotas','medidas'],exact:['cotas','medidas'],fusion:['cotas'],boceto:['cotas'],milimetr:['cotas','medidas'],diametr:['cotas'],lado:['cotas'],papel:['pegatina','pieza'],recort:['objeto','fondo','tocando','lienzo'],borr:['quitar','fondo','mancha'],quit:['fondo','objeto'],fondo:['quitar'],foto:['imagen'],imag:['foto'],
         laser:['corte','lightburn','vectoriz'],cort:['laser','corte'],grab:['laser','lineas','vectoriz'],dibuj:['lineas','vectoriz'],lapiz:['lineas'],
         impres:['eufymake','imprimir'],eufy:['eufymake','imprimir'],uv:['eufymake','imprimir'],'3d':['stl','3mf','impresora'],filament:['3mf','colores'],bambu:['3mf'],
         letra:['texto','fuente'],nombr:['texto','nombres'],tarta:['topper'],pastel:['topper'],boda:['topper','tema'],navidad:['adorno','tema'],
@@ -14833,6 +14922,10 @@ ksExtras169Init();
       {el:'[data-cv=svgdxf]', tx:'Para <b>DXF</b> (AutoCAD, Fusion, CNC), pulsa este. Sale en milímetros, con arcos de verdad y una capa por color.'},
       {el:'#cDxfU', miss:'Las unidades se eligen cuando hay un DXF en la lista.', tx:'Mira la <b>medida</b> en la ficha. Si un DXF sale enorme o diminuto, cambia aquí sus <b>unidades</b>: muchos vienen en pulgadas sin decirlo.'},
       {el:'#cf-pdf', miss:'PDF está en «Convertir a».', tx:'De <b>SVG a PDF</b> para la imprenta: elige PDF. Las líneas quedan nítidas a cualquier tamaño. Una foto no se vuelve dibujo aquí: para eso está <b>Vectorizar</b>.'}]},
+    {t:'Pieza 3D: de OBJ o 3MF a STL', d:'Convertir: para los programas de impresora 3D que solo abren STL', s:[
+      {el:'[data-cv=stl]', go:['#tabConv'], tx:'Arrastra el <b>OBJ</b> o el <b>3MF</b> (uno o varios) y pulsa este botón. Sale un <b>STL</b> en milímetros, con todas las piezas en su sitio. Vale para lo de Blender, Bambu Studio u OrcaSlicer.'},
+      {el:'#cDxfU', miss:'Las unidades se eligen cuando hay un OBJ en la lista.', tx:'Mira la <b>medida</b> en la ficha. Los OBJ no dicen sus unidades: si sale enorme o diminuta, cámbialas aquí (los de Blender suelen venir en <b>metros</b>).'},
+      {el:'#cAll', tx:'<b>Exportar</b> lo guarda. El STL no lleva colores: si los necesitas, usa el 3MF original.'}]},
     {t:'Traer un plano DXF, o sacar el diseño en DXF', d:'Componer: abrir planos de AutoCAD o Fusion y exportar los contornos', s:[
       {el:'#edImpVec', go:['#tabEd','#edPTabs [data-pane=add]'], tx:'Pulsa <b>Importar dibujo</b> y elige el DXF (o arrástralo). Las líneas que se tocan se unen en un solo contorno. Si no dice sus unidades, te pregunta cuánto mide.'},
       {el:'#edDxf', go:['#edPTabs [data-pane=save]'], tx:'Para sacarlo: <b>Exportar › DXF</b>. Lleva solo los contornos, en milímetros; las letras también salen como contornos.'}]},

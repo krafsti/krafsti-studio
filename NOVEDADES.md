@@ -1,5 +1,9 @@
 # Novedades de Krafsti Studio
 
+## 1.77 — 2026-12-23
+- **Convertir piezas 3D: OBJ y 3MF a STL.** Una o muchas a la vez, en milímetros, con la medida y una vista de la pieza en su ficha. Entiende los 3MF de Bambu Studio y OrcaSlicer, con cada pieza en su sitio. Si un OBJ viene en metros o pulgadas, se elige ahí mismo.
+- **Asistentes de IA:** `convertir_archivos` también pasa a STL.
+
 ## 1.76 — 2026-12-23
 - **Pegatinas con el contorno más suave.** El recorte sale sin dientes ni picos, con la línea oscura y el borde blanco redondeados. El control nuevo «Contorno más suave» dice cuánto.
 - **«Llevar a Componer con su corte ✂»:** la pegatina llega a Componer con su línea de corte ya puesta, lista para la láser y la eufyMake.

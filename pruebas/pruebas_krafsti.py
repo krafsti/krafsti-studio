@@ -2008,6 +2008,53 @@ async def main():
         check('(1.70) el asistente: crear_patron hace mallas y rompecabezas para la impresora 3D, y la Guía lo explica', r['n'] > 10 and r['t'] == 4 and r['piezas'] == 12 and r['e'] and 'Rompecabezas' in r['g'], r)
         await clear()
 
+        # ---------- (1.77) piezas 3D: OBJ y 3MF a STL ----------
+        print('Piezas 3D a STL'); import struct as _st
+        def lee_stl(b):   # medidas, volumen y si está cerrada (cada arista, una vez en cada sentido)
+            n = _st.unpack('<I', b[80:84])[0]; assert len(b) == 84 + 50 * n; E = {}; vol = 0; Q = []
+            for i in range(n):
+                f = _st.unpack('<12f', b[84 + 50 * i:132 + 50 * i]); t = [tuple(round(v, 3) for v in f[k:k + 3]) for k in (3, 6, 9)]; Q += t; a, c, d = t
+                vol += (a[0] * (c[1] * d[2] - c[2] * d[1]) - a[1] * (c[0] * d[2] - c[2] * d[0]) + a[2] * (c[0] * d[1] - c[1] * d[0])) / 6
+                for u, v in ((a, c), (c, d), (d, a)): E[(u, v)] = E.get((u, v), 0) + 1
+            return {'n': n, 'lo': [round(min(q[k] for q in Q), 2) for k in range(3)], 'hi': [round(max(q[k] for q in Q), 2) for k in range(3)], 'vol': round(vol, 1), 'cerrada': all(E.get((v, u), 0) == c for (u, v), c in E.items())}
+        # una L de 30 x 20 x 10 (cara hueca de 6 puntos), con índices negativos, normales y color; volumen 4000
+        L6 = [(0, 0), (30, 0), (30, 10), (10, 10), (10, 20), (0, 20)]
+        OBJ = '# prueba\r\nmtllib a.mtl\r\no L\r\n' + ''.join(f'v {x} {y} {z}\r\n' for z in (0, 10) for x, y in L6) + 'vn 0 0 1\r\nusemtl rojo\r\nf 7//1 8//1 9//1 10//1 \\\r\n11//1 12//1\r\nf -7 -8 -9 -10 -11 -12\r\n' + ''.join(f'f {i + 1} {(i + 1) % 6 + 1} {(i + 1) % 6 + 7} {i + 7}\r\n' for i in range(6))
+        CUBO = [(x, y, z) for z in (0, 1) for y in (0, 1) for x in (0, 1)]; CT = [(0, 2, 1), (1, 2, 3), (4, 5, 6), (5, 7, 6), (0, 1, 4), (1, 5, 4), (2, 6, 3), (3, 6, 7), (0, 4, 2), (2, 4, 6), (1, 3, 5), (3, 7, 5)]
+        malla = '<mesh><vertices>' + ''.join(f'<vertex x="{x}" y="{y}" z="{z}"/>' for x, y, z in CUBO) + '</vertices><triangles>' + ''.join(f'<triangle v1="{a}" v2="{b_}" v3="{c}"/>' for a, b_, c in CT) + '</triangles></mesh>'
+        def m3f(zip64=False, unidad='inch'):   # como los de Bambu: la malla en otro archivo, un modificador, una pieza en espejo y otra que no se imprime
+            o = _io2.BytesIO(); z = _zip.ZipFile(o, 'w', _zip.ZIP_DEFLATED); NS = 'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06"'
+            A = {'_rels/.rels': '<Relationships xmlns="x"><Relationship Target="/3D/3dmodel.model" Id="r" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>',
+                 '3D/3dmodel.model': f'<?xml version="1.0"?><model unit="{unidad}" {NS}><metadata name="T">a &gt; b\'s</metadata><resources><object id="9" type="model"><components><component p:path="/3D/Objects/pieza_1.model" objectid="1" transform="2 0 0 0 1 0 0 0 1 0 0 0"/><component p:path="/3D/Objects/pieza_1.model" objectid="2"/></components></object></resources><build><item objectid="9"/><item objectid="9" transform="-1 0 0 0 1 0 0 0 1 10 0 0"/><item objectid="9" printable="0" transform="1 0 0 0 1 0 0 0 1 500 0 0"/></build></model>',
+                 '3D/Objects/pieza_1.model': f'<model unit="{unidad}" {NS}><!-- <vertex x="9" --><resources><object id="1" type="model">{malla}</object><object id="2" type="other">{malla}</object></resources></model>'}
+            for k, v in A.items():
+                with z.open(k, 'w', force_zip64=zip64) as f: f.write(v.encode())
+            z.close(); return o.getvalue()
+        def z64(b):   # el mismo .zip, con el índice en zip64 (como los que escribe lib3mf)
+            e = b.rfind(b'PK\x05\x06'); n, tam, ini = _st.unpack('<HII', b[e + 10:e + 20]); cd = b''; p_ = ini
+            for _ in range(n):
+                cs, us, nl, xl, cl = *_st.unpack('<II', b[p_ + 20:p_ + 28]), *_st.unpack('<HHH', b[p_ + 28:p_ + 34]); lo = _st.unpack('<I', b[p_ + 42:p_ + 46])[0]
+                ex = _st.pack('<HHQQQ', 1, 24, us, cs, lo); cd += b[p_:p_ + 20] + b'\xff' * 8 + _st.pack('<HHH', nl, len(ex), 0) + b[p_ + 34:p_ + 42] + b'\xff' * 4 + b[p_ + 46:p_ + 46 + nl] + ex; p_ += 46 + nl + xl + cl
+            f = ini + len(cd); return b[:ini] + cd + b'PK\x06\x06' + _st.pack('<QHHIIQQQQ', 44, 45, 45, 0, 0, n, n, len(cd), ini) + b'PK\x06\x07' + _st.pack('<IQI', 0, f, 1) + b'PK\x05\x06' + _st.pack('<HHHHIIH', 0, 0, 0xffff, 0xffff, 0xffffffff, 0xffffffff, 0)
+        arch = lambda n, d: {'name': n, 'mimeType': '', 'buffer': d if isinstance(d, bytes) else d.encode()}
+        await clear(); await pg.click('#tabConv'); (await pg.is_enabled('#cClear')) and await pg.click('#cClear'); await pg.click('label[for=cf-png]')
+        await pg.set_input_files('#cFile', files=[arch('ele.obj', OBJ), arch('bambu.3mf', m3f()), arch('lib.3mf', z64(m3f(unidad='millimeter')))]); await espera(); await shot('177_piezas_a_stl')
+        r = await ev("()=>[document.querySelector('input[name=cfmt]:checked').value,__T.CV.items.map(i=>i.err||[i.out.name,i.out.med,i.out.extra]),document.querySelector('#cDxfWrap label').textContent,document.getElementById('cDxfWrap').hidden,document.getElementById('cTamSec').hidden]"); S3 = [lee_stl(await sal(k)) for k in range(3)]
+        check('(1.77) OBJ a STL: cambia solo a STL, cara hueca bien, cerrada, hacia fuera, en mm y lo avisa', r[0] == 'stl' and r[1][0][0] == 'ele.stl' and '30 × 20 × 10 mm · 20 tri' in r[1][0][1] and 'tomado como mm' in r[1][0][2] and 'colores' in r[1][0][2] and S3[0]['vol'] == 4000 and S3[0]['cerrada'] and r[2] == 'Unidades del OBJ' and not r[3] and r[4], [r, S3[0]])
+        check('(1.77) 3MF de Bambu a STL: piezas en su sitio, en pulgadas, en espejo sin darse la vuelta, sin modificadores', S3[1]['n'] == 24 and S3[1]['lo'] == [0, 0, 0] and S3[1]['hi'] == [254, 25.4, 25.4] and abs(S3[1]['vol'] - 4 * 25.4 ** 3) < 5 and S3[1]['cerrada'] and 'modificadores' in r[1][1][2], [r[1][1], S3[1]])
+        check('(1.77) 3MF con índice zip64', S3[2]['hi'] == [10, 1, 1] and S3[2]['vol'] == 4, [r[1][2], S3[2]])
+        await pg.select_option('#cDxfU', '1000'); await espera(); u = [lee_stl(await sal(k))['hi'][0] for k in (0, 1)]
+        await pg.select_option('#cDxfU', '0'); await pg.click('#cClear'); await pg.set_input_files('#cFile', files=[ADO]); await espera(); v = await ev("()=>[document.querySelector('input[name=cfmt]:checked').value,__T.CV.items[0].err]")
+        check('(1.77) las unidades cambian el OBJ y no el 3MF; con otros archivos vuelve el formato de antes', u == [30000, 254] and v == ['png', ''], [u, v])
+        await pg.click('[data-cv=stl]'); await pg.set_input_files('#cFile', files=[arch('roto.obj', 'v 0 0 0\nf 1 2 3'), arch('vacio.obj', 'hola'), arch('roto.3mf', 'no soy un zip'), arch('nan.obj', 'v 0 0 x\nv 1 0 0\nv 0 1 0\nf 1 2 3')]); await espera(); r = await ev("()=>__T.CV.items.map(i=>i.err)")
+        check('(1.77) archivos rotos y dibujos: lo explica cada uno', all(r) and 'Componer' in r[0] and 'dañado' in r[1] and 'ninguna pieza' in r[2] and 'dañado' in r[3] and 'números' in r[4], r)
+        await pg.click('#cClear'); await pg.click('label[for=cf-png]')
+        r = await pg.evaluate("""async F=>{ const A0=window.__krafstiApp, G={}, by=s=>{ const b=atob(s),u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }, M=async(n,a)=>{ const q=await window.__krafstiMCP.llamar(n,a); return [!!q.isError,q.content.map(c=>c.text||'').join(' ')]; };
+          window.__krafstiApp={readPath:async p=>new File([by(F[p])],p.split('/').pop()),writePath:async(p,b)=>{ G[p]=b; },inv:async(n,a)=>{ if(!(a.ruta in F)&&!(a.ruta in G)) throw new Error('no'); return {}; },parent:p=>p.split('/').slice(0,-1).join('/'),base:p=>p.split('/').pop(),join:(a,b)=>a+'/'+b}; const o={};
+          o.a=await M('convertir_archivos',{rutas:['/f/a.obj','/f/b.3mf'],formato:'stl',unidades_obj:'cm'}); o.b=await M('convertir_archivos',{rutas:['/f/a.obj'],formato:'png'}); o.g=await M('guia',{buscar:'pasar un obj de blender a stl'}); o.G=Object.keys(G); window.__krafstiApp=A0; return o; }""", {'/f/a.obj': _b64.b64encode(OBJ.encode()).decode(), '/f/b.3mf': _b64.b64encode(m3f()).decode()})
+        check('(1.77) el asistente pasa a STL, dice la medida y encuentra la receta', not r['a'][0] and '300 × 200 × 100 mm' in r['a'][1] and '254 × 25,4' in r['a'][1] and r['b'][0] and r['G'] == ['/f/a.stl', '/f/b.stl'] and 'de OBJ o 3MF a STL' in r['g'][1].split('\n\n')[0], r)
+        await pg.click('#tabEd'); await clear()
+
         check('sin errores en la página', not ERRS, ERRS[:3])
         check('no pide nada a internet', not NET, NET[:3])
         await b.close()

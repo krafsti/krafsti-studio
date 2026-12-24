@@ -1499,7 +1499,7 @@
  {
   "name": "convertir_archivos",
   "title": "Convertir archivos",
-  "description": "Cambia el formato de uno o muchos archivos del ordenador y los guarda, sin tocar los originales ni el diseño abierto: fotos de iPhone (HEIC), JPG, PNG, WEBP, PSD, SVG, DXF, AI y PDF a jpg, png, pdf, webp, tiff, bmp, gif, ico, svg o dxf. A svg y dxf solo van dibujos (SVG, DXF, AI, PDF): una foto necesita vectorizar. Sirve para juntar fotos en un PDF, sacar las páginas de un PDF como imágenes, aligerar fotos y quitarles los datos ocultos (ubicación GPS), que se quitan siempre. No pisa archivos que ya existan.",
+  "description": "Cambia el formato de uno o muchos archivos del ordenador y los guarda, sin tocar los originales ni el diseño abierto: fotos de iPhone (HEIC), JPG, PNG, WEBP, PSD, SVG, DXF, AI y PDF a jpg, png, pdf, webp, tiff, bmp, gif, ico, svg o dxf, y piezas 3D (OBJ y 3MF) a stl. A svg y dxf solo van dibujos (SVG, DXF, AI, PDF): una foto necesita vectorizar. A stl solo van OBJ y 3MF; di al usuario la medida que devuelve, por si no es la que esperaba. Sirve para juntar fotos en un PDF, sacar las páginas de un PDF como imágenes, aligerar fotos y quitarles los datos ocultos (ubicación GPS), que se quitan siempre. No pisa archivos que ya existan.",
   "inputSchema": {
    "type": "object",
    "required": [
@@ -1526,7 +1526,8 @@
       "gif",
       "ico",
       "svg",
-      "dxf"
+      "dxf",
+      "stl"
      ]
     },
     "carpeta": {
@@ -1581,6 +1582,7 @@
      "type": "string",
      "description": "#rrggbb para lo transparente en jpg, pdf y bmp (blanco)."
     },
+    "unidades_obj": {"type": "string", "enum": ["mm", "cm", "m", "pulgadas"], "description": "Un OBJ no dice sus unidades (se toma mm); los de Blender suelen ir en m."},
     "unidades_dxf": {
      "type": "string",
      "enum": [
