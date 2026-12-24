@@ -2081,6 +2081,90 @@ async def main():
         check('(1.78) el asistente encaja, coloca en filas y ve el topper en la tarta; la Guía lo explica', not any(r[k][0] for k in 'abvwgh') and 'ncajadas' not in r['b'][1] and 'Tarta de' in r['v'][1] and 'Tarta de' not in r['w'][1] and r['x'][0] and 'Muchas piezas' in r['g'][1][:80] and 'Ver la pieza en 3D' in r['h'][1], {k: v[1][:200] for k, v in r.items()})
         await T("()=>{ document.getElementById('edPairSheet').checked=false; }"); await clear()
 
+        # ---------- (1.79) Bosquejo 3D ----------
+        print('Bosquejo 3D')
+        async def bq(q): return await ev("q=>{ const a=krBos.t().px(q), b=document.getElementById('bosSvg').getBoundingClientRect(); return [a[0]+b.left,a[1]+b.top]; }", q)
+        async def bmov(q): x, y = await bq(q); await pg.mouse.move(x, y, steps=3)
+        async def bcl(q): await bmov(q); await pg.mouse.down(); await pg.mouse.up()
+        async def bt(t): await pg.click(f'#bosTools [data-bt={t}]')
+        async def bst(): return await ev("()=>{ const t=krBos.t(), S=t.S, R=krBos.region(S), X=[].concat(...R.R); return {e:S.e.length,p:Object.keys(S.p).length,dof:t.dof,k:S.k.filter(k=>!k.vp).map(k=>k.t).join(' '),est:document.getElementById('bosEstado').textContent,av:document.getElementById('bosAviso').textContent,mal:document.getElementById('bosAviso').classList.contains('mal'),tool:t.tool,caja:X.length?[Math.min(...X.map(q=>q.X)),Math.min(...X.map(q=>q.Y)),Math.max(...X.map(q=>q.X)),Math.max(...X.map(q=>q.Y))].map(v=>Math.round(v/10)/100):null,area:Math.round(Math.abs(R.R.reduce((a,p)=>a+ClipperLib.Clipper.Area(p),0))/1e4)/100}; }")
+        async def bmed(A, sitio, v=None):   # tocar lo que se mide, tocar el sitio del número y escribirlo
+            await bt('med')
+            for q in A: await bcl(q)
+            await bcl(sitio)
+            if v is not None and await pg.is_visible('#bosVal'): await pg.fill('#bosVal', str(v)); await pg.keyboard.press('Enter')
+            return await bst()
+        async def babre(e=9, ox=280, oy=90):
+            await pg.click('#edBosBtn'); await pg.wait_for_function("()=>document.getElementById('bosAviso').textContent.startsWith('Ve tocando')", timeout=20000); await ev("v=>{ Object.assign(krBos.t().V,{e:v[0],ox:v[1],oy:v[2]}); }", [e, ox, oy])
+        await clear(); await add('[data-shape=rect]'); await T("()=>__T.edPane('add')"); await babre()
+        for q in ([-10, 0], [5, 0], [5, -43], [34, -43]): await bcl(q)
+        await bt('arc'); await bcl([41, -36]); await bt('lin'); await bcl([48, -36]); await bcl([48, -39]); await bt('arc'); await bcl([37, -50]); await bt('lin')
+        for q in ([0, -50], [0, -46], [-5, -46], [-5, -53], [-10, -53], [-10, -40], [0, -40], [0, -7], [-5, -7], [-5, -13], [-10, -13], [-10, 0]): await bcl(q)
+        g0 = await bst(); await shot('179_gancho_ojo')
+        check('(1.79) el gancho se dibuja entero con clics: cerrado, con sus lados rectos y sus arcos suaves puestos solos', g0['e'] == 19 and g0['est'].startswith('Cerrado') and g0['k'].count('tan') == 3 and g0['tool'] == 'sel', g0)
+        G = [([[0, -25], [5, -25]], [14, -25], '5,3'), ([[-10, -6]], [-17, -6], 13.2), ([[-7.5, -13]], [-7.5, -18], 5.1), ([[-2.5, -7]], [-2.5, -11], 4.8)]
+        for A, z, v in G: g1 = await bmed(A, z, v)
+        pt = lambda i: ev("i=>{ const S=krBos.t().S, e=S.e[i[0]]; return S.p[e[i[1]]]; }", i)
+        # desde aquí, lo que se toca se busca por el lado del dibujo (los puntos ya se han movido)
+        async def mi(i):
+            return await ev("i=>{ const S=krBos.t().S, e=S.e[i]; if(e.t==='l') return [(S.p[e.a][0]+S.p[e.b][0])/2,(S.p[e.a][1]+S.p[e.b][1])/2]; const c=S.p[e.c], w=krBos.barre(S,e); return [c[0]+e.r*Math.cos(w[0]+w[1]/2),c[1]+e.r*Math.sin(w[0]+w[1]/2)]; }", i)
+        async def m2(ids, d, v):
+            Q = [await (pt(i) if isinstance(i, tuple) else mi(i)) for i in ids]; cx = sum(q[0] for q in Q) / len(Q); cy = sum(q[1] for q in Q) / len(Q); return await bmed(Q, [cx + d[0], cy + d[1]], v)
+        # lados: 0 arriba, 1 placa dcha, 2 brazo arriba, 3 arco, 4 punta, 5 punta dcha, 6 arco, 7 brazo abajo, 8 placa, 9 hueco, 10, 11 pestaña, 12 dorso, 13 puente, 14 placa, 15 hueco, 16, 17 pestaña, 18 dorso
+        L = [([0, 15], [4, 9], 6.5), ([(18, 'b'), (12, 'b')], [-14, 0], 39.9), ([13, 9], [6, -9], 6.5), ([12], [-8, -2], 13.2), ([11], [0, -5], 5.1), ([9], [1, -10], 4.8), ([2, 7], [-9, -9], 7), ([(1, 'a'), (5, 'a')], [0, 26], 48.2), ([6], [7, -7], 10), ([(7, 'a'), (5, 'a')], [14, 0], 14), ([4], [0, 5], 7), ([2], [0, 7], 28.8)]
+        for A, d, v in L: g1 = await m2(A, d, v); 
+        async def elige(*Q):
+            await bt('sel'); await bcl(Q[0])
+            for q in Q[1:]: await pg.keyboard.down('Shift'); await bcl(q); await pg.keyboard.up('Shift')
+        await m2([(0, 'a'), (7, 'b')], [-24, 0], 50); await elige(await pt((8, 'b')), await pt((14, 'a'))); await pg.click('[data-regla=v]'); g2 = await bst(); await shot('179_gancho_medido')
+        check('(1.79) el gancho con sus medidas de calibre: todo medido (nada azul) y 63,4 mm de fondo', g2['dof'] == 0 and g2['est'] == 'Cerrado y con todo medido' and round(g2['caja'][2] - g2['caja'][0], 2) == 63.4 and g2['caja'][3] == 0 and round(g2['caja'][1], 2) == -53.1, [g1, g2])
+        async def cota(v0, v1):   # cambiar una medida en la lista de la derecha
+            i = await ev("v=>krBos.t().S.k.find(k=>k.t[0]==='d'&&Math.abs(k.v-v)<1e-6).id", v0); await pg.fill(f'#bosMeds [data-med={i}]', str(v1)); await pg.keyboard.press('Enter'); return await bst()
+        a = await ev("()=>JSON.stringify(krBos.t().S.p)"); g3 = await cota(39.9, 42); d3b = await ev("a=>{ const S=krBos.t().S, A=JSON.parse(a), m=i=>S.p[i][1]-A[i][1], E=S.e; return [m(E[12].b),m(E[11].a),m(E[13].a),m(E[17].a),m(E[5].a)].map(v=>Math.round(v*100)/100); }", a)
+        g4 = await cota(14, 5); gx = await cota(42, 60); g5 = await cota(60, 39.9)
+        check('(1.79) al cambiar la separación entre pestañas, la de abajo baja entera y lo demás no se mueve; si no se puede, lo dice y no rompe nada', d3b == [-2.1, -2.1, -2.1, 0, 0] and g3['dof'] == 0 and g4['mal'] and 'no se puede formar' in g4['av'] and g4['caja'] == g3['caja'] and gx['mal'] and 'se cruza' in gx['av'] and gx['est'].startswith('El contorno se cruza') and g5['caja'] == g2['caja'], [d3b, g3, g4, gx, g5])
+        g6 = await m2([0], [0, 8], 15); 
+        check('(1.79) una medida de más se rechaza y lo explica', g6['mal'] and 'sobra' in g6['av'] and g6['dof'] == 0 and g6['k'] == g5['k'], g6)
+        await pg.fill('#bosT', '7,2'); await pg.keyboard.press('Enter'); await pg.click('#bosFin'); await pg.wait_for_timeout(500)
+        r = await T("""async()=>{ const T=__T, L=T.edSelL(), P=await T.d3Parts(false), R=await T.bqRegion(L,new Set()), b=T.tplBox(R), k=25.4/T.ED.ppi, X=await T.edBuildDxf(); return {ab:document.getElementById('bosDlg').open,n:T.ED.layers.length,t:L.type,d3:L.d3,cut:L.cut,w:Math.round((b.x1-b.x0)*k*100)/100,h:Math.round((b.y1-b.y0)*k*100)/100,arcos:(X.dxf.match(/\\n42\\r?\\n/g)||[]).length,z:P.parts.length,ed:!document.getElementById('edBosWrap').hidden,toast:document.getElementById('edToast').textContent}; }""")
+        await T("()=>__T.edPane('layer')"); await shot('179_capa')
+        check('(1.79) al terminar queda como una capa con 7,2 mm de grosor y corte ✂, a su medida, con arcos de verdad en DXF', not r['ab'] and r['n'] == 2 and r['d3'] == {'on': True, 't': 7.2} and r['cut'] and r['w'] == 63.4 and r['h'] == 53.1 and r['arcos'] >= 2 and r['ed'], r)
+        # se vuelve a abrir, se guarda en el proyecto y se deshace
+        x0 = await T("()=>{ const L=__T.edSelL(); return [L.x,L.y,JSON.stringify(L.p.pts).length]; }"); await pg.click('#edBosEdit'); await pg.wait_for_timeout(700); h1 = await bst(); await cota(48.2, 58.2); await pg.click('#bosFin'); await pg.wait_for_timeout(300)
+        x1 = await T("()=>{ const T=__T, L=T.edSelL(), k=25.4/T.ED.ppi; return [T.ED.layers.length,Math.round((L.x)*k*100)/100,Math.round(L.y*k*100)/100]; }"); await T("()=>__T.edUndo()"); x2 = await T("()=>{ const L=__T.ED.layers[1]; return [L.x,L.y,JSON.stringify(L.p.pts).length]; }"); kk = await T("()=>25.4/__T.ED.ppi")
+        check('(1.79) se reabre con sus medidas; al alargar el brazo, la placa no se mueve de sitio en el lienzo; y se deshace', h1['dof'] == 0 and h1['caja'] == g2['caja'] and x1[0] == 2 and abs(x1[1] - x0[0] * kk - 5) < 0.02 and abs(x1[2] - x0[1] * kk) < 0.02 and x2 == x0, [x0, x1, x2])
+        await T("()=>{ const L=__T.ED.layers[1]; __T.ED.sel=L.id; L.s=2; __T.edSelChanged(); __T.edPane('layer'); }"); await ev("v=>{ window.__krA0=window.__krA0||window.krAsk; window.krAsk=async m=>{ window.__krM=m; return v; }; }", False); await pg.click('#edBosEdit'); await pg.wait_for_timeout(300); av = await ev('()=>window.__krM'); ab = await ev("()=>document.getElementById('bosDlg').open"); await pg.click('#edBosCopia'); r = await T("()=>{ const L=__T.edSelL(); return [__T.ED.layers.length,!!L.bos,!!__T.ED.layers[1].bos,L.type]; }")
+        check('(1.79) avisa si la pieza se cambió fuera; «Llevar a Ilustración» deja una copia normal y conserva el bosquejo', 'fuera del bosquejo' in av and not ab and r == [3, False, True, 'path'], [av, ab, r])
+        r = await T("""async()=>{ const T=__T, o={}; T.ED.layers=T.ED.layers.filter(L=>L.bos); const L0=T.ED.layers[0]; L0.s=1; const antes=JSON.stringify(L0.bos); o.txt=T.edProjectJSON(); T.ED.layers.length=0; await T.edLoadProject(o.txt,null); const L=T.ED.layers[0]; o.igual=!!L&&JSON.stringify(L.bos)===antes; o.marca=!!L&&T.bosMarca(L)===L.bos.marca; return o; }"""); gan = r.pop('txt', '')
+        if SHOTS: (SHOTS / 'Gancho_de_panel.krafsti').write_text(gan, encoding='utf-8')
+        check('(1.79) el bosquejo se guarda en el proyecto y vuelve igual', r['igual'] and r['marca'], r)
+        # rectángulo y círculo escribiendo, centrar, redondear, iguales, teclado que no toca las capas
+        await clear(); await add('[data-shape=rect]'); await T("()=>__T.edPane('add')"); await babre(5, 200, 500); await bt('rec'); await bcl([0, 0]); await bmov([60, 40]); await pg.keyboard.type('100x60'); await pg.keyboard.press('Enter'); q1 = await bst()
+        await bt('cir'); await bcl([30, 22]); await bmov([34, 22]); await pg.keyboard.type('10'); await pg.keyboard.press('Enter'); q2 = await bst(); await bt('sel'); lb = await ev("()=>[...krBos.t().lib].length")
+        await elige([35, 22], [20, 0], [20, 60]); await pg.click('[data-regla=cen]'); await elige([35, 30], [0, 10], [100, 10]); await pg.click('[data-regla=cen]'); q3 = await bst(); cc = await ev("()=>{ const S=krBos.t().S; return S.p[S.e.find(e=>e.t==='c').c].map(v=>Math.round(v*1e3)/1e3); }")
+        check('(1.79) rectángulo «100x60» y círculo «10» escribiendo la medida; centrado entre los lados: todo fijo', q1['dof'] == 0 and q1['caja'] == [0, 0, 100, 60] and q2['dof'] == 2 and q3['dof'] == 0 and cc == [50, 30] and abs(q3['area'] - 5921.5) < 0.3, [q1, q2, lb, q3, cc])
+        for c_ in ([0, 0], [100, 0], [100, 60], [0, 60]): await bt('red'); await bcl(c_); await pg.fill('#bosVal', '8'); await pg.keyboard.press('Enter')
+        q4 = await bst(); await shot('179_placa'); w0 = await cota(100, 140); cc = await ev("()=>{ const S=krBos.t().S; return S.p[S.e.find(e=>e.t==='c').c].map(v=>Math.round(v*1e3)/1e3); }"); await bt('red'); await pg.keyboard.press('Escape')
+        check('(1.79) cuatro esquinas redondeadas: la medida sigue yendo de esquina a esquina y el agujero, en el centro', q4['e'] == 9 and q4['dof'] == 0 and q4['caja'] == [0, 0, 100, 60] and abs(q4['area'] - (5921.5 - (4 - 3.14159) * 64)) < 0.5 and w0['caja'] == [0, 0, 140, 60] and cc == [70, 30], [q4, w0, cc])
+        i = await ev("()=>{ const S=krBos.t().S; return S.e.findIndex(e=>e.f); }"); await elige(await mi(i)); await pg.keyboard.press('Delete'); q5 = await bst(); await pg.keyboard.press('Control+z'); q6 = await bst(); await pg.keyboard.press('Control+Shift+z'); q7 = await bst(); n = await T("()=>__T.ED.layers.length")
+        check('(1.79) borrar un redondeo devuelve la esquina; Ctrl+Z y rehacer; Supr no borra las capas de Componer', q5['e'] == 8 and q5['est'].startswith('Cerrado') and q5['caja'] == [0, 0, 140, 60] and q6['e'] == 9 and q7['e'] == 8 and n == 1, [q5, q6, q7, n])
+        await ev("v=>{ window.__krA0=window.__krA0||window.krAsk; window.krAsk=async m=>{ window.__krM=m; return v; }; }", False); await pg.click('#bosNo'); await pg.wait_for_timeout(200); av = await ev("()=>window.__krM+(document.getElementById('bosDlg').open?'':' (se cerró)')"); await ev("v=>{ window.__krA0=window.__krA0||window.krAsk; window.krAsk=async m=>{ window.__krM=m; return v; }; }", True); await pg.click('#bosNo'); await pg.wait_for_timeout(200); ab = await ev("()=>document.getElementById('bosDlg').open"); n = await T("()=>__T.ED.layers.length")
+        # abierto, arrastrar para cerrar, cruce, medida en vertical/horizontal según el sitio
+        await babre(5, 300, 450); 
+        for q in ([0, 0], [40, 0], [40, 30], [10, 40]): await bcl(q)
+        await pg.keyboard.press('Escape'); o1 = await bst(); fd = await pg.is_disabled('#bosFin'); await bt('sel'); x, y = await bq([10, 40]); await pg.mouse.move(x, y); await pg.mouse.down(); x, y = await bq([1, 1]); await pg.mouse.move(x, y, steps=12); await pg.mouse.up(); o2 = await bst()
+        check('(1.79) salir pregunta; sin cerrar no deja terminar y lo dice; arrastrando la punta hasta la otra se cierra', 'sin guardar' in av and 'se cerró' not in av and not ab and n == 1 and 'Falta cerrar' in o1['est'] and fd and o2['est'].startswith('Cerrado') and o2['e'] == 3 and o2['area'] == 600, [av, o1, o2])
+        o3 = await bmed([[0, 0], [40, 30]], [20, 45], 50); o4 = await bmed([[0, 0], [50, 30]], [70, 15], 35); await bt('sel'); await ev("()=>{ document.documentElement.dataset.theme='dark'; }"); await shot('179_triangulo'); await ev("()=>{ delete document.documentElement.dataset.theme; }")
+        check('(1.79) entre dos puntos en diagonal, la medida es de ancho o de alto según dónde se ponga', o3['k'].split()[-1] == 'dx' and o4['k'].split()[-1] == 'dy' and o4['caja'] == [0, 0, 50, 35] and o4['dof'] == 0, [o3, o4])
+        await pg.click('#bosNo'); await pg.wait_for_timeout(200); await ev('()=>{ window.krAsk=window.__krA0; }'); await clear()
+        r = await pg.evaluate("""async()=>{ const M=async(n,a)=>{ const q=await window.__krafstiMCP.llamar(n,a); return [!!q.isError,q.content.map(c=>c.text||c.type).join(' ')]; }, o={}, T=__T;
+          o.a=await M('crear_bosquejo',{nombre:'Soporte',grosor_mm:4,contornos:[{puntos:[{x:0,y:0,radio:5},{x:80,y:0,radio:5},{x:80,y:40},{x:0,y:40}]}],circulos:[{x:15,y:20,diametro:5,nombre:'tornillo 1'},{x:65,y:20,diametro:5}],medidas:[{nombre:'ancho',tipo:'horizontal',de:'1.1',a:'1.2'},{nombre:'alto',tipo:'vertical',de:'1.1',a:'1.4'},{nombre:'sobra',tipo:'vertical',de:'1.2',a:'1.3'},{nombre:'entre tornillos',tipo:'horizontal',de:'c1',a:'c2'},{tipo:'horizontal',de:'1.1',a:'c1'},{tipo:'vertical',de:'1.1',a:'c1'},{tipo:'vertical',de:'1.1',a:'c2'}]});
+          const L=T.ED.layers[0], caja=async()=>{ const b=T.tplBox(await T.bqRegion(L,new Set())), k=25.4/T.ED.ppi; return [b.x1-b.x0,b.y1-b.y0].map(v=>Math.round(v*k*100)/100); }; o.c1=await caja(); o.h=L.p.more.length;
+          o.b=await M('cambiar_bosquejo',{id:L.id,medidas:[{nombre:'Ancho',mm:120},{nombre:'entre tornillos',mm:90}],grosor_mm:6}); o.c2=await caja(); o.t=L.d3.t; o.x=await M('cambiar_bosquejo',{id:L.id,medidas:[{nombre:'ancho',mm:3}]}); o.c3=await caja(); o.y=await M('cambiar_bosquejo',{id:L.id,medidas:[{nombre:'nada',mm:3}]});
+          o.v=await M('ver_diseno',{}); o.w=await M('vista_3d',{}); o.g=await M('guia',{buscar:'dibujar una pieza como en solidworks'}); o.z=await M('crear_bosquejo',{contornos:[{puntos:[{x:0,y:0},{x:10,y:10},{x:10,y:0},{x:0,y:10}]}]}); return o; }""")
+        check('(1.79) el asistente crea una pieza con medidas, las cambia por su nombre y lo que no se puede lo explica', not r['a'][0] and r['c1'] == [80, 40] and r['h'] == 2 and 'sobra' in r['a'][1] and 'Todo queda medido' in r['a'][1] and not r['b'][0] and r['c2'] == [120, 40] and r['t'] == 6 and r['x'][0] and r['c3'] == [120, 40] and r['y'][0] and 'entre tornillos: 90 mm' in r['v'][1] and not r['w'][0] and 'Bosquejo 3D' in r['g'][1][:80] and r['z'][0] and 'cruza' in r['z'][1], {k: (v[1][:420] if isinstance(v, list) and len(v) == 2 and isinstance(v[1], str) else v) for k, v in r.items()})
+        await clear()
+
         check('sin errores en la página', not ERRS, ERRS[:3])
         check('no pide nada a internet', not NET, NET[:3])
         await b.close()

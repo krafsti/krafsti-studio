@@ -1,5 +1,11 @@
 # Novedades de Krafsti Studio
 
+## 1.79 — 2026-12-23
+- **Bosquejo 3D (nuevo).** Dibuja piezas a medida exacta, como en Fusion 360 o SolidWorks: línea continua, arco suave, rectángulo, círculo y esquinas redondeadas. Las medidas se quedan puestas y, al cambiar una, lo demás se recoloca solo. Está en **Añadir › Bosquejo 3D** y funciona sin internet.
+- **Reglas** que se ponen solas al dibujar (recto, unido, suave) o a mano: paralelas, ángulo recto, iguales, centrar, anclar. Lo cerrado por dentro es un agujero.
+- **Al terminar** queda como una capa con grosor y línea de corte: sale en STL, 3MF, SVG y DXF. Se vuelve a abrir con **Editar el bosquejo**, y **Llevar a Ilustración** hace una copia como trazo normal.
+- **Asistentes de IA:** `crear_bosquejo` y `cambiar_bosquejo` (40 herramientas).
+
 ## 1.78 — 2026-12-23
 - **Plancha: piezas encajadas.** «Colocar en la plancha» mete unas piezas en los huecos de otras siguiendo su contorno, respeta la separación y dice cuánto material ahorras. Se puede quitar para tenerlas en filas.
 - **El topper, de pie en la tarta.** La Vista previa 3D lo enseña clavado y dice cuánto entra la estaca. En «Ver» se elige tumbada, de pie o en una tarta, y se cambia el color de la tarta.

@@ -1594,5 +1594,159 @@
     }
    }
   }
+ },
+{
+ "name": "crear_bosquejo",
+ "title": "Crear una pieza a medida (Bosquejo 3D)",
+ "description": "Dibuja una pieza a medida exacta, como un boceto de Fusion 360 con grosor: contornos por puntos en mm (y hacia arriba), esquinas redondeadas con radio, círculos (dentro de la pieza son agujeros) y medidas con nombre que luego se pueden cambiar y recolocan lo demás. Los lados rectos en horizontal o vertical se mantienen así solos. Sirve para soportes, ganchos, placas y piezas técnicas para la impresora 3D o la láser. Un contorno dentro de otro es un agujero.",
+ "inputSchema": {
+  "type": "object",
+  "properties": {
+   "nombre": {
+    "type": "string"
+   },
+   "grosor_mm": {
+    "type": "number",
+    "description": "3 si no se dice."
+   },
+   "color": {
+    "type": "string",
+    "description": "#rrggbb"
+   },
+   "contornos": {
+    "type": "array",
+    "description": "Cada uno, sus puntos en orden; se cierra solo.",
+    "items": {
+     "type": "object",
+     "properties": {
+      "puntos": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "x": {
+          "type": "number"
+         },
+         "y": {
+          "type": "number"
+         },
+         "radio": {
+          "type": "number",
+          "description": "Redondea esta esquina."
+         }
+        },
+        "required": [
+         "x",
+         "y"
+        ]
+       }
+      }
+     },
+     "required": [
+      "puntos"
+     ]
+    }
+   },
+   "circulos": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "x": {
+       "type": "number"
+      },
+      "y": {
+       "type": "number"
+      },
+      "diametro": {
+       "type": "number"
+      },
+      "nombre": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "x",
+      "y",
+      "diametro"
+     ]
+    }
+   },
+   "medidas": {
+    "type": "array",
+    "description": "Las que se podrán cambiar. Pon todas las que hagan falta para que nada quede suelto, sin repetir.",
+    "items": {
+     "type": "object",
+     "properties": {
+      "nombre": {
+       "type": "string",
+       "description": "Por ejemplo «ancho»."
+      },
+      "tipo": {
+       "type": "string",
+       "enum": [
+        "horizontal",
+        "vertical",
+        "directa"
+       ]
+      },
+      "de": {
+       "type": "string",
+       "description": "Punto: 1.1, 1.2… (contorno.punto) o c1, c2… (centro de un círculo)."
+      },
+      "a": {
+       "type": "string"
+      },
+      "mm": {
+       "type": "number",
+       "description": "Si no se dice, lo que mide ahora."
+      }
+     },
+     "required": [
+      "tipo",
+      "de",
+      "a"
+     ]
+    }
+   }
+  }
  }
+},
+{
+ "name": "cambiar_bosquejo",
+ "title": "Cambiar las medidas de un bosquejo 3D",
+ "description": "Cambia medidas (por su nombre, el que da ver_diseno) o el grosor de una pieza hecha con Bosquejo 3D; lo demás se recoloca solo. Si con esa medida la pieza no se puede formar, no cambia nada y lo dice.",
+ "inputSchema": {
+  "type": "object",
+  "required": [
+   "id"
+  ],
+  "properties": {
+   "id": {
+    "type": "integer"
+   },
+   "medidas": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "nombre": {
+       "type": "string"
+      },
+      "mm": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "nombre",
+      "mm"
+     ]
+    }
+   },
+   "grosor_mm": {
+    "type": "number"
+   }
+  }
+ }
+}
 ]
