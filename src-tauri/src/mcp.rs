@@ -76,16 +76,43 @@ fn leer_conexion() -> Option<Value> {
     serde_json::from_str(&std::fs::read_to_string(archivo_conexion()).ok()?).ok()
 }
 
+/// ¿La página que llama es de este ordenador? El nombre tiene que ser exacto: «http://localhost.otro.com» no vale.
+fn origen_propio(o: &str) -> bool {
+    let Some(r) = o.strip_prefix("http://") else { return false };
+    let (host, puerto) = r.split_once(':').unwrap_or((r, "0"));
+    (host == "127.0.0.1" || host == "localhost") && puerto.parse::<u16>().is_ok()
+}
+
+#[cfg(test)]
+mod pruebas_origen {
+    use super::origen_propio;
+    #[test]
+    fn solo_el_propio_ordenador() {
+        for o in ["http://localhost", "http://localhost:3000", "http://127.0.0.1:47321"] {
+            assert!(origen_propio(o), "{o}");
+        }
+        for o in ["http://localhost.malo.com", "http://127.0.0.1.malo.com", "http://localhost:80@malo.com", "https://malo.com", "null", ""] {
+            assert!(!origen_propio(o), "{o}");
+        }
+    }
+}
+
 fn escribir_conexion(v: &Value) {
     let f = archivo_conexion();
     if let Some(p) = f.parent() {
         let _ = std::fs::create_dir_all(p);
     }
-    let _ = std::fs::write(&f, v.to_string());
+    // lleva la clave: en Linux y Mac nace ya siendo solo del usuario, y si existía de antes se corrige
+    let mut op = std::fs::OpenOptions::new();
+    op.write(true).create(true).truncate(true);
     #[cfg(unix)]
     {
-        use std::os::unix::fs::PermissionsExt;
+        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        op.mode(0o600);
         let _ = std::fs::set_permissions(&f, std::fs::Permissions::from_mode(0o600));
+    }
+    if let Ok(mut a) = op.open(&f) {
+        let _ = a.write_all(v.to_string().as_bytes());
     }
 }
 
@@ -238,7 +265,7 @@ fn atender(mut req: tiny_http::Request, app: &AppHandle, clave: &str, pend: &Mut
     }
     // solo programas del propio ordenador: una página web de otro sitio no puede usarlo
     if let Some(o) = cab("Origin") {
-        if !(o.starts_with("http://127.0.0.1") || o.starts_with("http://localhost")) {
+        if !origen_propio(&o) {
             return responder(req, 403, r#"{"error":"Origen no permitido"}"#.into());
         }
     }

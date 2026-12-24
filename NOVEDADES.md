@@ -6,6 +6,7 @@
 - **Al terminar** queda como una capa con grosor y línea de corte: sale en STL, 3MF, SVG y DXF. Se vuelve a abrir con **Editar el bosquejo**, y **Llevar a Ilustración** hace una copia como trazo normal.
 - **Cantos con bisel o redondeados** en cualquier pieza 3D (bosquejos, letras y formas): arriba y abajo por separado, con o sin los agujeros. Si no cabe, dice la medida máxima. Se ven en la vista 3D y salen en STL y 3MF.
 - **Asistentes de IA:** `crear_bosquejo` y `cambiar_bosquejo` (40 herramientas).
+- **Revisión general de la aplicación.** Los proyectos y los SVG que vienen de otras personas se revisan al abrirlos: no pueden ejecutar nada ni pedir nada a internet. En la aplicación de escritorio, guardar ya no puede dejar un archivo a medias si se va la luz. Gasta menos memoria al abrir varios proyectos y al usar la vista 3D.
 
 ## 1.78 — 2026-12-23
 - **Plancha: piezas encajadas.** «Colocar en la plancha» mete unas piezas en los huecos de otras siguiendo su contorno, respeta la separación y dice cuánto material ahorras. Se puede quitar para tenerlas en filas.

@@ -54,7 +54,49 @@ fn guardar_archivo(request: tauri::ipc::Request) -> Result<(), String> {
             std::fs::create_dir_all(p).map_err(|e| format!("No se pudo crear la carpeta: {e}"))?;
         }
     }
-    std::fs::write(&ruta, datos).map_err(|e| format!("No se pudo guardar: {e}"))
+    escribir_entero(Path::new(&ruta), datos).map_err(|e| format!("No se pudo guardar: {e}"))
+}
+
+/// Guarda sin poner en peligro lo que ya había (1.79): primero un archivo aparte en la misma carpeta y, ya
+/// entero, ocupa el sitio del viejo. Si se va la luz a medias, el proyecto anterior sigue bien. Donde no se
+/// pueda (carpeta sin permiso para crear, archivo abierto por otro programa…), se escribe como siempre.
+fn escribir_entero(destino: &Path, datos: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    let real = std::fs::canonicalize(destino).unwrap_or_else(|_| destino.to_path_buf());
+    let nombre = real.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    // el nombre de paso es corto: con el del archivo delante podría pasarse del largo que admite el disco
+    let paso = real.with_file_name(format!(".krafsti-{}-{:x}.tmp", std::process::id(), nombre.len()));
+    let previo = (|| {
+        let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(&paso)?;
+        f.write_all(datos)?;
+        f.sync_all()?;
+        drop(f);
+        if let Ok(m) = std::fs::metadata(&real) {
+            std::fs::set_permissions(&paso, m.permissions())?;
+        }
+        std::fs::rename(&paso, &real)
+    })();
+    if previo.is_ok() {
+        return Ok(());
+    }
+    let _ = std::fs::remove_file(&paso);
+    std::fs::write(destino, datos)
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::escribir_entero;
+    #[test]
+    fn guarda_entero_y_no_deja_restos() {
+        let d = std::env::temp_dir().join(format!("krafsti-prueba-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let f = d.join("pieza ñ.krafsti");
+        escribir_entero(&f, b"uno").unwrap();
+        escribir_entero(&f, b"dos y mas largo").unwrap();
+        assert_eq!(std::fs::read(&f).unwrap(), b"dos y mas largo");
+        assert_eq!(std::fs::read_dir(&d).unwrap().count(), 1);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
 }
 
 #[tauri::command]
